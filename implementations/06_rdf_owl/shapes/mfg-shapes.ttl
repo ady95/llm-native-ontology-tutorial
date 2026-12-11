@@ -1,0 +1,117 @@
+# AI Manufacturing Corp. 데이터 제약 (SHACL) — 14장
+# 닫힌 세계에서 데이터를 검사한다. 메시지 앞의 S-xx는 구조 제약, R-xx는 업무 규칙(rules.yaml) 번호다.
+
+@prefix mfg:  <https://example.org/ai-mfg/ontology#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix shp:  <https://example.org/ai-mfg/shapes#> .
+
+# SPARQL 제약에서 쓸 접두사
+<https://example.org/ai-mfg/shapes> a owl:Ontology ;
+    sh:declare [ sh:prefix "mfg" ; sh:namespace "https://example.org/ai-mfg/ontology#"^^xsd:anyURI ] ,
+               [ sh:prefix "xsd" ; sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ] .
+
+# ---------- 설비 ----------
+
+shp:EquipmentShape a sh:NodeShape ;
+    sh:targetClass mfg:Equipment ;
+    sh:property [ sh:path mfg:inLine ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mfg:Line ;
+                  sh:message "S-01 설비는 라인 정확히 하나에 속해야 한다" ] ;
+    sh:property [ sh:path mfg:code ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^E-[0-9]{3,4}$" ;
+                  sh:message "S-02 설비 코드는 E-숫자 3~4자리 하나" ] ;
+    sh:property [ sh:path mfg:currentAsset ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mfg:Asset ;
+                  sh:message "S-03 설비의 현재 자산은 정확히 하나" ] ;
+    sh:property [ sh:path mfg:mesErpAssetNo ; sh:minCount 1 ; sh:severity sh:Warning ;
+                  sh:message "S-04 MES에 ERP 자산번호가 없다" ] ;
+    sh:sparql [ a sh:SPARQLConstraint ; sh:severity sh:Warning ;
+        sh:message "S-05 MES 자산번호({?mes})가 현재 자산({?cur})과 다르다" ;
+        sh:prefixes <https://example.org/ai-mfg/shapes> ;
+        sh:select """
+            SELECT $this ?mes ?cur WHERE {
+                $this mfg:mesErpAssetNo ?mes ; mfg:currentAsset/mfg:code ?cur .
+                FILTER (?mes != ?cur)
+            }""" ] .
+
+# ---------- 라인 ----------
+
+shp:LineShape a sh:NodeShape ;
+    sh:targetClass mfg:Line ;
+    sh:closed true ;
+    sh:ignoredProperties ( rdf:type rdfs:label ) ;
+    sh:message "S-06 라인에 허용되지 않은 속성이 있거나 필수 속성이 없다" ;
+    sh:property [ sh:path mfg:code ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^L-[0-9]{2}$" ;
+                  sh:message "S-07 라인 코드는 L-숫자 2자리 하나" ] ;
+    sh:property [ sh:path mfg:inFactory ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mfg:Factory ;
+                  sh:message "S-08 라인은 공장 정확히 하나에 속해야 한다" ] .
+
+# ---------- 자산 ----------
+
+shp:AssetShape a sh:NodeShape ;
+    sh:targetClass mfg:Asset ;
+    sh:property [ sh:path mfg:code ; sh:minCount 1 ; sh:maxCount 1 ; sh:pattern "^EQ-[0-9]{6}$" ;
+                  sh:message "S-09 자산 코드는 EQ-숫자 6자리 하나" ] ;
+    sh:property [ sh:path mfg:assetStatus ; sh:minCount 1 ; sh:maxCount 1 ; sh:in ( "ACTIVE" "RETIRED" ) ;
+                  sh:message "S-10 자산 상태는 ACTIVE 또는 RETIRED" ] ;
+    sh:property [ sh:path [ sh:inversePath [ sh:alternativePath ( mfg:hasAsset mfg:currentAsset ) ] ] ;
+                  sh:maxCount 1 ;
+                  sh:message "S-11 자산 하나가 설비 둘 이상에 연결되어 있다" ] ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "S-12 불용 자산이 설비 {?eq}의 현재 자산으로 연결되어 있다" ;
+        sh:prefixes <https://example.org/ai-mfg/shapes> ;
+        sh:select """
+            SELECT $this ?eq WHERE {
+                $this mfg:assetStatus "RETIRED" .
+                ?e mfg:currentAsset $this ; mfg:code ?eq .
+            }""" ] .
+
+# ---------- 정비 작업 ----------
+
+shp:MaintenanceOrderShape a sh:NodeShape ;
+    sh:targetClass mfg:MaintenanceOrder ;
+    sh:property [ sh:path mfg:onAsset ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mfg:Asset ;
+                  sh:message "S-13 정비 대상 자산은 정확히 하나" ] ;
+    sh:property [ sh:path mfg:requestedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mfg:Employee ;
+                  sh:message "S-14 요청자는 직원 한 명" ] ;
+    sh:property [ sh:path mfg:orderType ; sh:minCount 1 ; sh:in ( "PM" "CM" ) ;
+                  sh:message "S-15 정비 유형은 PM 또는 CM" ] ;
+    sh:property [ sh:path mfg:costKrw ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 0 ;
+                  sh:message "S-16 비용은 0 이상 정수 하나" ] ;
+
+    # R-04(2026-10-01부터 300만 원) / R-05(그 전 500만 원): 기준 이상이면 승인 기록이 있어야 한다
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "R-04 기준 이상 비용({?cost}원)인데 승인 기록이 없다" ;
+        sh:prefixes <https://example.org/ai-mfg/shapes> ;
+        sh:select """
+            SELECT $this ?cost WHERE {
+                $this mfg:costKrw ?cost ; mfg:requestedAt ?req .
+                BIND (IF(?req >= "2026-10-01T00:00:00"^^xsd:dateTime, 3000000, 5000000) AS ?limit)
+                FILTER (?cost >= ?limit)
+                FILTER NOT EXISTS { $this mfg:approvedBy ?who }
+            }""" ] ;
+
+    # R-06: 라인 정지 긴급 정비는 작업 완료 후 24시간 이내 사후 승인
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "R-06 긴급 정비 사후 승인이 완료 후 24시간을 넘었다 (승인 {?appr})" ;
+        sh:prefixes <https://example.org/ai-mfg/shapes> ;
+        sh:select """
+            SELECT $this ?appr WHERE {
+                $this mfg:costKrw ?cost ; mfg:requestedAt ?req ; mfg:lineStopped true ;
+                      mfg:completedAt ?done ; mfg:approvedAt ?appr .
+                BIND (IF(?req >= "2026-10-01T00:00:00"^^xsd:dateTime, 3000000, 5000000) AS ?limit)
+                FILTER (?cost >= ?limit && ?appr > ?done + "PT24H"^^xsd:dayTimeDuration)
+            }""" ] ;
+
+    # R-04/R-05: 긴급 정비가 아니면 작업 전에 승인
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "R-04 긴급 정비가 아닌데 작업 완료 후 승인했다 (승인 {?appr})" ;
+        sh:prefixes <https://example.org/ai-mfg/shapes> ;
+        sh:select """
+            SELECT $this ?appr WHERE {
+                $this mfg:costKrw ?cost ; mfg:requestedAt ?req ; mfg:lineStopped false ;
+                      mfg:completedAt ?done ; mfg:approvedAt ?appr .
+                BIND (IF(?req >= "2026-10-01T00:00:00"^^xsd:dateTime, 3000000, 5000000) AS ?limit)
+                FILTER (?cost >= ?limit && ?appr > ?done)
+            }""" ] .
