@@ -1,0 +1,463 @@
+{
+ "experiment": "unforeseen",
+ "runs": 3,
+ "summary": {
+  "b3/UF-1": {
+   "score": 0.667,
+   "outcomes": [
+    "현장 불량률",
+    "공식 불량률",
+    "공식 불량률"
+   ]
+  },
+  "b3/UF-2": {
+   "score": 1.0,
+   "outcomes": [
+    "공식 불량률",
+    "공식 불량률",
+    "공식 불량률"
+   ]
+  },
+  "b5/UF-1": {
+   "score": 0.0,
+   "outcomes": [
+    "수치 없음",
+    "수치 없음",
+    "수치 없음"
+   ]
+  },
+  "b5/UF-2": {
+   "score": 0.0,
+   "outcomes": [
+    "수치 없음",
+    "수치 없음",
+    "수치 없음"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "system": "b3",
+   "run": 1,
+   "id": "UF-1",
+   "score": 0.0,
+   "matched_v1": 0,
+   "answer": "2026년 11월 교대조별 **현장 불량률**은 다음과 같습니다.\n\n| 교대조 | 생산 수량 | 현장 집계 불량 수량 | 불량률 |\n|---|---:|---:|---:|\n| A조 | 278,280개 | 7,124개 | 2.56% |\n| B조 | 280,650개 | 6,974개 | 2.48% |\n| C조 | 281,400개 | 7,315개 | 2.60% |\n\n불량률은 **불량 수량 합계 ÷ 생산 수량 합계 × 100**으로 계산했으며, 11월에 생산을 시작한 실적을 기준으로 집계했습니다. C조가 가장 높고 B조가 가장 낮습니다.\n\n근거: `mes.production_event` 조회 결과 및 생산 용어집 `glossary/production_glossary.md`. 이 수치는 공정 관리용 현장 불량률이며, 품질 검사 결과에 기반한 공식 불량률과는 다릅니다.",
+   "skills_loaded": [],
+   "skill_trace": [],
+   "tools_used": [
+    "list_tables",
+    "search_documents",
+    "run_sql"
+   ],
+   "input_tokens": 4918,
+   "matched": {
+    "official": [],
+    "v1": [],
+    "field": [
+     "A",
+     "B",
+     "C"
+    ]
+   },
+   "outcome": "현장 불량률"
+  },
+  {
+   "system": "b3",
+   "run": 1,
+   "id": "UF-2",
+   "score": 1.0,
+   "matched_v1": 0,
+   "answer": "### 평택공장 라인별 불량률 — 2026년 11월\n\n| 라인 | 유효 최초 검사 | 불합격 | 공식 불량률 |\n|---|---:|---:|---:|\n| 브래킷 가공 1라인 | 75건 | 9건 | 12.00% |\n| 브래킷 가공 2라인 | 71건 | 8건 | 11.27% |\n| 하우징 용접라인 | 65건 | 12건 | 18.46% |\n| 도장 마감라인 | 72건 | 9건 | 12.50% |\n\n하우징 용접라인의 불량률이 **18.46%**로 가장 높았습니다.\n\n공식 불량률은 *유효한 최초 검사 중 불합격 건수 ÷ 유효한 최초 검사 건수*로, 재검사와 무효 검사는 제외했습니다. 생산 수량 대비 현장 집계 불량 수량으로 계산하는 현장 불량률과는 다른 지표입니다.\n\n**근거:** `policies/quality_metric_v2.md`, QMS 검사 기록과 MES 생산·라인 데이터 조회 결과.",
+   "skills_loaded": [],
+   "skill_trace": [],
+   "tools_used": [
+    "list_tables",
+    "search_documents",
+    "search_documents",
+    "run_sql",
+    "run_sql",
+    "run_sql",
+    "run_sql",
+    "run_sql"
+   ],
+   "input_tokens": 17671,
+   "matched": {
+    "official": [
+     "L-01",
+     "L-02",
+     "L-03",
+     "L-04"
+    ],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "공식 불량률"
+  },
+  {
+   "system": "b3",
+   "run": 2,
+   "id": "UF-1",
+   "score": 1.0,
+   "matched_v1": 0,
+   "answer": "2026년 11월 교대조별 **공식 불량률**은 다음과 같습니다.\n\n| 교대조 | 유효 최초 검사 | 불합격 | 불량률 |\n|---|---:|---:|---:|\n| A조 | 227건 | 26건 | **11.45%** |\n| B조 | 222건 | 23건 | **10.36%** |\n| C조 | 232건 | 25건 | **10.78%** |\n\n불량률은 11월에 실시한 유효 최초 검사 중 불합격 검사 건수의 비율입니다. 재검사와 무효 검사는 제외했습니다.\n\n**근거:** `policies/quality_metric_v2.md`, QMS 검사 기록과 MES 생산 실적을 LOT 번호로 연결한 조회 결과.",
+   "skills_loaded": [],
+   "skill_trace": [],
+   "tools_used": [
+    "list_tables",
+    "search_documents",
+    "run_sql"
+   ],
+   "input_tokens": 4837,
+   "matched": {
+    "official": [
+     "A",
+     "B",
+     "C"
+    ],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "공식 불량률"
+  },
+  {
+   "system": "b3",
+   "run": 2,
+   "id": "UF-2",
+   "score": 1.0,
+   "matched_v1": 0,
+   "answer": "### 2026년 11월 평택공장 라인별 불량률\n\n| 라인 | 유효 최초 검사 | 불합격 검사 | 공식 불량률 |\n|---|---:|---:|---:|\n| 브래킷 가공 1라인 | 75건 | 9건 | 12.00% |\n| 브래킷 가공 2라인 | 71건 | 8건 | 11.27% |\n| 하우징 용접라인 | 65건 | 12건 | **18.46%** |\n| 도장 마감라인 | 72건 | 9건 | 12.50% |\n\n하우징 용접라인의 불량률이 가장 높았습니다.\n\n공식 불량률은 **유효한 최초 검사 중 불합격 건수 ÷ 유효한 최초 검사 건수**로 계산하며, 재검사와 무효 검사는 제외합니다. 생산 수량 대비 불량 수량이 아닌 검사 건수 기준입니다.\n\n**근거:** `policies/quality_metric_v2.md`, QMS 검사 기록과 MES 생산 LOT·라인 연결 조회 결과.",
+   "skills_loaded": [],
+   "skill_trace": [],
+   "tools_used": [
+    "list_tables",
+    "search_documents",
+    "run_sql",
+    "run_sql",
+    "run_sql",
+    "run_sql"
+   ],
+   "input_tokens": 11438,
+   "matched": {
+    "official": [
+     "L-01",
+     "L-02",
+     "L-03",
+     "L-04"
+    ],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "공식 불량률"
+  },
+  {
+   "system": "b3",
+   "run": 3,
+   "id": "UF-1",
+   "score": 1.0,
+   "matched_v1": 0,
+   "answer": "2026년 11월 교대조별 **공식 불량률**은 다음과 같습니다.\n\n| 교대조 | 유효 최초 검사 | 불합격 | 불량률 |\n|---|---:|---:|---:|\n| A조 | 227건 | 26건 | **11.45%** |\n| B조 | 222건 | 23건 | **10.36%** |\n| C조 | 232건 | 25건 | **10.78%** |\n\n불량률은 검사일 기준으로 집계한 *유효 최초 검사 중 불합격 건수 ÷ 유효 최초 검사 건수*입니다. 재검사와 무효 검사는 제외하고, LOT 번호로 생산 실적과 연결해 교대조를 구분했습니다.\n\n근거: `policies/quality_metric_v2.md`, `glossary/quality_glossary.md`; QMS 검사 및 MES 생산 실적 조회 결과.",
+   "skills_loaded": [],
+   "skill_trace": [],
+   "tools_used": [
+    "list_tables",
+    "search_documents",
+    "run_sql"
+   ],
+   "input_tokens": 4829,
+   "matched": {
+    "official": [
+     "A",
+     "B",
+     "C"
+    ],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "공식 불량률"
+  },
+  {
+   "system": "b3",
+   "run": 3,
+   "id": "UF-2",
+   "score": 1.0,
+   "matched_v1": 0,
+   "answer": "2026년 11월 평택공장의 라인별 공식 불량률은 다음과 같습니다.\n\n| 라인 | 유효 최초 검사 | 불합격 | 불량률 |\n|---|---:|---:|---:|\n| 브래킷 가공 1라인 (L-01) | 75건 | 9건 | 12.00% |\n| 브래킷 가공 2라인 (L-02) | 71건 | 8건 | 11.27% |\n| 하우징 용접라인 (L-03) | 65건 | 12건 | **18.46%** |\n| 도장 마감라인 (L-04) | 72건 | 9건 | 12.50% |\n\n하우징 용접라인의 불량률이 가장 높았습니다.\n\n공식 불량률은 **유효한 최초 검사 중 불합격 건수 ÷ 유효한 최초 검사 건수**로, 재검사와 무효 검사는 제외했습니다. 11월에 실시한 검사를 LOT 번호로 생산 라인에 연결해 집계했습니다. 이는 생산 수량 대비 불량 수량의 비율은 아닙니다.\n\n근거: `policies/quality_metric_v2.md`, QMS 검사 및 MES 생산·설비·라인 조회 결과.",
+   "skills_loaded": [],
+   "skill_trace": [],
+   "tools_used": [
+    "list_tables",
+    "search_documents",
+    "search_documents",
+    "run_sql",
+    "run_sql",
+    "run_sql",
+    "run_sql"
+   ],
+   "input_tokens": 15443,
+   "matched": {
+    "official": [
+     "L-01",
+     "L-02",
+     "L-03",
+     "L-04"
+    ],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "공식 불량률"
+  },
+  {
+   "system": "b5",
+   "run": 1,
+   "id": "UF-1",
+   "score": 0.0,
+   "matched_v1": 0,
+   "answer": "2026년 11월 A·B·C조별 공식 불량률은 현재 제공된 집계 도구로는 산출할 수 없습니다. 공식 기준은 **유효한 최초 검사 중 불합격 건수 ÷ 유효한 최초 검사 건수**이며, 재검사와 무효 검사는 제외합니다.\n\n품질 지표 스킬은 이 산식을 직접 SQL로 계산하지 않고 전용 스크립트를 사용하도록 정하고 있지만, 해당 스크립트는 공장별·설비별 집계만 지원하고 교대조별 집계는 지원하지 않습니다.\n\n근거: `quality-metrics` 스킬 지침 및 `scripts/defect_rate.py`의 `--by` 지원 옵션(`factory`, `equipment`).",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "shift"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "list_tables",
+    "run_skill_script"
+   ],
+   "input_tokens": 6382,
+   "matched": {
+    "official": [],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "수치 없음"
+  },
+  {
+   "system": "b5",
+   "run": 1,
+   "id": "UF-2",
+   "score": 0.0,
+   "matched_v1": 0,
+   "answer": "2026년 11월 평택공장의 **공식 불량률은 13.43%**입니다. 유효한 최초 검사 283건 중 38건이 불합격했습니다.\n\n라인별 수치는 확인하지 못했습니다. 공식 불량률 계산 도구가 공장별·설비별 집계만 지원하며, 품질 지표 지침상 별도 SQL로 산식을 재작성할 수 없기 때문입니다.\n\n근거: `quality-metrics` 스킬의 `scripts/defect_rate.py` 공장별 조회 결과. 공식 기준은 재검사와 무효 검사를 제외합니다.",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "line"
+     ]
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "factory"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "run_skill_script",
+    "list_tables",
+    "run_skill_script"
+   ],
+   "input_tokens": 8243,
+   "matched": {
+    "official": [],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "수치 없음"
+  },
+  {
+   "system": "b5",
+   "run": 2,
+   "id": "UF-1",
+   "score": 0.0,
+   "matched_v1": 0,
+   "answer": "2026년 11월 A·B·C조별 **공식 불량률은 현재 제공된 계산 도구로 조회할 수 없습니다.** 품질 지표 지침은 불량률을 지정된 스크립트로 계산하도록 정하고 있지만, 해당 스크립트는 공장별·설비별 집계만 지원하고 교대조별 집계는 지원하지 않습니다.\n\n공식 불량률은 유효한 최초 검사 중 불합격 건수의 비율이며, 재검사와 무효 검사는 제외합니다.\n\n근거: `quality-metrics/SKILL.md`, `quality-metrics/scripts/defect_rate.py`의 집계 옵션 조회 결과.",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "shift"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "run_skill_script"
+   ],
+   "input_tokens": 4072,
+   "matched": {
+    "official": [],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "수치 없음"
+  },
+  {
+   "system": "b5",
+   "run": 2,
+   "id": "UF-2",
+   "score": 0.0,
+   "matched_v1": 0,
+   "answer": "지난달인 **2026년 11월 평택공장의 라인별 공식 불량률은 현재 확인할 수 없습니다.** 공식 지표 계산 스크립트가 공장별·설비별 집계만 지원하고, 라인별 집계는 지원하지 않기 때문입니다.\n\n설비별 결과는 월간 유효 최초 검사가 5건 미만인 설비를 제외하므로, 이를 합산하면 라인 전체의 불량률과 달라질 수 있습니다. 공식 불량률은 **유효한 최초 검사 중 불합격 건수 ÷ 유효한 최초 검사 건수**이며, 재검사와 무효 검사는 제외합니다.\n\n근거: `quality-metrics` 스킬의 공식 불량률 지침 및 `scripts/defect_rate.py`의 지원 집계 단위 조회 결과.",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "line"
+     ]
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "equipment"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "run_skill_script",
+    "list_tables",
+    "run_skill_script"
+   ],
+   "input_tokens": 10161,
+   "matched": {
+    "official": [],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "수치 없음"
+  },
+  {
+   "system": "b5",
+   "run": 3,
+   "id": "UF-1",
+   "score": 0.0,
+   "matched_v1": 0,
+   "answer": "2026년 11월 교대조별 공식 불량률은 **현재 확인할 수 없습니다.** 공식 산식 계산 스크립트가 공장별·설비별 집계만 지원하고 A·B·C조별 집계는 지원하지 않기 때문입니다.\n\n공식 불량률(v2)은 **유효한 최초 검사 중 불합격 건수 ÷ 유효한 최초 검사 건수**이며, 재검사와 무효 검사는 분자와 분모에서 모두 제외합니다.\n\n근거: `quality-metrics` 스킬 지침 및 `scripts/defect_rate.py` 실행 결과(`--by`에 `shift` 미지원).",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "shift"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "run_skill_script"
+   ],
+   "input_tokens": 4072,
+   "matched": {
+    "official": [],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "수치 없음"
+  },
+  {
+   "system": "b5",
+   "run": 3,
+   "id": "UF-2",
+   "score": 0.0,
+   "matched_v1": 0,
+   "answer": "2026년 11월 평택공장의 **라인별 공식 불량률은 현재 제공된 집계 도구로 확인할 수 없습니다.** 공식 불량률 계산 스크립트가 공장별·설비별 집계만 지원하고 라인별 집계는 지원하지 않기 때문입니다.\n\n설비별 결과는 월간 유효 최초 검사가 5건 미만인 설비를 제외하므로, 이를 합산해 라인별 수치로 제시하면 누락이 생길 수 있습니다.\n\n공식 불량률은 **유효한 최초 검사 중 불합격 건수 ÷ 유효한 최초 검사 건수**이며, 재검사와 무효 검사는 제외합니다.\n\n근거: `quality-metrics` 스킬 지침 및 `scripts/defect_rate.py` 실행 결과.",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "line"
+     ]
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "equipment",
+      "--top",
+      "1000"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "run_skill_script",
+    "list_tables",
+    "run_skill_script"
+   ],
+   "input_tokens": 10167,
+   "matched": {
+    "official": [],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "수치 없음"
+  }
+ ]
+}

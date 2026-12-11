@@ -10,10 +10,13 @@
 | b2-global_20261211-154257.jsonl | B2 GraphRAG Global Search | 07-2 |
 | b3_20261211-144024.jsonl | B3 Agentic RAG + SQL | 08-2 |
 | b4_20261211-170948.jsonl | B4 LLM-wiki + Agent | 09-2 |
+| b5_20261211-174529.jsonl | B5 Agent Skills + Agent | 10-2 |
 
 측정 조건: 2026-12-11, 3회 반복, LLM gpt-6.1-terra(OpenAI API), 임베딩 bge-m3, 리랭커 bge-reranker-v2-m3. B2는 Microsoft GraphRAG 3.3.0.
 
-점수는 채점 기준을 고친 뒤 다시 채점한 값이다(Q-L3-01 수치 오판 보정, Q-L5-02 정답을 규칙 기반으로 계산). 다시 채점하려면:
+점수는 채점 기준을 고친 뒤 다시 채점한 값이다(Q-L3-01 수치 오판 보정, Q-L5-02 정답을 규칙 기반으로 계산). 2026-12-11(10장)에는 설비 ID 정규식이 한글 조사가 붙은 ID("E-305를")를 놓치던 문제를 고치고 모든 파일을 다시 채점했다. 바뀐 값: B1-adv 0.145 → 0.148, B2 Local 0.165 → 0.168.
+
+다시 채점하려면:
 
 ```bash
 python -m benchmark.runners.run_seed --rescore benchmark/results/b3_20261211-144024.jsonl

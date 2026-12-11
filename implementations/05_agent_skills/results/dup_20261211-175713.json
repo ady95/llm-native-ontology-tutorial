@@ -1,0 +1,24 @@
+{
+ "experiment": "dup",
+ "result": {
+  "R-04 승인 기준 300만 원": [
+   "maintenance-compliance/SKILL.md",
+   "maintenance-compliance/scripts/audit.py",
+   "maintenance-request/SKILL.md",
+   "maintenance-request/scripts/precheck.py"
+  ],
+  "R-03 순위 최소 검사 5건": [
+   "quality-metrics/SKILL.md",
+   "quality-metrics/scripts/defect_rate.py"
+  ],
+  "공장 코드 대응(PT=F100)": [
+   "equipment-identity/SKILL.md",
+   "equipment-identity/scripts/resolve.py",
+   "quality-metrics/scripts/defect_rate.py"
+  ],
+  "R-09 예방정비 90일": [
+   "maintenance-compliance/SKILL.md",
+   "maintenance-compliance/scripts/audit.py"
+  ]
+ }
+}

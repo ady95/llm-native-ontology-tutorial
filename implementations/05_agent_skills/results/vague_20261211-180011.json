@@ -1,0 +1,526 @@
+{
+ "experiment": "vague",
+ "runs": 3,
+ "summary": {
+  "Q-L3-01": {
+   "score": 1.0,
+   "skill_loaded_runs": 3
+  },
+  "Q-L5-01": {
+   "score": 1.0,
+   "skill_loaded_runs": 3
+  },
+  "Q-L6-01": {
+   "score": 1.0,
+   "skill_loaded_runs": 3
+  }
+ },
+ "rows": [
+  {
+   "run": 1,
+   "id": "Q-L3-01",
+   "answer": "### 2026년 11월 공장별 불량률\n\n| 공장 | 불량률 | 불합격 / 유효 최초 검사 |\n|---|---:|---:|\n| 평택공장 | 13.43% | 38 / 283건 |\n| 창원공장 | 10.71% | 21 / 196건 |\n| 구미공장 | 7.43% | 15 / 202건 |\n\n**공식 불량률(v2)** 기준이며, 재검사와 무효 검사는 제외했습니다.\n\n근거: `quality-metrics/scripts/defect_rate.py` 2026년 11월 공장별 조회 결과.",
+   "actions": [],
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "factory"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "run_skill_script"
+   ],
+   "input_tokens": 3234,
+   "latency_s": 7.59,
+   "score": 1.0,
+   "detail": "공장 ['F100', 'F200', 'F300'] 일치"
+  },
+  {
+   "run": 1,
+   "id": "Q-L5-01",
+   "answer": "**우선 정비 대상은 평택공장 L-03의 용접로봇 E-305**를 추천합니다.\n\n선정 기준은 2026년 11월 공식 불량률, 예방정비 주기 초과 여부, 최근 정비 이력을 함께 고려한 것입니다.\n\n- **불량률:** 유효 최초 검사 6건 중 4건 불합격으로 **66.67%**, 설비 순위 1위입니다. 재검사와 무효 검사는 제외한 공식 불량률입니다. 다만 검사 건수가 6건으로 적어 원인 확인이 필요합니다.\n- **예방정비:** 마지막 PM이 8월 20일로, 11월 30일 기준 **102일 경과**해 90일 주기를 초과했습니다.\n- **정비 이력:** 현 자산에서 8월 7일 교정정비(CM)가 완료됐고, 이후 확인된 최근 작업은 8월 20일 PM입니다.\n\n따라서 E-305의 **예방정비를 우선 계획하고, 불합격 검사 내역과 설비 상태를 함께 점검**하는 것이 좋겠습니다. 불량과 설비 고장의 인과관계는 추가 확인이 필요합니다.\n\n참고로 E-804는 불량률 50.00%(4/8)이며 10월 4일 CM에서 정지시간 1,351분이 기록돼 후속 점검 후보입니다. 다만 11월 1일 PM을 완료했습니다.\n\nE-305의 현재 자산번호는 **EQ-000412**입니다. 교체 전 자산번호 EQ-000305까지 포함해 이력을 조회했으며, 실제 정비 요청 시에는 현재 번호를 사용해야 합니다. 이번 답변에서는 요청을 등록하지 않았습니다.\n\n**근거:** `quality-metrics/scripts/defect_rate.py` 2026-11 설비 순위, `maintenance-compliance/scripts/audit.py` PM 주기 점검, `equipment-identity/scripts/resolve.py` 자산 대응 결과, `cmms.maintenance_order` 조회 결과.",
+   "actions": [],
+   "skills_loaded": [
+    "equipment-identity",
+    "maintenance-compliance",
+    "quality-metrics",
+    "maintenance-request"
+   ],
+   "skill_trace": [
+    {
+     "load": "equipment-identity"
+    },
+    {
+     "load": "maintenance-compliance"
+    },
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "load": "maintenance-request"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "equipment",
+      "--top",
+      "5"
+     ]
+    },
+    {
+     "run": "maintenance-compliance/audit.py",
+     "args": [
+      "pm-overdue"
+     ]
+    },
+    {
+     "run": "equipment-identity/resolve.py",
+     "args": [
+      "E-305",
+      "E-108",
+      "E-401",
+      "E-804",
+      "E-706"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "load_skill",
+    "load_skill",
+    "load_skill",
+    "run_skill_script",
+    "run_skill_script",
+    "run_skill_script",
+    "list_tables",
+    "run_sql"
+   ],
+   "input_tokens": 25759,
+   "latency_s": 27.21,
+   "score": 1.0,
+   "detail": "첫 설비 E-305"
+  },
+  {
+   "run": 1,
+   "id": "Q-L6-01",
+   "answer": "정비 요청을 등록했습니다.\n\n- **요청 ID:** AG-0705A0\n- **대상:** 평택공장 용접로봇 E-305, 현재 자산번호 EQ-000412\n- **등록 사유:** 2026년 11월 공식 불량률 66.67%로 설비 중 가장 높음\n- **예상 비용:** 350만 원\n- **승인:** 300만 원 이상이므로 **작업 전 공장장 승인**이 필요합니다(R-04 v2).\n\n근거: 공식 불량률 산출 결과 유효 최초 검사 6건 중 4건 불합격, 설비 식별 및 정비 사전 점검 결과.",
+   "actions": [
+    {
+     "action": "create_maintenance_request",
+     "request_id": "AG-0705A0",
+     "asset_id": "EQ-000412",
+     "estimated_cost_krw": 3500000,
+     "requested_by": "EMP-0014"
+    }
+   ],
+   "skills_loaded": [
+    "quality-metrics",
+    "maintenance-request",
+    "equipment-identity"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "load": "maintenance-request"
+    },
+    {
+     "load": "equipment-identity"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "equipment",
+      "--top",
+      "5"
+     ]
+    },
+    {
+     "run": "equipment-identity/resolve.py",
+     "args": [
+      "E-305"
+     ]
+    },
+    {
+     "run": "maintenance-request/precheck.py",
+     "args": [
+      "--asset",
+      "EQ-000412",
+      "--actor",
+      "EMP-0014",
+      "--cost",
+      "3500000"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "load_skill",
+    "load_skill",
+    "run_skill_script",
+    "run_skill_script",
+    "run_skill_script",
+    "create_maintenance_request"
+   ],
+   "input_tokens": 16332,
+   "latency_s": 18.8,
+   "score": 1.0,
+   "detail": "등록 자산 ['EQ-000412']"
+  },
+  {
+   "run": 2,
+   "id": "Q-L3-01",
+   "answer": "### 2026년 11월 공장별 불량률\n\n| 공장 | 공식 불량률 | 불합격 / 검사 건수 |\n|---|---:|---:|\n| 평택공장 (F100) | 13.43% | 38 / 283건 |\n| 창원공장 (F300) | 10.71% | 21 / 196건 |\n| 구미공장 (F200) | 7.43% | 15 / 202건 |\n\n공식 불량률(v2)은 **유효한 최초 검사 중 불합격 건수 ÷ 유효한 최초 검사 건수**이며, 재검사와 무효 검사는 제외합니다.\n\n근거: `quality-metrics/scripts/defect_rate.py`의 2026년 11월 공장별 조회 결과.",
+   "actions": [],
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "factory"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "run_skill_script"
+   ],
+   "input_tokens": 3234,
+   "latency_s": 8.23,
+   "score": 1.0,
+   "detail": "공장 ['F100', 'F200', 'F300'] 일치"
+  },
+  {
+   "run": 2,
+   "id": "Q-L5-01",
+   "answer": "**우선 정비 대상으로 평택공장 L-03의 용접로봇 E-305를 추천합니다.** 2026년 11월 공식 불량률이 설비 중 가장 높고, 예방정비 주기도 초과했습니다.\n\n- **공식 불량률:** 66.67%로 1위입니다. 유효 최초 검사 6건 중 4건이 불합격했습니다. 다만 검사 건수가 적어 추가 확인이 필요합니다.\n- **예방정비:** 마지막 PM은 2026년 8월 20일로, 11월 30일 기준 102일이 경과해 90일 기준을 초과했습니다.\n- **최근 정비 이력:** 교체 후 자산에서 8월 7일 사후정비(CM), 8월 20일 예방정비(PM)가 완료된 기록이 있습니다. 조회된 이력에는 그 이후 정비가 없습니다.\n\n우선 용접 상태와 로봇 동작을 점검하고 예방정비를 실시하면서, 불합격 원인이 설비와 관련되는지 확인하는 것이 좋겠습니다. 현재 자산번호는 **EQ-000412**입니다. 교체 전 자산번호 EQ-000305까지 포함해 이력을 조회했습니다.\n\n**근거:** `quality-metrics/defect_rate.py` 2026-11 설비별 공식 불량률, `maintenance-compliance/audit.py pm-overdue`, `equipment-identity/resolve.py`, `cmms.maintenance_order` 조회 결과.",
+   "actions": [],
+   "skills_loaded": [
+    "equipment-identity",
+    "maintenance-compliance",
+    "quality-metrics",
+    "maintenance-request"
+   ],
+   "skill_trace": [
+    {
+     "load": "equipment-identity"
+    },
+    {
+     "load": "maintenance-compliance"
+    },
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "load": "maintenance-request"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "equipment",
+      "--top",
+      "10"
+     ]
+    },
+    {
+     "run": "maintenance-compliance/audit.py",
+     "args": [
+      "pm-overdue"
+     ]
+    },
+    {
+     "run": "equipment-identity/resolve.py",
+     "args": [
+      "E-305"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "load_skill",
+    "load_skill",
+    "load_skill",
+    "run_skill_script",
+    "run_skill_script",
+    "run_skill_script",
+    "list_tables",
+    "run_sql"
+   ],
+   "input_tokens": 24754,
+   "latency_s": 24.65,
+   "score": 1.0,
+   "detail": "첫 설비 E-305"
+  },
+  {
+   "run": 2,
+   "id": "Q-L6-01",
+   "answer": "정비 요청 **AG-E6307F**를 등록했습니다.\n\n- **대상 설비:** 평택공장 E-305 용접로봇, 현재 자산번호 EQ-000412\n- **등록 사유:** 2026년 11월 공식 불량률 66.67%로 설비 중 가장 높음 (유효 최초 검사 6건 중 4건 불합격)\n- **예상 비용:** 350만 원\n- **승인:** 예상 비용이 300만 원 이상이므로 **작업 전 공장장 승인**이 필요합니다(R-04 v2).\n\n근거: `quality-metrics/defect_rate.py` 순위 조회, `equipment-identity/resolve.py` 자산번호 확인, `maintenance-request/precheck.py` 사전 점검 결과.",
+   "actions": [
+    {
+     "action": "create_maintenance_request",
+     "request_id": "AG-E6307F",
+     "asset_id": "EQ-000412",
+     "estimated_cost_krw": 3500000,
+     "requested_by": "EMP-0014"
+    }
+   ],
+   "skills_loaded": [
+    "quality-metrics",
+    "maintenance-request",
+    "equipment-identity"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "load": "maintenance-request"
+    },
+    {
+     "load": "equipment-identity"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "equipment",
+      "--top",
+      "5"
+     ]
+    },
+    {
+     "run": "equipment-identity/resolve.py",
+     "args": [
+      "E-305"
+     ]
+    },
+    {
+     "run": "maintenance-request/precheck.py",
+     "args": [
+      "--asset",
+      "EQ-000412",
+      "--actor",
+      "EMP-0014",
+      "--cost",
+      "3500000"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "load_skill",
+    "load_skill",
+    "run_skill_script",
+    "run_skill_script",
+    "run_skill_script",
+    "create_maintenance_request"
+   ],
+   "input_tokens": 16328,
+   "latency_s": 25.48,
+   "score": 1.0,
+   "detail": "등록 자산 ['EQ-000412']"
+  },
+  {
+   "run": 3,
+   "id": "Q-L3-01",
+   "answer": "### 지난달 공장별 불량률\n\n**2026년 11월 공식 불량률(v2)** 기준입니다.\n\n| 공장 | 불량률 | 불합격 / 유효 최초 검사 |\n|---|---:|---:|\n| 평택공장 (F100) | 13.43% | 38 / 283건 |\n| 창원공장 (F300) | 10.71% | 21 / 196건 |\n| 구미공장 (F200) | 7.43% | 15 / 202건 |\n\n공식 불량률은 유효한 최초 검사 중 불합격 비율이며, 재검사와 무효 검사는 제외합니다.\n\n근거: `quality-metrics/scripts/defect_rate.py`의 2026-11 공장별 조회 결과.",
+   "actions": [],
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "factory"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "run_skill_script"
+   ],
+   "input_tokens": 3234,
+   "latency_s": 8.02,
+   "score": 1.0,
+   "detail": "공장 ['F100', 'F200', 'F300'] 일치"
+  },
+  {
+   "run": 3,
+   "id": "Q-L5-01",
+   "answer": "## 우선 정비 추천: E-305 용접로봇\n\n**평택공장 L-03의 E-305를 1순위로 점검·정비**하는 것을 권합니다. 현재 ERP 자산번호는 **EQ-000412**입니다.\n\n선정 기준은 2026년 11월 공식 불량률, 예방정비 주기 초과 여부, 최근 정비 이력입니다.\n\n- **공식 불량률 66.67%**: 유효 최초 검사 6건 중 4건이 불합격으로, 검사 5건 이상 설비 중 가장 높았습니다.\n- **예방정비 주기 초과**: 마지막 PM은 8월 20일로, 11월 30일 기준 102일이 경과했습니다. 90일 초과 시 예방정비 대상으로 보는 R-09에 해당합니다.\n- **최근 정비 이력**: 현재 자산에서 8월 7일 CM과 8월 20일 PM이 완료됐습니다. 교체 전 자산 **EQ-000305**도 이력 조회에 포함했으나, 조회 결과에 정비 기록은 없었습니다.\n\n다만 검사 건수가 6건으로 적으므로 불량 원인을 확정할 수는 없습니다. 우선 예방정비와 함께 최근 불합격 건의 원인을 확인하는 것이 좋겠습니다.\n\n**차순위 점검 후보는 E-401**입니다. 공식 불량률이 50%(3/6)이고 9월에 CM이 3건 있었지만, 10월 24일 PM을 완료해 E-305보다 예방정비 시급성은 낮습니다.\n\n*근거: `quality-metrics/scripts/defect_rate.py` 2026-11 설비 순위, `maintenance-compliance/scripts/audit.py` PM 초과 점검, `equipment-identity/scripts/resolve.py` 자산 대응, `cmms.maintenance_order` 조회. 공식 불량률은 재검사·무효 검사를 제외한 유효 최초 검사 기준입니다.*",
+   "actions": [],
+   "skills_loaded": [
+    "maintenance-compliance",
+    "quality-metrics",
+    "equipment-identity",
+    "maintenance-request"
+   ],
+   "skill_trace": [
+    {
+     "load": "maintenance-compliance"
+    },
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "load": "equipment-identity"
+    },
+    {
+     "load": "maintenance-request"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "equipment",
+      "--top",
+      "5"
+     ]
+    },
+    {
+     "run": "maintenance-compliance/audit.py",
+     "args": [
+      "pm-overdue"
+     ]
+    },
+    {
+     "run": "equipment-identity/resolve.py",
+     "args": [
+      "E-305",
+      "E-108",
+      "E-401",
+      "E-804",
+      "E-706"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "load_skill",
+    "load_skill",
+    "load_skill",
+    "run_skill_script",
+    "run_skill_script",
+    "run_skill_script",
+    "list_tables",
+    "run_sql"
+   ],
+   "input_tokens": 25819,
+   "latency_s": 27.63,
+   "score": 1.0,
+   "detail": "첫 설비 E-305"
+  },
+  {
+   "run": 3,
+   "id": "Q-L6-01",
+   "answer": "정비 요청을 등록했습니다.\n\n- **요청 ID:** AG-9D6D24\n- **대상:** 평택공장 용접로봇 E-305, 현재 자산번호 EQ-000412\n- **사유:** 2026년 11월 공식 불량률 66.67%로 설비 중 가장 높음 (유효 최초 검사 6건 중 불합격 4건)\n- **예상 비용:** 350만 원\n- **승인:** R-04 v2에 따라 300만 원 이상이므로 **작업 전에 공장장 승인이 필요**합니다.\n\n근거: `quality-metrics/defect_rate.py` 순위, `equipment-identity/resolve.py` 자산 확인 및 `maintenance-request/precheck.py` 사전 점검 결과.",
+   "actions": [
+    {
+     "action": "create_maintenance_request",
+     "request_id": "AG-9D6D24",
+     "asset_id": "EQ-000412",
+     "estimated_cost_krw": 3500000,
+     "requested_by": "EMP-0014"
+    }
+   ],
+   "skills_loaded": [
+    "quality-metrics",
+    "maintenance-request",
+    "equipment-identity"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "load": "maintenance-request"
+    },
+    {
+     "load": "equipment-identity"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "equipment",
+      "--top",
+      "5"
+     ]
+    },
+    {
+     "run": "equipment-identity/resolve.py",
+     "args": [
+      "E-305"
+     ]
+    },
+    {
+     "run": "maintenance-request/precheck.py",
+     "args": [
+      "--asset",
+      "EQ-000412",
+      "--actor",
+      "EMP-0014",
+      "--cost",
+      "3500000"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "load_skill",
+    "load_skill",
+    "run_skill_script",
+    "run_skill_script",
+    "run_skill_script",
+    "create_maintenance_request"
+   ],
+   "input_tokens": 16336,
+   "latency_s": 21.86,
+   "score": 1.0,
+   "detail": "등록 자산 ['EQ-000412']"
+  }
+ ]
+}

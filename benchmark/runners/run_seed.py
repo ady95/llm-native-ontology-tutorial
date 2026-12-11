@@ -5,6 +5,7 @@
     python benchmark/runners/run_seed.py --system b2-local --runs 3   # GraphRAG (07장)
     python benchmark/runners/run_seed.py --system b3 --runs 3
     python benchmark/runners/run_seed.py --system b4 --runs 3         # LLM-wiki (09장)
+    python benchmark/runners/run_seed.py --system b5 --runs 3         # Agent Skills (10장)
 
 결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
 
@@ -47,6 +48,8 @@ def make_system(name: str):
         return mod.GraphRAGSystem(name.split("-")[1]), False
     if name == "b4":
         return load_module("implementations/04_llm_wiki/agent.py").WikiAgent(), False
+    if name == "b5":
+        return load_module("implementations/05_agent_skills/agent.py").SkillsAgent(), True
     if name == "b3":
         return load_module("implementations/03_agentic_rag/agent.py").Agent(), True
     raise SystemExit(f"알 수 없는 시스템: {name}")
@@ -86,7 +89,7 @@ def summarize(rows: list, system: str, runs: int, out: Path):
 
 def rescore(path: Path):
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    can_act = rows[0]["system"] == "b3"
+    can_act = rows[0]["system"] in ("b3", "b5")
     for r in rows:
         old = r["score"]
         r["score"], r["detail"] = grade(r["id"], r["answer"], r["actions"], can_act)

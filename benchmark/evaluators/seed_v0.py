@@ -14,7 +14,9 @@ from pathlib import Path
 from common.database.db import connect
 
 GEN = Path(__file__).resolve().parents[2] / "datasets" / "manufacturing" / "generated"
-EQ = re.compile(r"\bE-\d{3,4}\b")
+# 설비 ID. 한글 조사가 바로 붙는 경우("E-305를")도 잡도록 \b 대신 앞뒤 문자를 직접 검사한다.
+# (파이썬 정규식은 한글도 단어 문자로 보므로 \b가 "E-305를"에서 매칭되지 않는다)
+EQ = re.compile(r"(?<![A-Za-z0-9-])E-\d{3,4}(?!\d)")
 
 
 @lru_cache

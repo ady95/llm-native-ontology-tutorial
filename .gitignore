@@ -35,3 +35,4 @@ implementations/02_graphrag/*.log
 
 # LLM-wiki (implementations/04_llm_wiki): 실행 로그
 implementations/04_llm_wiki/*.log
+implementations/05_agent_skills/*.log

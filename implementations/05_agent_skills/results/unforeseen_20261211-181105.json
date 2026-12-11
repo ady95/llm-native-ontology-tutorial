@@ -1,0 +1,236 @@
+{
+ "experiment": "unforeseen",
+ "runs": 3,
+ "summary": {
+  "b5-patched/UF-1": {
+   "score": 1.0,
+   "outcomes": [
+    "공식 불량률",
+    "공식 불량률",
+    "공식 불량률"
+   ]
+  },
+  "b5-patched/UF-2": {
+   "score": 1.0,
+   "outcomes": [
+    "공식 불량률",
+    "공식 불량률",
+    "공식 불량률"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "system": "b5-patched",
+   "run": 1,
+   "id": "UF-1",
+   "answer": "### 2026년 11월 교대조별 불량률\n\n| 교대조 | 유효 최초 검사 | 불합격 | 불량률 |\n|---|---:|---:|---:|\n| A조 | 227건 | 26건 | **11.45%** |\n| B조 | 222건 | 23건 | **10.36%** |\n| C조 | 232건 | 25건 | **10.78%** |\n\n불량률은 품질관리부 공식 기준(v2)에 따라 **유효 최초 검사 중 불합격 건수 ÷ 유효 최초 검사 건수**로 계산했습니다. 재검사와 무효 검사는 제외했으며, 검사일을 기준으로 집계했습니다.\n\n근거: `quality-metrics` 스킬의 공식 산식 및 `qms.inspection`·`mes.production_event` 조회 결과.",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "list_tables",
+    "run_sql"
+   ],
+   "input_tokens": 6576,
+   "score": 1.0,
+   "matched": {
+    "official": [
+     "A",
+     "B",
+     "C"
+    ],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "공식 불량률"
+  },
+  {
+   "system": "b5-patched",
+   "run": 1,
+   "id": "UF-2",
+   "answer": "### 평택공장 라인별 불량률\n\n**2026년 11월 검사 기준**이며, 공식 불량률(v2)을 적용했습니다.\n\n| 라인 | 유효 최초 검사 | 불합격 | 불량률 |\n|---|---:|---:|---:|\n| 브래킷 가공 1라인 (L-01) | 75건 | 9건 | 12.00% |\n| 브래킷 가공 2라인 (L-02) | 71건 | 8건 | 11.27% |\n| 하우징 용접라인 (L-03) | 65건 | 12건 | **18.46%** |\n| 도장 마감라인 (L-04) | 72건 | 9건 | 12.50% |\n\n불량률이 가장 높은 라인은 **하우징 용접라인**입니다.\n\n공식 불량률은 유효한 최초 검사 중 불합격 건수의 비율로, 재검사와 무효 검사는 제외합니다. 생산 수량 대비 불량 수량을 뜻하는 현장 불량률과는 다릅니다.\n\n근거: `quality-metrics` 스킬의 공식 불량률 v2 산식 및 `qms.inspection`, `mes.production_event`, `mes.equipment`, `mes.line` 조회 결과.",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "list_tables",
+    "run_sql",
+    "run_sql",
+    "run_sql"
+   ],
+   "input_tokens": 11249,
+   "score": 1.0,
+   "matched": {
+    "official": [
+     "L-01",
+     "L-02",
+     "L-03",
+     "L-04"
+    ],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "공식 불량률"
+  },
+  {
+   "system": "b5-patched",
+   "run": 2,
+   "id": "UF-1",
+   "answer": "### 지난달 교대조별 공식 불량률\n\n2026년 11월 검사 기준입니다.\n\n| 교대조 | 유효 최초 검사 | 불합격 | 불량률 |\n|---|---:|---:|---:|\n| A조 | 227건 | 26건 | **11.45%** |\n| B조 | 222건 | 23건 | **10.36%** |\n| C조 | 232건 | 25건 | **10.78%** |\n\n공식 불량률(v2)은 **유효한 최초 검사 중 불합격 건수 ÷ 유효한 최초 검사 건수**로 계산하며, 재검사와 무효 검사는 제외합니다.\n\n근거: `qms.inspection`과 `mes.production_event`를 LOT 번호로 연결한 조회 결과 및 `quality-metrics` 스킬의 공식 기준.",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "factory"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "list_tables",
+    "run_skill_script",
+    "run_sql",
+    "run_sql"
+   ],
+   "input_tokens": 11130,
+   "score": 1.0,
+   "matched": {
+    "official": [
+     "A",
+     "B",
+     "C"
+    ],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "공식 불량률"
+  },
+  {
+   "system": "b5-patched",
+   "run": 2,
+   "id": "UF-2",
+   "answer": "### 평택공장 라인별 불량률 — 2026년 11월\n\n| 라인 | 유효 최초 검사 | 불합격 | 공식 불량률 |\n|---|---:|---:|---:|\n| 브래킷 가공 1라인 | 75건 | 9건 | 12.00% |\n| 브래킷 가공 2라인 | 71건 | 8건 | 11.27% |\n| 하우징 용접라인 | 65건 | 12건 | **18.46%** |\n| 도장 마감라인 | 72건 | 9건 | 12.50% |\n\n하우징 용접라인의 불량률이 가장 높았습니다.\n\n**산정 기준:** 공식 불량률(v2) = 유효한 최초 검사 중 불합격 건수 ÷ 유효한 최초 검사 건수. 재검사와 무효 검사는 제외했습니다. 검사일 기준 2026년 11월 데이터를 집계했습니다.\n\n**근거:** `quality-metrics` 스킬의 공식 산식 및 `qms.inspection`, `mes.production_event`, `mes.equipment`, `mes.line` 조회 결과.",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "list_tables",
+    "run_sql"
+   ],
+   "input_tokens": 6708,
+   "score": 1.0,
+   "matched": {
+    "official": [
+     "L-01",
+     "L-02",
+     "L-03",
+     "L-04"
+    ],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "공식 불량률"
+  },
+  {
+   "system": "b5-patched",
+   "run": 3,
+   "id": "UF-1",
+   "answer": "2026년 11월 교대조별 **공식 불량률(v2)**은 다음과 같습니다.\n\n| 교대조 | 유효 최초 검사 | 불합격 | 불량률 |\n|---|---:|---:|---:|\n| A조 | 227건 | 26건 | **11.45%** |\n| B조 | 222건 | 23건 | **10.36%** |\n| C조 | 232건 | 25건 | **10.78%** |\n\n공식 불량률은 유효한 최초 검사 중 불합격 건수의 비율이며, 재검사와 무효 검사는 제외했습니다.\n\n근거: `quality-metrics` 스킬의 공식 산식 및 `qms.inspection`·`mes.production_event` 조회 결과.",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    },
+    {
+     "run": "quality-metrics/defect_rate.py",
+     "args": [
+      "--month",
+      "2026-11",
+      "--by",
+      "factory"
+     ]
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "list_tables",
+    "run_skill_script",
+    "run_sql"
+   ],
+   "input_tokens": 8908,
+   "score": 1.0,
+   "matched": {
+    "official": [
+     "A",
+     "B",
+     "C"
+    ],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "공식 불량률"
+  },
+  {
+   "system": "b5-patched",
+   "run": 3,
+   "id": "UF-2",
+   "answer": "### 2026년 11월 평택공장 라인별 불량률\n\n| 라인 | 유효 최초 검사 | 불합격 | 공식 불량률 |\n|---|---:|---:|---:|\n| 브래킷 가공 1라인 (L-01) | 75건 | 9건 | 12.00% |\n| 브래킷 가공 2라인 (L-02) | 71건 | 8건 | 11.27% |\n| 하우징 용접라인 (L-03) | 65건 | 12건 | **18.46%** |\n| 도장 마감라인 (L-04) | 72건 | 9건 | 12.50% |\n\n불량률이 가장 높은 곳은 **하우징 용접라인**입니다.\n\n공식 기준(v2)에 따라 유효한 최초 검사 중 불합격 건수의 비율로 계산했으며, 재검사와 무효 검사는 제외했습니다. 근거: `qms.inspection`과 `mes.production_event`, `mes.equipment`, `mes.line` 조회 결과.",
+   "skills_loaded": [
+    "quality-metrics"
+   ],
+   "skill_trace": [
+    {
+     "load": "quality-metrics"
+    }
+   ],
+   "tools_used": [
+    "load_skill",
+    "list_tables",
+    "run_sql"
+   ],
+   "input_tokens": 6694,
+   "score": 1.0,
+   "matched": {
+    "official": [
+     "L-01",
+     "L-02",
+     "L-03",
+     "L-04"
+    ],
+    "v1": [],
+    "field": []
+   },
+   "outcome": "공식 불량률"
+  }
+ ]
+}

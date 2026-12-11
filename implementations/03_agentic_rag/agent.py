@@ -62,6 +62,9 @@ class Agent:
         self.llm = ChatOpenAI(model=chat_model(), base_url=os.getenv("OPENAI_BASE_URL"),
                               timeout=180, use_responses_api=False)
 
+    def system_prompt(self, actor: str) -> str:
+        return SYSTEM.format(actor=actor)
+
     def _tools(self, emp_id: str, actions: list):
         @tool
         def search_documents(query: str) -> str:
@@ -127,7 +130,7 @@ class Agent:
         g.add_edge("tools", "agent")
         graph = g.compile()
 
-        messages = [SystemMessage(SYSTEM.format(actor=f"{actor} ({emp_id})")), HumanMessage(question)]
+        messages = [SystemMessage(self.system_prompt(f"{actor} ({emp_id})")), HumanMessage(question)]
         error = ""
         try:
             result = graph.invoke({"messages": messages}, {"recursion_limit": self.max_steps})
