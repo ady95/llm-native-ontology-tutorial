@@ -9,6 +9,7 @@
 | b2-local_20261211-153458.jsonl | B2 GraphRAG Local Search | 07-2 |
 | b2-global_20261211-154257.jsonl | B2 GraphRAG Global Search | 07-2 |
 | b3_20261211-144024.jsonl | B3 Agentic RAG + SQL | 08-2 |
+| b4_20261211-170948.jsonl | B4 LLM-wiki + Agent | 09-2 |
 
 측정 조건: 2026-12-11, 3회 반복, GPT 계열 모델(OpenAI 호환 API), 임베딩 bge-m3, 리랭커 bge-reranker-v2-m3. B2는 Microsoft GraphRAG 3.3.0.
 

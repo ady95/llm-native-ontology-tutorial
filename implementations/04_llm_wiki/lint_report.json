@@ -1,0 +1,60 @@
+[
+ {
+  "type": "missing_link",
+  "pages": [
+   "concepts/불량률.md",
+   "sources/reports__quality_monthly_2026-09.md",
+   "sources/reports__quality_monthly_2026-10.md"
+  ],
+  "description": "불량률 페이지는 2026년 6~8월 품질 보고에 연결하지만, v2.0이 적용된 9~10월 품질 보고에는 연결하지 않는다. (출처: reports/quality_monthly_2026-09.md; reports/quality_monthly_2026-10.md)"
+ },
+ {
+  "type": "missing_link",
+  "pages": [
+   "concepts/재검사.md",
+   "sources/policies__quality_metric_v1.md"
+  ],
+  "description": "재검사 페이지에서 POL-QA-001 v1.0의 재검사 집계와 폐지 사실을 다루지만 해당 원천 요약 페이지에 연결하지 않는다. (출처: policies/quality_metric_v1.md)"
+ },
+ {
+  "type": "missing_link",
+  "pages": [
+   "concepts/LOT.md",
+   "concepts/무효-검사.md"
+  ],
+  "description": "LOT 페이지는 v2.0에 따른 검사와 공식 불량률을 다루지만 관련된 무효 검사 페이지에 연결하지 않는다. (출처: policies/quality_metric_v2.md; glossary/quality_glossary.md)"
+ },
+ {
+  "type": "missing_link",
+  "pages": [
+   "entities/E-305.md",
+   "concepts/MES-설비-ID.md",
+   "concepts/ERP-자산번호.md"
+  ],
+  "description": "E-305 페이지는 교체 후 MES 설비 ID 유지와 ERP 자산번호 변경을 설명하지만 해당 식별자 개념 페이지에 연결하지 않는다."
+ },
+ {
+  "type": "missing_link",
+  "pages": [
+   "entities/E-606.md",
+   "concepts/공식-불량률.md"
+  ],
+  "description": "E-606 페이지는 2026년 6월 품질 보고의 불량률과 현장 불량률을 함께 다루지만 공식 불량률 관련 페이지에 연결하지 않는다. 다만 당시 품질 보고에는 v1.0이 적용되었으므로 v2.0과 구분해야 한다."
+ },
+ {
+  "type": "missing_link",
+  "pages": [
+   "entities/E-804.md",
+   "concepts/공식-불량률.md"
+  ],
+  "description": "E-804 페이지는 2026년 7월 품질 보고의 불량률과 현장 불량률을 함께 다루지만 공식 불량률 관련 페이지에 연결하지 않는다. 당시 품질 보고에는 v1.0이 적용되었다."
+ },
+ {
+  "type": "missing_link",
+  "pages": [
+   "entities/BLT-CNV.md",
+   "entities/MTR-IND.md"
+  ],
+  "description": "두 부품은 모두 컨베이어의 구성 부품이지만 서로 직접 연결되어 있지 않다. 다만 두 페이지 모두 컨베이어 페이지에는 연결되어 있다."
+ }
+]
