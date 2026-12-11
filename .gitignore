@@ -24,3 +24,11 @@ datasets/manufacturing/generated/
 .idea/
 .DS_Store
 Thumbs.db
+
+# GraphRAG (implementations/02_graphrag): 인덱스 산출물과 init 으로 만드는 프롬프트
+.venv-graphrag/
+implementations/02_graphrag/output/
+implementations/02_graphrag/cache/
+implementations/02_graphrag/logs/
+implementations/02_graphrag/prompts/
+implementations/02_graphrag/*.log

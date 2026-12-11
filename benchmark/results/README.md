@@ -6,9 +6,11 @@
 |---|---|---|
 | b1_20261211-143615.jsonl | B1 Basic RAG | 06-2 |
 | b1-adv_20261211-143816.jsonl | B1 개선판 (Hybrid + Reranking) | 06-4 |
+| b2-local_20261211-153458.jsonl | B2 GraphRAG Local Search | 07-2 |
+| b2-global_20261211-154257.jsonl | B2 GraphRAG Global Search | 07-2 |
 | b3_20261211-144024.jsonl | B3 Agentic RAG + SQL | 08-2 |
 
-측정 조건: 2026-12-11, 3회 반복, GPT 계열 모델(OpenAI 호환 API), 임베딩 bge-m3, 리랭커 bge-reranker-v2-m3.
+측정 조건: 2026-12-11, 3회 반복, GPT 계열 모델(OpenAI 호환 API), 임베딩 bge-m3, 리랭커 bge-reranker-v2-m3. B2는 Microsoft GraphRAG 3.3.0.
 
 점수는 채점 기준을 고친 뒤 다시 채점한 값이다(Q-L3-01 수치 오판 보정, Q-L5-02 정답을 규칙 기반으로 계산). 다시 채점하려면:
 

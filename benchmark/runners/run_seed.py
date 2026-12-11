@@ -2,6 +2,7 @@
 
     python benchmark/runners/run_seed.py --system b1 --runs 3
     python benchmark/runners/run_seed.py --system b1-adv --runs 3
+    python benchmark/runners/run_seed.py --system b2-local --runs 3   # GraphRAG (07장)
     python benchmark/runners/run_seed.py --system b3 --runs 3
 
 결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
@@ -40,6 +41,9 @@ def load_module(rel: str):
 def make_system(name: str):
     if name in ("b1", "b1-adv"):
         return load_module("implementations/01_basic_rag/rag.py").RAG("basic" if name == "b1" else "advanced"), False
+    if name in ("b2-local", "b2-global"):
+        mod = load_module("implementations/02_graphrag/graphrag_system.py")
+        return mod.GraphRAGSystem(name.split("-")[1]), False
     if name == "b3":
         return load_module("implementations/03_agentic_rag/agent.py").Agent(), True
     raise SystemExit(f"알 수 없는 시스템: {name}")
