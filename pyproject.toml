@@ -1,0 +1,18 @@
+[project]
+name = "llm-native-ontology-tutorial"
+version = "0.1.0"
+description = "「LLM Native 온톨로지 따라하기」 예제코드"
+requires-python = ">=3.12"
+dependencies = [
+    "psycopg[binary]>=3.2",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["datasets*", "common*", "benchmark*"]
