@@ -1,0 +1,95 @@
+# AI Manufacturing Corp. 제조 어휘 — OWL 공리 (13장)
+# mfg.ttl(RDFS)과 함께 읽는다. 이 파일은 OWL 선언과 공리만 더한다.
+
+@prefix mfg:  <https://example.org/ai-mfg/ontology#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+<https://example.org/ai-mfg/ontology> a owl:Ontology ;
+    rdfs:label "AI Manufacturing Corp. 제조 온톨로지 (OWL 공리)"@ko .
+
+# ---------- 선언: OWL 도구가 클래스와 속성의 종류를 알 수 있게 한다 ----------
+
+mfg:Factory a owl:Class . mfg:Line a owl:Class . mfg:Equipment a owl:Class . mfg:Robot a owl:Class .
+mfg:CNCMachine a owl:Class . mfg:Press a owl:Class . mfg:InjectionMoldingMachine a owl:Class .
+mfg:PaintingSystem a owl:Class . mfg:VisionInspector a owl:Class . mfg:Conveyor a owl:Class .
+mfg:WeldingRobot a owl:Class . mfg:AssemblyRobot a owl:Class .
+mfg:Asset a owl:Class . mfg:Component a owl:Class . mfg:MaintenanceOrder a owl:Class .
+mfg:Employee a owl:Class . mfg:Department a owl:Class .
+
+mfg:inLine a owl:ObjectProperty . mfg:inFactory a owl:ObjectProperty . mfg:hasAsset a owl:ObjectProperty .
+mfg:currentAsset a owl:ObjectProperty . mfg:replacedBy a owl:ObjectProperty . mfg:hasComponent a owl:ObjectProperty .
+mfg:onAsset a owl:ObjectProperty . mfg:requestedBy a owl:ObjectProperty . mfg:approvedBy a owl:ObjectProperty .
+mfg:inDepartment a owl:ObjectProperty . mfg:departmentOf a owl:ObjectProperty .
+
+mfg:code a owl:DatatypeProperty . mfg:erpCode a owl:DatatypeProperty . mfg:mesCode a owl:DatatypeProperty .
+mfg:mesErpAssetNo a owl:DatatypeProperty . mfg:model a owl:DatatypeProperty . mfg:installedOn a owl:DatatypeProperty .
+mfg:assetStatus a owl:DatatypeProperty . mfg:acquiredOn a owl:DatatypeProperty . mfg:remark a owl:DatatypeProperty .
+mfg:spec a owl:DatatypeProperty . mfg:orderType a owl:DatatypeProperty . mfg:lineStopped a owl:DatatypeProperty .
+mfg:requestedAt a owl:DatatypeProperty . mfg:completedAt a owl:DatatypeProperty . mfg:approvedAt a owl:DatatypeProperty .
+mfg:costKrw a owl:DatatypeProperty . mfg:role a owl:DatatypeProperty .
+
+# ---------- 서로소: 한 개체가 동시에 두 종류일 수 없다 ----------
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( mfg:Factory mfg:Line mfg:Equipment mfg:Asset mfg:Component
+                 mfg:MaintenanceOrder mfg:Employee mfg:Department ) .
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( mfg:CNCMachine mfg:Press mfg:InjectionMoldingMachine mfg:PaintingSystem
+                 mfg:VisionInspector mfg:Conveyor mfg:Robot ) .
+
+mfg:WeldingRobot owl:disjointWith mfg:AssemblyRobot .
+
+# ---------- 속성 특성 ----------
+
+# 설비 → 라인 → 공장을 한 번에: 설비가 있는 공장
+mfg:locatedIn a owl:ObjectProperty ;
+    rdfs:label "소재 공장"@ko ;
+    rdfs:domain mfg:Equipment ; rdfs:range mfg:Factory ;
+    owl:propertyChainAxiom ( mfg:inLine mfg:inFactory ) .
+
+# 교체 관계의 역방향
+mfg:replaces a owl:ObjectProperty ;
+    rdfs:label "이전 자산"@ko ;
+    owl:inverseOf mfg:replacedBy .
+
+# 설비의 현재 자산은 하나다
+mfg:currentAsset a owl:FunctionalProperty .
+
+# 자산 하나는 설비 하나에만 속한다
+mfg:hasAsset a owl:InverseFunctionalProperty .
+
+# ---------- 정의된 클래스: 조건을 만족하면 자동으로 분류된다 ----------
+
+mfg:RetiredAsset a owl:Class ;
+    rdfs:label "불용 자산"@ko ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( mfg:Asset
+        [ a owl:Restriction ; owl:onProperty mfg:assetStatus ; owl:hasValue "RETIRED" ] ) ] .
+
+mfg:ReplacedAsset a owl:Class ;
+    rdfs:label "후속 자산이 있는 자산"@ko ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( mfg:Asset
+        [ a owl:Restriction ; owl:onProperty mfg:replacedBy ; owl:someValuesFrom mfg:Asset ] ) ] .
+
+# 비용 300만 원 이상 정비 (R-04의 대상). 데이터 범위 제한은 OWL 2 DL 기능이며 OWL 2 RL에는 없다.
+mfg:HighCostOrder a owl:Class ;
+    rdfs:label "고비용 정비"@ko ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( mfg:MaintenanceOrder
+        [ a owl:Restriction ; owl:onProperty mfg:costKrw ;
+          owl:someValuesFrom [ a rdfs:Datatype ; owl:onDatatype xsd:integer ;
+                               owl:withRestrictions ( [ xsd:minInclusive 3000000 ] ) ] ] ) ] .
+
+# 승인자가 없는 고비용 정비. 열린 세계에서는 '승인자가 적혀 있지 않다'가 '승인자가 없다'가 아니다.
+mfg:UnapprovedHighCostOrder a owl:Class ;
+    rdfs:label "승인 없는 고비용 정비"@ko ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( mfg:HighCostOrder
+        [ a owl:Class ; owl:complementOf
+            [ a owl:Restriction ; owl:onProperty mfg:approvedBy ; owl:someValuesFrom mfg:Employee ] ] ) ] .
+
+# 설비는 라인 하나에 속한다
+mfg:Equipment rdfs:subClassOf
+    [ a owl:Restriction ; owl:onProperty mfg:inLine ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+      owl:onClass mfg:Line ] .

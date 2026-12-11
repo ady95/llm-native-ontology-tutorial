@@ -1,0 +1,28 @@
+{
+ "faults": {
+  "F3b 같은 유형 설비의 자산을 현재 자산으로 연결": {
+   "owlrl": {
+    "seconds": 10.38,
+    "errors": 0,
+    "error_samples": [],
+    "sameAs_pairs": 4,
+    "sameAs": [
+     "asset/EQ-000305 = asset/EQ-000405",
+     "asset/EQ-000305 = asset/EQ-000412",
+     "asset/EQ-000405 = asset/EQ-000412",
+     "equipment/E-305 = equipment/E-405"
+    ]
+   },
+   "hermit": {
+    "consistent": true,
+    "seconds": 152.75,
+    "Equipment": 100,
+    "Robot": 30,
+    "RetiredAsset": 3,
+    "ReplacedAsset": 3,
+    "HighCostOrder": 180,
+    "UnapprovedHighCostOrder": 0
+   }
+  }
+ }
+}

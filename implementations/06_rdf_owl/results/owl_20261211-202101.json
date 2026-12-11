@@ -1,0 +1,122 @@
+{
+ "owlrl_clean": {
+  "triples_before": 7260,
+  "triples_after": 15212,
+  "seconds": 6.47,
+  "errors": 0,
+  "error_samples": [],
+  "sameAs": [],
+  "sameAs_pairs": 0,
+  "Equipment": 100,
+  "Robot": 30,
+  "RetiredAsset": 1,
+  "ReplacedAsset": 1,
+  "HighCostOrder": 0,
+  "UnapprovedHighCostOrder": 0,
+  "Q-L2-01_locatedIn_f1": 1.0,
+  "replaces": [
+   "asset/EQ-000412 replaces asset/EQ-000305"
+  ]
+ },
+ "hermit_clean": {
+  "consistent": true,
+  "seconds": 146.83,
+  "Equipment": 100,
+  "Robot": 30,
+  "RetiredAsset": 1,
+  "ReplacedAsset": 1,
+  "HighCostOrder": 180,
+  "UnapprovedHighCostOrder": 0
+ },
+ "faults": {
+  "F1 라인에 소속 라인을 적음": {
+   "owlrl": {
+    "seconds": 7.19,
+    "errors": 1,
+    "error_samples": [
+     "Disjoint classes Line and Equipment have a common individual line/L-03"
+    ],
+    "sameAs_pairs": 0,
+    "sameAs": []
+   },
+   "hermit": {
+    "consistent": false,
+    "seconds": 1.24
+   }
+  },
+  "F2 정비 작업을 설비 유형으로 분류": {
+   "owlrl": {
+    "seconds": 5.82,
+    "errors": 1,
+    "error_samples": [
+     "Disjoint classes Equipment and MaintenanceOrder have a common individual mo/MO-00001"
+    ],
+    "sameAs_pairs": 0,
+    "sameAs": []
+   },
+   "hermit": {
+    "consistent": false,
+    "seconds": 1.11
+   }
+  },
+  "F3 다른 설비의 자산을 현재 자산으로 연결": {
+   "owlrl": {
+    "seconds": 10.57,
+    "errors": 2,
+    "error_samples": [
+     "Disjoint classes PaintingSystem and Robot have a common individual equipment/E-305",
+     "Disjoint classes PaintingSystem and Robot have a common individual equipment/E-306"
+    ],
+    "sameAs_pairs": 4,
+    "sameAs": [
+     "asset/EQ-000305 = asset/EQ-000306",
+     "asset/EQ-000305 = asset/EQ-000412",
+     "asset/EQ-000306 = asset/EQ-000412",
+     "equipment/E-305 = equipment/E-306"
+    ]
+   },
+   "hermit": {
+    "consistent": false,
+    "seconds": 1.11
+   }
+  },
+  "F4 설비의 소속 라인 누락": {
+   "owlrl": {
+    "seconds": 5.93,
+    "errors": 0,
+    "error_samples": [],
+    "sameAs_pairs": 0,
+    "sameAs": []
+   },
+   "hermit": {
+    "consistent": true,
+    "seconds": 153.41,
+    "Equipment": 100,
+    "Robot": 30,
+    "RetiredAsset": 1,
+    "ReplacedAsset": 1,
+    "HighCostOrder": 180,
+    "UnapprovedHighCostOrder": 0
+   }
+  },
+  "F5 없는 라인 코드": {
+   "owlrl": {
+    "seconds": 7.05,
+    "errors": 0,
+    "error_samples": [],
+    "sameAs_pairs": 0,
+    "sameAs": []
+   },
+   "hermit": {
+    "consistent": true,
+    "seconds": 161.39,
+    "Equipment": 100,
+    "Robot": 30,
+    "RetiredAsset": 1,
+    "ReplacedAsset": 1,
+    "HighCostOrder": 180,
+    "UnapprovedHighCostOrder": 0
+   }
+  }
+ }
+}
