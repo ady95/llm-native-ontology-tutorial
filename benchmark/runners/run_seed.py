@@ -1,0 +1,136 @@
+"""초기 질문 세트(seed_v0)로 시스템을 평가한다.
+
+    python benchmark/runners/run_seed.py --system b1 --runs 3
+    python benchmark/runners/run_seed.py --system b1-adv --runs 3
+    python benchmark/runners/run_seed.py --system b3 --runs 3
+
+결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
+
+채점 기준을 고친 뒤에는 LLM을 다시 부르지 않고 저장된 답변만 다시 채점할 수 있다.
+    python -m benchmark.runners.run_seed --rescore benchmark/results/b3_20261211-144024.jsonl
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import statistics
+import sys
+import time
+from collections import defaultdict
+from pathlib import Path
+
+import yaml
+
+from benchmark.evaluators.seed_v0 import grade
+from common.database.db import connect
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load_module(rel: str):
+    path = ROOT / rel
+    sys.path.insert(0, str(path.parent))
+    spec = importlib.util.spec_from_file_location(path.stem, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def make_system(name: str):
+    if name in ("b1", "b1-adv"):
+        return load_module("implementations/01_basic_rag/rag.py").RAG("basic" if name == "b1" else "advanced"), False
+    if name == "b3":
+        return load_module("implementations/03_agentic_rag/agent.py").Agent(), True
+    raise SystemExit(f"알 수 없는 시스템: {name}")
+
+
+def cleanup_agent_requests():
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute("DELETE FROM cmms.maintenance_request WHERE request_id LIKE 'AG-%'")
+        conn.commit()
+
+
+def pct(values, q):
+    v = sorted(values)
+    return v[min(len(v) - 1, int(round(q * (len(v) - 1))))]
+
+
+def summarize(rows: list, system: str, runs: int, out: Path):
+    print(f"\n== {system} 요약 ({runs}회 반복) ==")
+    by_level = defaultdict(list)
+    for r in rows:
+        if r["score"] is not None:
+            by_level[r["level"]].append(r["score"])
+    for lv in sorted(by_level):
+        print(f"  Level {lv}: {statistics.mean(by_level[lv]):.3f}")
+    scored = [r["score"] for r in rows if r["score"] is not None]
+    per_run = [statistics.mean(r["score"] for r in rows if r["run"] == k and r["score"] is not None)
+               for k in range(1, runs + 1)]
+    lat = [r["latency_s"] for r in rows]
+    print(f"  전체 평균: {statistics.mean(scored):.3f} (회차별 {[round(x, 3) for x in per_run]})")
+    print(f"  N/A: {sum(r['score'] is None for r in rows)}건")
+    print(f"  질문당 입력 토큰 {statistics.mean(r['input_tokens'] for r in rows):,.0f} / "
+          f"출력 토큰 {statistics.mean(r['output_tokens'] for r in rows):,.0f} / "
+          f"도구 호출 {statistics.mean(r['tool_calls'] for r in rows):.1f} / LLM 호출 {statistics.mean(r['llm_calls'] for r in rows):.1f}")
+    print(f"  지연시간 P50 {pct(lat, 0.5):.1f}s / P95 {pct(lat, 0.95):.1f}s")
+    print(f"  결과 파일: {out.relative_to(ROOT)}")
+
+
+def rescore(path: Path):
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    can_act = rows[0]["system"] == "b3"
+    for r in rows:
+        old = r["score"]
+        r["score"], r["detail"] = grade(r["id"], r["answer"], r["actions"], can_act)
+        if old != r["score"]:
+            print(f"[재채점 run{r['run']}] {r['id']} {old} -> {r['score']} {r['detail']}")
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    summarize(rows, rows[0]["system"], max(r["run"] for r in rows), path)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--system")
+    ap.add_argument("--rescore", help="저장된 결과 파일을 현재 채점 기준으로 다시 채점")
+    ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--questions", default=str(ROOT / "benchmark/questions/seed_v0.yaml"))
+    ap.add_argument("--only", default="", help="쉼표로 구분한 질문 ID만 실행")
+    args = ap.parse_args()
+    if args.rescore:
+        return rescore(Path(args.rescore).resolve())
+    if not args.system:
+        ap.error("--system 또는 --rescore 가 필요합니다")
+
+    qs = yaml.safe_load(Path(args.questions).read_text(encoding="utf-8"))["questions"]
+    if args.only:
+        qs = [q for q in qs if q["id"] in args.only.split(",")]
+    system, can_act = make_system(args.system)
+    out = ROOT / "benchmark" / "results" / f"{args.system}_{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    rows = []
+    with out.open("w", encoding="utf-8") as f:
+        for run in range(1, args.runs + 1):
+            for q in qs:
+                cleanup_agent_requests()
+                try:
+                    r = system.answer(q["question"], q.get("actor"))
+                except Exception as e:  # noqa: BLE001
+                    r = {"answer": f"(실패) {type(e).__name__}: {e}", "actions": [], "tool_calls": 0,
+                         "llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "latency_s": 0}
+                score, detail = grade(q["id"], r["answer"], r["actions"], can_act)
+                row = {"system": args.system, "run": run, "id": q["id"], "level": q["level"],
+                       "score": score, "detail": detail, **r}
+                rows.append(row)
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                f.flush()
+                print(f"[{args.system} run{run}] {q['id']} score={score} {detail} "
+                      f"({r['latency_s']}s, tools={r['tool_calls']})", flush=True)
+    cleanup_agent_requests()
+
+    summarize(rows, args.system, args.runs, out)
+
+
+if __name__ == "__main__":
+    main()

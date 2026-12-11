@@ -1,5 +1,19 @@
 # results
 
-실행 결과·로그
+공통 질문(seed_v0) 평가 결과. 한 줄이 질문 하나의 실행 기록이다(답변 원문, 점수, 채점 근거, 도구 사용, 토큰, 지연시간).
 
-> 준비 중입니다. 해당 장을 공개할 때 코드가 추가됩니다.
+| 파일 | 시스템 | 책 |
+|---|---|---|
+| b1_20261211-143615.jsonl | B1 Basic RAG | 06-2 |
+| b1-adv_20261211-143816.jsonl | B1 개선판 (Hybrid + Reranking) | 06-4 |
+| b3_20261211-144024.jsonl | B3 Agentic RAG + SQL | 08-2 |
+
+측정 조건: 2026-12-11, 3회 반복, GPT 계열 모델(OpenAI 호환 API), 임베딩 bge-m3, 리랭커 bge-reranker-v2-m3.
+
+점수는 채점 기준을 고친 뒤 다시 채점한 값이다(Q-L3-01 수치 오판 보정, Q-L5-02 정답을 규칙 기반으로 계산). 다시 채점하려면:
+
+```bash
+python -m benchmark.runners.run_seed --rescore benchmark/results/b3_20261211-144024.jsonl
+```
+
+실행 로그(*.log)는 저장소에 넣지 않는다.

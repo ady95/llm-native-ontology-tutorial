@@ -98,7 +98,10 @@ questions:
     category: complex_judgment
     question: "10월 이후 승인 규정을 지키지 않은 정비 작업이 있나요?"
     expected:
-      answer_points: ["anomalies.json의 approval_missing, approval_missing_policy_change 중 2026-10-01 이후 건"]
+      # 정답은 규칙을 데이터에 적용해 계산한다(evaluators/seed_v0.py). 심어 둔 승인 누락 4건 외에
+      # 생성기가 의도하지 않게 만든 긴급 정비 사후 승인 24시간 초과 3건도 실제 위반이다(08-2 참고).
+      answer_points: ["승인 기록 없음: MO-00350, MO-00401, MO-00440, MO-00448",
+                      "긴급 정비 사후 승인 24시간 초과(R-06): MO-00367, MO-00428, MO-00458"]
       evidence_refs: [cmms.maintenance_order, policies/maintenance_approval_v2.md]
     traps: ["300만~500만 원 건은 v2 기준으로만 위반", "라인 정지 긴급 정비의 사후 승인은 위반이 아니다"]
 
