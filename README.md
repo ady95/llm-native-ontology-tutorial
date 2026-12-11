@@ -1,6 +1,6 @@
 # LLM Native 온톨로지 따라하기 — 예제코드
 
-위키독스 도서 **「LLM Native 온톨로지 따라하기 — AI 에이전트 시대의 실용적 기업 온톨로지 설계 및 구축 전략」**의 실습 코드 저장소입니다.
+위키독스 도서 **「LLM Native 온톨로지 따라하기 (AI 에이전트 시대의 실용적 기업 온톨로지 설계 및 구축 전략)」**의 실습 코드 저장소입니다.
 
 <p align="center"><a href="https://wikidocs.net/book/22567"><img src="docs/assets/book-cover.jpg" alt="LLM Native 온톨로지 따라하기 표지" width="300"></a></p>
 
