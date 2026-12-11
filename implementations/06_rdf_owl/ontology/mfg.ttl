@@ -1,0 +1,123 @@
+# AI Manufacturing Corp. 제조 어휘 (RDFS) — 12장
+# 클래스와 속성의 이름·설명·계층·도메인·범위만 정의한다. OWL 공리는 13장에서 더한다.
+
+@prefix mfg:  <https://example.org/ai-mfg/ontology#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# ---------- 클래스 ----------
+
+mfg:Factory a rdfs:Class ;
+    rdfs:label "공장"@ko, "Factory"@en ;
+    rdfs:comment "생산 거점. ERP 공장 코드(F100)와 MES 공장 코드(PT)를 모두 가진다."@ko .
+
+mfg:Line a rdfs:Class ;
+    rdfs:label "생산라인"@ko, "Production line"@en .
+
+mfg:Equipment a rdfs:Class ;
+    rdfs:label "설비"@ko, "Equipment"@en ;
+    rdfs:comment "MES에 등록된 생산 설비. 기준 식별자는 MES 설비 ID(E-xxx)다 (R-10)."@ko .
+
+mfg:Robot a rdfs:Class ;
+    rdfs:subClassOf mfg:Equipment ;
+    rdfs:label "로봇"@ko .
+
+mfg:CNCMachine a rdfs:Class ; rdfs:subClassOf mfg:Equipment ; rdfs:label "CNC가공기"@ko .
+mfg:Press a rdfs:Class ; rdfs:subClassOf mfg:Equipment ; rdfs:label "프레스"@ko .
+mfg:InjectionMoldingMachine a rdfs:Class ; rdfs:subClassOf mfg:Equipment ; rdfs:label "사출성형기"@ko .
+mfg:PaintingSystem a rdfs:Class ; rdfs:subClassOf mfg:Equipment ; rdfs:label "도장설비"@ko .
+mfg:VisionInspector a rdfs:Class ; rdfs:subClassOf mfg:Equipment ; rdfs:label "비전검사기"@ko .
+mfg:Conveyor a rdfs:Class ; rdfs:subClassOf mfg:Equipment ; rdfs:label "컨베이어"@ko .
+mfg:WeldingRobot a rdfs:Class ; rdfs:subClassOf mfg:Robot ; rdfs:label "용접로봇"@ko .
+mfg:AssemblyRobot a rdfs:Class ; rdfs:subClassOf mfg:Robot ; rdfs:label "조립로봇"@ko .
+
+mfg:Asset a rdfs:Class ;
+    rdfs:label "ERP 자산"@ko, "Asset"@en ;
+    rdfs:comment "ERP 자산번호(EQ-xxxxxx)로 식별하는 관리 단위. 정비와 부품은 자산 기준으로 기록한다. 설비를 교체하면 새 자산이 생긴다."@ko .
+
+mfg:Component a rdfs:Class ;
+    rdfs:label "부품"@ko, "Component"@en .
+
+mfg:MaintenanceOrder a rdfs:Class ;
+    rdfs:label "정비 작업"@ko, "Maintenance order"@en .
+
+mfg:Employee a rdfs:Class ; rdfs:label "직원"@ko .
+mfg:Department a rdfs:Class ; rdfs:label "부서"@ko .
+
+# ---------- 객체 속성 (자원과 자원을 잇는다) ----------
+
+mfg:inLine a rdf:Property ;
+    rdfs:label "소속 라인"@ko ;
+    rdfs:domain mfg:Equipment ; rdfs:range mfg:Line .
+
+mfg:inFactory a rdf:Property ;
+    rdfs:label "소속 공장"@ko ;
+    rdfs:domain mfg:Line ; rdfs:range mfg:Factory .
+
+mfg:hasAsset a rdf:Property ;
+    rdfs:label "자산 기록"@ko ;
+    rdfs:comment "설비와 ERP 자산의 대응. 교체 이력이 있으면 여러 개다."@ko ;
+    rdfs:domain mfg:Equipment ; rdfs:range mfg:Asset .
+
+mfg:currentAsset a rdf:Property ;
+    rdfs:subPropertyOf mfg:hasAsset ;
+    rdfs:label "현재 자산"@ko ;
+    rdfs:comment "지금 사용 중인(ACTIVE) 자산. 새 정비 요청은 이 자산으로 등록한다."@ko .
+
+mfg:replacedBy a rdf:Property ;
+    rdfs:label "후속 자산"@ko ;
+    rdfs:domain mfg:Asset ; rdfs:range mfg:Asset .
+
+mfg:hasComponent a rdf:Property ;
+    rdfs:label "장착 부품"@ko ;
+    rdfs:domain mfg:Asset ; rdfs:range mfg:Component .
+
+mfg:onAsset a rdf:Property ;
+    rdfs:label "정비 대상 자산"@ko ;
+    rdfs:domain mfg:MaintenanceOrder ; rdfs:range mfg:Asset .
+
+mfg:requestedBy a rdf:Property ;
+    rdfs:label "요청자"@ko ;
+    rdfs:domain mfg:MaintenanceOrder ; rdfs:range mfg:Employee .
+
+mfg:approvedBy a rdf:Property ;
+    rdfs:label "승인자"@ko ;
+    rdfs:domain mfg:MaintenanceOrder ; rdfs:range mfg:Employee .
+
+mfg:inDepartment a rdf:Property ;
+    rdfs:label "소속 부서"@ko ;
+    rdfs:domain mfg:Employee ; rdfs:range mfg:Department .
+
+mfg:departmentOf a rdf:Property ;
+    rdfs:label "부서 소속 공장"@ko ;
+    rdfs:domain mfg:Department ; rdfs:range mfg:Factory .
+
+# ---------- 데이터 속성 (자원에 값을 붙인다) ----------
+
+mfg:code a rdf:Property ;
+    rdfs:label "식별 코드"@ko ;
+    rdfs:comment "원천 시스템에서 쓰는 코드 문자열 (E-305, EQ-000412, SM-200 등)."@ko ;
+    rdfs:range xsd:string .
+
+mfg:erpCode a rdf:Property ; rdfs:label "ERP 공장 코드"@ko ; rdfs:domain mfg:Factory ; rdfs:range xsd:string .
+mfg:mesCode a rdf:Property ; rdfs:label "MES 공장 코드"@ko ; rdfs:domain mfg:Factory ; rdfs:range xsd:string .
+
+mfg:mesErpAssetNo a rdf:Property ;
+    rdfs:label "MES에 기록된 ERP 자산번호"@ko ;
+    rdfs:comment "MES 설비 정보의 자산번호 항목 그대로. 비어 있거나 교체 전 값일 수 있다."@ko ;
+    rdfs:domain mfg:Equipment ; rdfs:range xsd:string .
+
+mfg:model a rdf:Property ; rdfs:label "모델"@ko ; rdfs:domain mfg:Equipment ; rdfs:range xsd:string .
+mfg:installedOn a rdf:Property ; rdfs:label "설치일"@ko ; rdfs:domain mfg:Equipment ; rdfs:range xsd:date .
+mfg:assetStatus a rdf:Property ; rdfs:label "자산 상태"@ko ; rdfs:domain mfg:Asset ; rdfs:range xsd:string .
+mfg:acquiredOn a rdf:Property ; rdfs:label "취득일"@ko ; rdfs:domain mfg:Asset ; rdfs:range xsd:date .
+mfg:remark a rdf:Property ; rdfs:label "비고"@ko ; rdfs:domain mfg:Asset ; rdfs:range xsd:string .
+mfg:spec a rdf:Property ; rdfs:label "사양"@ko ; rdfs:domain mfg:Component ; rdfs:range xsd:string .
+mfg:orderType a rdf:Property ; rdfs:label "정비 유형(PM/CM)"@ko ; rdfs:domain mfg:MaintenanceOrder ; rdfs:range xsd:string .
+mfg:lineStopped a rdf:Property ; rdfs:label "라인 정지 동반"@ko ; rdfs:domain mfg:MaintenanceOrder ; rdfs:range xsd:boolean .
+mfg:requestedAt a rdf:Property ; rdfs:label "요청 일시"@ko ; rdfs:domain mfg:MaintenanceOrder ; rdfs:range xsd:dateTime .
+mfg:completedAt a rdf:Property ; rdfs:label "완료 일시"@ko ; rdfs:domain mfg:MaintenanceOrder ; rdfs:range xsd:dateTime .
+mfg:approvedAt a rdf:Property ; rdfs:label "승인 일시"@ko ; rdfs:domain mfg:MaintenanceOrder ; rdfs:range xsd:dateTime .
+mfg:costKrw a rdf:Property ; rdfs:label "비용(원)"@ko ; rdfs:domain mfg:MaintenanceOrder ; rdfs:range xsd:integer .
+mfg:role a rdf:Property ; rdfs:label "직무"@ko ; rdfs:domain mfg:Employee ; rdfs:range xsd:string .

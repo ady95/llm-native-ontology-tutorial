@@ -13,6 +13,7 @@ dependencies = [
 
 [project.optional-dependencies]
 agent = ["langgraph>=1.0", "langchain-openai>=1.0"]
+rdf = ["rdflib>=7.6", "owlrl>=7.6"]
 
 dev = ["pytest>=8"]
 

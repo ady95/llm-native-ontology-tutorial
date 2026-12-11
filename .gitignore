@@ -36,3 +36,6 @@ implementations/02_graphrag/*.log
 # LLM-wiki (implementations/04_llm_wiki): 실행 로그
 implementations/04_llm_wiki/*.log
 implementations/05_agent_skills/*.log
+
+# RDF 변환 결과 (build_rdf.py로 다시 만든다)
+implementations/06_rdf_owl/data/
