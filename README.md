@@ -2,10 +2,12 @@
 
 위키독스 도서 **「LLM Native 온톨로지 따라하기 — AI 에이전트 시대의 실용적 기업 온톨로지 설계 및 구축 전략」**의 실습 코드 저장소입니다.
 
+<p align="center"><a href="https://wikidocs.net/book/22567"><img src="docs/assets/book-cover.jpg" alt="LLM Native 온톨로지 따라하기 표지" width="300"></a></p>
+
 - 도서: https://wikidocs.net/book/22567
 - 본문은 원리·설계 판단·실습 결과를 다루고, 이 저장소에는 전체 소스코드를 둡니다.
 
-> 현재 저장소 뼈대만 있습니다. 각 장을 공개할 때 해당 코드를 추가하고, Chapter별 태그(`ch22` 등)로 실습 버전을 고정합니다.
+> 각 장을 공개할 때 해당 코드를 추가하고, Chapter별 태그(`ch22` 등)로 실습 버전을 고정합니다. 공개된 태그: `ch22`, `ch07`, `ch08`(06장 포함), `ch09`.
 
 ## 무엇을 하는가
 
