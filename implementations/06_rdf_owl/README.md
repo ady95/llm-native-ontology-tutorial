@@ -97,3 +97,39 @@ python implementations/06_rdf_owl/shacl_validate.py     # 약 10분 (검증 1회
 | 13장 오류 6종 | 추론 없이 6/6 위반. RDFS 추론 후에는 F1, F5의 위반 모양이 바뀜 |
 
 R-06 위반 5건은 anomalies.json에 없습니다. 생성기가 사후 승인 시각을 완료 후 2~30시간에서 뽑아 생긴 위반이며, 10장 감사 스크립트도 같은 5건을 보고합니다. 이전 장 수치와 맞추기 위해 데이터셋은 고치지 않았습니다.
+
+## 15장 — GraphDB 기반 온톨로지 구현
+
+| 파일 | 역할 |
+|---|---|
+| `graphdb_lab.py` | GraphDB Free REST API로 저장소를 만들고 e1~e5 실험 (규칙셋, 증분 갱신, 일관성 검사, SHACL 저장소, 질의 비교) |
+
+GraphDB 11부터는 Free 에디션도 라이선스 파일이 필요합니다. Graphwise 웹사이트에서 Free 라이선스를 신청해 받은 파일을 `secrets/graphdb.license`에 두세요. `secrets/`와 `*.license`는 `.gitignore`에 들어 있어 커밋되지 않습니다. 사용 조건(비상업적 용도 등)은 신청 화면에서 직접 확인하세요.
+
+```bash
+docker compose --profile graphdb up -d graphdb
+python implementations/06_rdf_owl/build_rdf.py          # data/mfg-data.ttl
+python implementations/06_rdf_owl/graphdb_lab.py         # e1~e5, 약 2분
+python implementations/06_rdf_owl/graphdb_lab.py e4      # 일부만
+```
+
+Free 에디션은 저장소 5개까지만 쓸 수 있으므로, 스크립트는 실험이 끝난 저장소를 바로 지웁니다.
+
+### 실측 (GraphDB Free 11.5.3, 단일 실행)
+
+| 항목 | 값 |
+|---|---|
+| 규칙셋별 추론 트리플 | empty 0, rdfs-optimized 538, owl2-rl-optimized 3,597 (넣은 트리플 7,260) |
+| owl2-rl-optimized 분류 | Equipment 100, Robot 30, locatedIn 100, RetiredAsset 1, ReplacedAsset 1, HighCostOrder 0 (owlrl과 같음) |
+| hasKey 예제 | E-305 = doc-e305만 합침 (표준대로, owlrl 7.6.2와 다름) |
+| 증분 갱신 | E-999 추가 0.04초 후 소재 공장·클래스 추론, 삭제하면 추론 결과도 사라짐 |
+| 일관성 검사 | F1, F2, F3 거부(cax_dw_1). F3b는 받아들여 같음 4쌍, F4, F5는 받아들임 |
+| SHACL 저장소 | 전체 제약 15건으로 적재 거부(1.62초), 경고 제외 시 승인 규정 위반 9건, Core·경고 제외 시 적재 성공 |
+| SHACL 쓰기 차단 | 오류 6종 모두 거부, 정상 정비 요청은 받음 |
+| 14장 질의 6개 | 추론 없는 저장소에서 rdflib와 모두 같음. rdfs-optimized에서는 CM 집계가 두 배 |
+
+### 주의
+
+- RDF4J ShaclSail은 심각도가 Warning인 결과도 트랜잭션을 거부합니다. SHACL-SPARQL 제약의 Warning(S-05)은 Violation으로 보고되었습니다.
+- 변수가 없는 패턴에 `COUNT(*)`를 쓰면 GraphDB는 0을 돌려줍니다(rdflib는 1). 참·거짓은 ASK로 묻습니다.
+- 6번째 저장소는 만들어지지만 데이터를 넣을 때 "limit of 5 repositories" 오류가 납니다.

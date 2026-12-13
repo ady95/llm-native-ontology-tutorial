@@ -1,0 +1,672 @@
+{
+ "version": {
+  "productType": "free",
+  "productVersion": "11.5.3",
+  "connectors": "16.8.3",
+  "Ontop": "5.5.0",
+  "sesame": "5.3.1-jakarta",
+  "Workbench": "3.5.3"
+ },
+ "e1": {
+  "empty": {
+   "load_seconds": 2.19,
+   "load_ok": true,
+   "explicit": 7260,
+   "implicit": 0,
+   "Equipment": 0,
+   "Robot": 0,
+   "RetiredAsset": 0,
+   "ReplacedAsset": 0,
+   "HighCostOrder": 0,
+   "locatedIn": 0,
+   "sameAs_pairs": 0,
+   "Q-L2-01_f1": 1.0,
+   "Q-L2-01_ms": 6.9
+  },
+  "rdfs-optimized": {
+   "load_seconds": 2.17,
+   "load_ok": true,
+   "explicit": 7260,
+   "implicit": 538,
+   "Equipment": 100,
+   "Robot": 30,
+   "RetiredAsset": 0,
+   "ReplacedAsset": 0,
+   "HighCostOrder": 0,
+   "locatedIn": 0,
+   "sameAs_pairs": 0,
+   "Q-L2-01_f1": 1.0,
+   "Q-L2-01_ms": 7.7
+  },
+  "owl2-rl-optimized": {
+   "load_seconds": 2.72,
+   "load_ok": true,
+   "explicit": 7260,
+   "implicit": 3597,
+   "Equipment": 100,
+   "Robot": 30,
+   "RetiredAsset": 1,
+   "ReplacedAsset": 1,
+   "HighCostOrder": 0,
+   "locatedIn": 100,
+   "sameAs_pairs": 0,
+   "Q-L2-01_f1": 1.0,
+   "Q-L2-01_ms": 4.0
+  },
+  "hasKey": [
+   "E-305 = doc-e305"
+  ],
+  "date_arith": [
+   [
+    "2026-09-01T00:00:00"
+   ]
+  ]
+ },
+ "e2": {
+  "insert": {
+   "ok": true,
+   "code": 204,
+   "seconds": 0.04,
+   "message": ""
+  },
+  "after_insert": {
+   "locatedIn": [
+    [
+     "F100"
+    ]
+   ],
+   "is_equipment": true
+  },
+  "delete": {
+   "ok": true,
+   "code": 204,
+   "seconds": 0.04,
+   "message": ""
+  },
+  "after_delete": {
+   "locatedIn": [],
+   "is_equipment": false
+  }
+ },
+ "e3": {
+  "load": [
+   {
+    "ok": true,
+    "code": 204,
+    "seconds": 1.88
+   },
+   {
+    "ok": true,
+    "code": 204,
+    "seconds": 0.08
+   },
+   {
+    "ok": true,
+    "code": 204,
+    "seconds": 0.87
+   }
+  ],
+  "load_messages": [],
+  "faults": {
+   "F1 라인에 소속 라인을 적음": {
+    "ok": false,
+    "code": 500,
+    "seconds": 0.02,
+    "message": "Consistency check cax_dw_1 failed:\nhttps://example.org/ai-mfg/id/line/L-03 http://www.w3.org/1999/02/22-rdf-syntax-ns#type https://example.org/ai-mfg/ontology#Equipment\nhttps://example.org/ai-mfg/ontology#Equipment http://www.w3.org/2002/07/owl#disjointWith https://example.org/ai-mfg/ontology#Line\nh",
+    "sameAs_pairs": 0,
+    "RetiredAsset": 1
+   },
+   "F2 정비 작업을 설비 유형으로 분류": {
+    "ok": false,
+    "code": 500,
+    "seconds": 0.01,
+    "message": "Consistency check cax_dw_1 failed:\nhttps://example.org/ai-mfg/id/mo/MO-00001 http://www.w3.org/1999/02/22-rdf-syntax-ns#type https://example.org/ai-mfg/ontology#Equipment\nhttps://example.org/ai-mfg/ontology#Equipment http://www.w3.org/2002/07/owl#disjointWith https://example.org/ai-mfg/ontology#Main",
+    "sameAs_pairs": 0,
+    "RetiredAsset": 1
+   },
+   "F3 다른 설비의 자산을 현재 자산으로 연결": {
+    "ok": false,
+    "code": 500,
+    "seconds": 0.02,
+    "message": "Consistency check cax_dw_1 failed:\nhttps://example.org/ai-mfg/id/equipment/E-305 http://www.w3.org/1999/02/22-rdf-syntax-ns#type https://example.org/ai-mfg/ontology#PaintingSystem\nhttps://example.org/ai-mfg/ontology#PaintingSystem http://www.w3.org/2002/07/owl#disjointWith https://example.org/ai-mfg",
+    "sameAs_pairs": 0,
+    "RetiredAsset": 1
+   },
+   "F3b 같은 유형 설비의 자산을 현재 자산으로 연결": {
+    "ok": true,
+    "code": 204,
+    "seconds": 0.05,
+    "message": "",
+    "sameAs_pairs": 8,
+    "RetiredAsset": 3,
+    "undo_ok": true,
+    "sameAs_after_undo": 0
+   },
+   "F4 설비의 소속 라인 누락": {
+    "ok": true,
+    "code": 204,
+    "seconds": 0.05,
+    "message": "",
+    "sameAs_pairs": 0,
+    "RetiredAsset": 1,
+    "undo_ok": true,
+    "sameAs_after_undo": 0
+   },
+   "F5 없는 라인 코드": {
+    "ok": true,
+    "code": 204,
+    "seconds": 0.05,
+    "message": "",
+    "sameAs_pairs": 0,
+    "RetiredAsset": 1,
+    "undo_ok": true,
+    "sameAs_after_undo": 0
+   }
+  }
+ },
+ "e4": {
+  "full": {
+   "shapes_ok": true,
+   "data_accepted": false,
+   "code": 500,
+   "seconds": 1.62,
+   "results": 15,
+   "by_message": {
+    "Violation | R-04 기준 이상 비용(4650000원)인데 승인 기록이 없다": {
+     "n": 1,
+     "focus": [
+      "MO-00350"
+     ]
+    },
+    "Violation | R-04 기준 이상 비용(6290000원)인데 승인 기록이 없다": {
+     "n": 1,
+     "focus": [
+      "MO-00448"
+     ]
+    },
+    "Violation | R-04 기준 이상 비용(7360000원)인데 승인 기록이 없다": {
+     "n": 1,
+     "focus": [
+      "MO-00440"
+     ]
+    },
+    "Violation | R-04 기준 이상 비용(7780000원)인데 승인 기록이 없다": {
+     "n": 1,
+     "focus": [
+      "MO-00401"
+     ]
+    },
+    "Violation | R-06 긴급 정비 사후 승인이 완료 후 24시간을 넘었다 (승인 2026-07-24T04:23:00)": {
+     "n": 1,
+     "focus": [
+      "MO-00155"
+     ]
+    },
+    "Violation | R-06 긴급 정비 사후 승인이 완료 후 24시간을 넘었다 (승인 2026-09-16T23:07:00)": {
+     "n": 1,
+     "focus": [
+      "MO-00299"
+     ]
+    },
+    "Violation | R-06 긴급 정비 사후 승인이 완료 후 24시간을 넘었다 (승인 2026-10-14T01:59:00)": {
+     "n": 1,
+     "focus": [
+      "MO-00367"
+     ]
+    },
+    "Violation | R-06 긴급 정비 사후 승인이 완료 후 24시간을 넘었다 (승인 2026-11-02T21:42:00)": {
+     "n": 1,
+     "focus": [
+      "MO-00428"
+     ]
+    },
+    "Violation | R-06 긴급 정비 사후 승인이 완료 후 24시간을 넘었다 (승인 2026-11-15T04:40:00)": {
+     "n": 1,
+     "focus": [
+      "MO-00458"
+     ]
+    },
+    "Violation | S-05 MES 자산번호(EQ-000305)가 현재 자산(EQ-000412)과 다르다": {
+     "n": 1,
+     "focus": [
+      "E-305"
+     ]
+    },
+    "Warning | S-04 MES에 ERP 자산번호가 없다": {
+     "n": 5,
+     "focus": [
+      "E-409",
+      "E-503",
+      "E-505",
+      "E-706",
+      "E-804"
+     ]
+    }
+   }
+  },
+  "full_no_warning": {
+   "shapes_ok": true,
+   "data_accepted": false,
+   "code": 500,
+   "seconds": 1.56,
+   "results": 9,
+   "by_message": {
+    "Violation | R-04 기준 이상 비용(4650000원)인데 승인 기록이 없다": {
+     "n": 1,
+     "focus": [
+      "MO-00350"
+     ]
+    },
+    "Violation | R-04 기준 이상 비용(6290000원)인데 승인 기록이 없다": {
+     "n": 1,
+     "focus": [
+      "MO-00448"
+     ]
+    },
+    "Violation | R-04 기준 이상 비용(7360000원)인데 승인 기록이 없다": {
+     "n": 1,
+     "focus": [
+      "MO-00440"
+     ]
+    },
+    "Violation | R-04 기준 이상 비용(7780000원)인데 승인 기록이 없다": {
+     "n": 1,
+     "focus": [
+      "MO-00401"
+     ]
+    },
+    "Violation | R-06 긴급 정비 사후 승인이 완료 후 24시간을 넘었다 (승인 2026-07-24T04:23:00)": {
+     "n": 1,
+     "focus": [
+      "MO-00155"
+     ]
+    },
+    "Violation | R-06 긴급 정비 사후 승인이 완료 후 24시간을 넘었다 (승인 2026-09-16T23:07:00)": {
+     "n": 1,
+     "focus": [
+      "MO-00299"
+     ]
+    },
+    "Violation | R-06 긴급 정비 사후 승인이 완료 후 24시간을 넘었다 (승인 2026-10-14T01:59:00)": {
+     "n": 1,
+     "focus": [
+      "MO-00367"
+     ]
+    },
+    "Violation | R-06 긴급 정비 사후 승인이 완료 후 24시간을 넘었다 (승인 2026-11-02T21:42:00)": {
+     "n": 1,
+     "focus": [
+      "MO-00428"
+     ]
+    },
+    "Violation | R-06 긴급 정비 사후 승인이 완료 후 24시간을 넘었다 (승인 2026-11-15T04:40:00)": {
+     "n": 1,
+     "focus": [
+      "MO-00458"
+     ]
+    }
+   }
+  },
+  "core": {
+   "shapes_ok": true,
+   "data_accepted": false,
+   "code": 500,
+   "seconds": 0.75,
+   "results": 5,
+   "by_message": {
+    "Warning | S-04 MES에 ERP 자산번호가 없다": {
+     "n": 5,
+     "focus": [
+      "E-409",
+      "E-503",
+      "E-505",
+      "E-706",
+      "E-804"
+     ]
+    }
+   }
+  },
+  "core_no_warning": {
+   "shapes_ok": true,
+   "data_accepted": true,
+   "code": 204,
+   "seconds": 0.77,
+   "explicit": 7103,
+   "gate": {
+    "F1 라인에 소속 라인을 적음": {
+     "accepted": false,
+     "seconds": 0.03,
+     "results": 1,
+     "by_message": {
+      "Violation | S-06 라인에 허용되지 않은 속성이 있거나 필수 속성이 없다": {
+       "n": 1,
+       "focus": [
+        "L-03"
+       ]
+      }
+     }
+    },
+    "F2 정비 작업을 설비 유형으로 분류": {
+     "accepted": false,
+     "seconds": 0.02,
+     "results": 3,
+     "by_message": {
+      "Violation | S-01 설비는 라인 정확히 하나에 속해야 한다": {
+       "n": 1,
+       "focus": [
+        "MO-00001"
+       ]
+      },
+      "Violation | S-02 설비 코드는 E-숫자 3~4자리 하나": {
+       "n": 1,
+       "focus": [
+        "MO-00001"
+       ]
+      },
+      "Violation | S-03 설비의 현재 자산은 정확히 하나": {
+       "n": 1,
+       "focus": [
+        "MO-00001"
+       ]
+      }
+     }
+    },
+    "F3 다른 설비의 자산을 현재 자산으로 연결": {
+     "accepted": false,
+     "seconds": 0.01,
+     "results": 2,
+     "by_message": {
+      "Violation | S-03 설비의 현재 자산은 정확히 하나": {
+       "n": 1,
+       "focus": [
+        "E-306"
+       ]
+      },
+      "Violation | S-11 자산 하나가 설비 둘 이상에 연결되어 있다": {
+       "n": 1,
+       "focus": [
+        "EQ-000305"
+       ]
+      }
+     }
+    },
+    "F3b 같은 유형 설비의 자산을 현재 자산으로 연결": {
+     "accepted": false,
+     "seconds": 0.02,
+     "results": 2,
+     "by_message": {
+      "Violation | S-03 설비의 현재 자산은 정확히 하나": {
+       "n": 1,
+       "focus": [
+        "E-405"
+       ]
+      },
+      "Violation | S-11 자산 하나가 설비 둘 이상에 연결되어 있다": {
+       "n": 1,
+       "focus": [
+        "EQ-000305"
+       ]
+      }
+     }
+    },
+    "F4 설비의 소속 라인 누락": {
+     "accepted": false,
+     "seconds": 0.02,
+     "results": 1,
+     "by_message": {
+      "Violation | S-01 설비는 라인 정확히 하나에 속해야 한다": {
+       "n": 1,
+       "focus": [
+        "E-410"
+       ]
+      }
+     }
+    },
+    "F5 없는 라인 코드": {
+     "accepted": false,
+     "seconds": 0.02,
+     "results": 1,
+     "by_message": {
+      "Violation | S-01 설비는 라인 정확히 하나에 속해야 한다": {
+       "n": 1,
+       "focus": [
+        "E-410"
+       ]
+      }
+     }
+    },
+    "정상 정비 요청": {
+     "accepted": true,
+     "seconds": 0.11,
+     "message": ""
+    }
+   }
+  }
+ },
+ "e5": {
+  "empty": {
+   "replacement_chain": {
+    "same_as_rdflib": true,
+    "graphdb_ms_median": 4.3,
+    "rdflib_ms_median": 5.0,
+    "rows": [
+     [
+      "EQ-000305",
+      "RETIRED"
+     ],
+     [
+      "EQ-000412",
+      "ACTIVE"
+     ]
+    ],
+    "rdflib_rows": [
+     [
+      "EQ-000305",
+      "RETIRED"
+     ],
+     [
+      "EQ-000412",
+      "ACTIVE"
+     ]
+    ]
+   },
+   "cm_by_factory": {
+    "same_as_rdflib": true,
+    "graphdb_ms_median": 13.2,
+    "rdflib_ms_median": 55.7,
+    "rows": [
+     [
+      "F100",
+      "109",
+      "460010000"
+     ],
+     [
+      "F200",
+      "75",
+      "335690000"
+     ],
+     [
+      "F300",
+      "82",
+      "356130000"
+     ]
+    ],
+    "rdflib_rows": [
+     [
+      "F100",
+      "109",
+      "460010000"
+     ],
+     [
+      "F200",
+      "75",
+      "335690000"
+     ],
+     [
+      "F300",
+      "82",
+      "356130000"
+     ]
+    ]
+   },
+   "highcost_without_approval": {
+    "same_as_rdflib": true,
+    "graphdb_ms_median": 7.4,
+    "rdflib_ms_median": 75.4,
+    "rows": [
+     [
+      "48"
+     ]
+    ],
+    "rdflib_rows": [
+     [
+      "48"
+     ]
+    ]
+   },
+   "pm_overdue": {
+    "same_as_rdflib": true,
+    "graphdb_ms_median": 13.1,
+    "rdflib_ms_median": 416.1,
+    "rows": [
+     [
+      "E-305",
+      "2026-08-20T16:37:00"
+     ]
+    ],
+    "rdflib_rows": [
+     [
+      "E-305",
+      "2026-08-20T16:37:00"
+     ]
+    ]
+   },
+   "construct_locatedIn": {
+    "same_as_rdflib": true,
+    "graphdb_ms_median": 4.1,
+    "rdflib_ms_median": 6.9,
+    "rows": 100,
+    "rdflib_rows": 100
+   },
+   "ask_line_in_line": {
+    "same_as_rdflib": true,
+    "graphdb_ms_median": 2.8,
+    "rdflib_ms_median": 2.9,
+    "rows": false,
+    "rdflib_rows": false
+   }
+  },
+  "rdfs-optimized": {
+   "replacement_chain": {
+    "same_as_rdflib": true,
+    "graphdb_ms_median": 3.1,
+    "rdflib_ms_median": 5.0,
+    "rows": [
+     [
+      "EQ-000305",
+      "RETIRED"
+     ],
+     [
+      "EQ-000412",
+      "ACTIVE"
+     ]
+    ],
+    "rdflib_rows": [
+     [
+      "EQ-000305",
+      "RETIRED"
+     ],
+     [
+      "EQ-000412",
+      "ACTIVE"
+     ]
+    ]
+   },
+   "cm_by_factory": {
+    "same_as_rdflib": false,
+    "graphdb_ms_median": 13.2,
+    "rdflib_ms_median": 55.7,
+    "rows": [
+     [
+      "F100",
+      "218",
+      "920020000"
+     ],
+     [
+      "F200",
+      "150",
+      "671380000"
+     ],
+     [
+      "F300",
+      "164",
+      "712260000"
+     ]
+    ],
+    "rdflib_rows": [
+     [
+      "F100",
+      "109",
+      "460010000"
+     ],
+     [
+      "F200",
+      "75",
+      "335690000"
+     ],
+     [
+      "F300",
+      "82",
+      "356130000"
+     ]
+    ]
+   },
+   "highcost_without_approval": {
+    "same_as_rdflib": true,
+    "graphdb_ms_median": 9.2,
+    "rdflib_ms_median": 75.4,
+    "rows": [
+     [
+      "48"
+     ]
+    ],
+    "rdflib_rows": [
+     [
+      "48"
+     ]
+    ]
+   },
+   "pm_overdue": {
+    "same_as_rdflib": true,
+    "graphdb_ms_median": 13.8,
+    "rdflib_ms_median": 416.1,
+    "rows": [
+     [
+      "E-305",
+      "2026-08-20T16:37:00"
+     ]
+    ],
+    "rdflib_rows": [
+     [
+      "E-305",
+      "2026-08-20T16:37:00"
+     ]
+    ]
+   },
+   "construct_locatedIn": {
+    "same_as_rdflib": true,
+    "graphdb_ms_median": 7.2,
+    "rdflib_ms_median": 6.9,
+    "rows": 100,
+    "rdflib_rows": 100
+   },
+   "ask_line_in_line": {
+    "same_as_rdflib": true,
+    "graphdb_ms_median": 4.1,
+    "rdflib_ms_median": 2.9,
+    "rows": false,
+    "rdflib_rows": false
+   }
+  }
+ }
+}

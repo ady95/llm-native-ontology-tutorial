@@ -10,6 +10,18 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
 
+  # 15장: GraphDB Free. 라이선스 파일(secrets/graphdb.license)이 있어야 데이터를 적재·질의할 수 있다.
+  #   docker compose --profile graphdb up -d graphdb
+  graphdb:
+    image: ontotext/graphdb:11.5.3
+    profiles: ["graphdb"]
+    command: ["-Xmx4g", "-Dgraphdb.license.file=/opt/graphdb/license/graphdb.license"]
+    ports:
+      - "127.0.0.1:${GRAPHDB_PORT:-7200}:7200"
+    volumes:
+      - graphdb-home:/opt/graphdb/home
+      - ./secrets:/opt/graphdb/license:ro
+
   # 16장: Ontop. PostgreSQL 위에 가상 지식 그래프(SPARQL 엔드포인트)를 띄운다.
   #   python implementations/07_ontop/prepare.py && docker compose --profile ontop up -d ontop
   ontop:
@@ -33,3 +45,4 @@ services:
 
 volumes:
   pgdata:
+  graphdb-home:
