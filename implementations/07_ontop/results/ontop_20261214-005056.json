@@ -1,0 +1,231 @@
+{
+ "equivalence": {
+  "Q-L2-01": {
+   "same": true,
+   "same_as_rdfs": true,
+   "ontop": 19,
+   "rdflib": 19,
+   "rdflib_rdfs": 19,
+   "ontop_ms": 7.6,
+   "rdflib_ms": 15.0
+  },
+  "Q-L2-02": {
+   "same": true,
+   "same_as_rdfs": true,
+   "ontop": 10,
+   "rdflib": 10,
+   "rdflib_rdfs": 10,
+   "ontop_ms": 7.2,
+   "rdflib_ms": 6.3
+  },
+  "E-305 이력": {
+   "same": false,
+   "same_as_rdfs": true,
+   "ontop": 2,
+   "rdflib": 1,
+   "rdflib_rdfs": 2,
+   "ontop_ms": 8.5,
+   "rdflib_ms": 23.5,
+   "only_ontop": [
+    [
+     "EQ-000412",
+     "ACTIVE",
+     null,
+     "2026-08-20T16:37:00+00:00"
+    ]
+   ],
+   "only_rdflib": []
+  },
+  "replacement_chain": {
+   "same": false,
+   "same_as_rdfs": false,
+   "ontop": null,
+   "rdflib": 2,
+   "rdflib_rdfs": 2,
+   "ontop_error": "it.unibz.inf.ontop.exception.OntopUnsupportedInputQueryException: Unsupported arbitrary length path: ArbitraryLengthPath\n   Var (name=_const_5e51f6de_uri, value=https://example.org/ai-mfg/id/asset/EQ-000305, anonymous)\n   StatementPattern\n      Var (name=_const_5e51f6de_uri, value=https://example.or"
+  },
+  "cm_by_factory": {
+   "same": false,
+   "same_as_rdfs": true,
+   "ontop": 3,
+   "rdflib": 3,
+   "rdflib_rdfs": 3,
+   "ontop_ms": 14.2,
+   "rdflib_ms": 46.6,
+   "only_ontop": [
+    [
+     "F100",
+     "218",
+     "920020000"
+    ],
+    [
+     "F200",
+     "150",
+     "671380000"
+    ],
+    [
+     "F300",
+     "164",
+     "712260000"
+    ]
+   ],
+   "only_rdflib": [
+    [
+     "F100",
+     "109",
+     "460010000"
+    ],
+    [
+     "F200",
+     "75",
+     "335690000"
+    ],
+    [
+     "F300",
+     "82",
+     "356130000"
+    ]
+   ]
+  },
+  "highcost_without_approval": {
+   "same": true,
+   "same_as_rdfs": true,
+   "ontop": 1,
+   "rdflib": 1,
+   "rdflib_rdfs": 1,
+   "ontop_ms": 4.9,
+   "rdflib_ms": 76.7
+  },
+  "pm_overdue": {
+   "same": false,
+   "same_as_rdfs": false,
+   "ontop": 0,
+   "rdflib": 1,
+   "rdflib_rdfs": 1,
+   "ontop_ms": 9.6,
+   "rdflib_ms": 382.9,
+   "only_ontop": [],
+   "only_rdflib": [
+    [
+     "E-305",
+     "2026-08-20T16:37:00"
+    ]
+   ]
+  },
+  "construct_locatedIn": {
+   "same": true,
+   "same_as_rdfs": true,
+   "ontop": 100,
+   "rdflib": 100,
+   "rdflib_rdfs": 100,
+   "ontop_ms": 11.5,
+   "rdflib_ms": 9.3
+  },
+  "ask_line_in_line": {
+   "same": true,
+   "same_as_rdfs": true,
+   "ontop": false,
+   "rdflib": false,
+   "rdflib_rdfs": false,
+   "ontop_ms": 3.8,
+   "rdflib_ms": 3.3
+  },
+  "cm_by_factory_hasAsset": {
+   "same": false,
+   "same_as_rdfs": true,
+   "ontop": 3,
+   "rdflib": 0,
+   "rdflib_rdfs": 3,
+   "ontop_ms": 10.8,
+   "rdflib_ms": 21.8,
+   "only_ontop": [
+    [
+     "F100",
+     "109",
+     "460010000"
+    ],
+    [
+     "F200",
+     "75",
+     "335690000"
+    ],
+    [
+     "F300",
+     "82",
+     "356130000"
+    ]
+   ],
+   "only_rdflib": []
+  },
+  "pm_overdue_const": {
+   "same": true,
+   "same_as_rdfs": true,
+   "ontop": 1,
+   "rdflib": 1,
+   "rdflib_rdfs": 1,
+   "ontop_ms": 9.6,
+   "rdflib_ms": 370.0
+  }
+ },
+ "reasoning": {
+  "Equipment (subClassOf)": 100,
+  "Robot (subClassOf 2단계)": 30,
+  "hasAsset (subPropertyOf)": 101,
+  "Line (range)": 10,
+  "replaces (inverseOf)": 1,
+  "locatedIn (propertyChainAxiom)": 0,
+  "RetiredAsset (hasValue 정의)": 0,
+  "HighCostOrder (데이터 범위)": 0
+ },
+ "reformulate": {
+  "code": 200,
+  "chars": 1168,
+  "sql": "ans1(eq)\nCONSTRUCT [eq] [eq/RDF(equipment_id13m13,xsd:string)]\n   NATIVE [equipment_id13m13]\nWITH\nontopcte0 AS ((SELECT l.line_id, l.line_name, m.erp_code\nFROM mes.line l JOIN (VALUES ('PT', 'F100'), ('GM', 'F200'), ('CW', 'F300')) AS m(mes_code, erp_code)\nON m.mes_code = l.plant_code)),\nontopcte1 AS ((SELECT f.factory_code, f.factory_name, m.mes_code\nFROM erp.factory f JOIN (VALUES ('PT', 'F100'), ('GM', 'F200'), ('CW', 'F300')) AS m(mes_code, erp_code)\nON m.erp_code = f.factory_code))\nSELECT DISTINCT v1.\"equipment_id\" AS \"equipment_id13m13\"\nFROM \"mes\".\"equipment\" v1, \"erp\".\"asset\" v2, \"cmms\".\"equipment_component\" v3, ontopcte0 v4, ontopcte1 v5\nWHERE ((NOT (v1.\"equipment_id\" = 'E-101')) AND v1.\"equipment_id\" = SUBSTRING(v2.\"asset_name\",'[(](E-[0-9]+)') AND (v2.\"asset_name\" ~ '[(]E-[0-9]+') AND CAST(v4.line_id AS TEXT) = v1.\"line_id\" AND CAST(v4.erp_code AS TEXT) = CAST(v5.factory_code AS TEXT) AND v4.line_id IS NOT NULL AND v4.erp_code IS NOT NULL AND CAST(v5.factory_code AS TEXT) = 'F100' AND v5.factory_code IS NOT NULL AND v2.\"asset_id\" = v3.\"asset_id\" AND 'ACTIVE' = v2.\"status\" AND 'SM-200' = v3.\"part_no\")\nORDER BY v1.\"equipment_id\" NULLS FIRST\n\n"
+ },
+ "live": {
+  "before": {
+   "ontop": [
+    [
+     "2026-08-20T16:37:00+00:00"
+    ]
+   ],
+   "snapshot": [
+    [
+     "2026-08-20T16:37:00"
+    ]
+   ],
+   "pm_overdue_ontop": [
+    [
+     "E-305"
+    ]
+   ]
+  },
+  "after_insert": {
+   "ontop": [
+    [
+     "2026-11-28T15:00:00+00:00"
+    ]
+   ],
+   "snapshot": [
+    [
+     "2026-08-20T16:37:00"
+    ]
+   ],
+   "ontop_seconds": 0.028,
+   "pm_overdue_ontop": [],
+   "pm_overdue_snapshot": [
+    [
+     "E-305"
+    ]
+   ]
+  },
+  "rows_after_cleanup": 506,
+  "after_delete": {
+   "ontop": [
+    [
+     "2026-08-20T16:37:00+00:00"
+    ]
+   ]
+  }
+ }
+}

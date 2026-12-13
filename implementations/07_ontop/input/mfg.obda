@@ -1,0 +1,102 @@
+[PrefixDeclaration]
+mfg:		https://example.org/ai-mfg/ontology#
+rdfs:		http://www.w3.org/2000/01/rdf-schema#
+xsd:		http://www.w3.org/2001/XMLSchema#
+id:		https://example.org/ai-mfg/id/
+
+[MappingDeclaration] @collection [[
+mappingId	factory
+target		id:factory/{factory_code} a mfg:Factory ; mfg:code {factory_code}^^xsd:string ; mfg:erpCode {factory_code}^^xsd:string ; mfg:mesCode {mes_code}^^xsd:string ; rdfs:label {factory_name}@ko .
+source		SELECT f.factory_code, f.factory_name, m.mes_code
+			FROM erp.factory f JOIN (VALUES ('PT', 'F100'), ('GM', 'F200'), ('CW', 'F300')) AS m(mes_code, erp_code)
+			ON m.erp_code = f.factory_code
+
+mappingId	line
+target		id:line/{line_id} a mfg:Line ; mfg:code {line_id}^^xsd:string ; rdfs:label {line_name}@ko ; mfg:inFactory id:factory/{erp_code} .
+source		SELECT l.line_id, l.line_name, m.erp_code
+			FROM mes.line l JOIN (VALUES ('PT', 'F100'), ('GM', 'F200'), ('CW', 'F300')) AS m(mes_code, erp_code)
+			ON m.mes_code = l.plant_code
+
+mappingId	equipment
+target		id:equipment/{equipment_id} mfg:code {equipment_id} ; mfg:inLine id:line/{line_id} ; mfg:model {model} ; mfg:installedOn {installed_on} ; mfg:mesErpAssetNo {erp_asset_no} ; rdfs:label {label}@ko .
+source		SELECT equipment_id, line_id, model, installed_on, NULLIF(erp_asset_no, '') AS erp_asset_no,
+			       equipment_type || ' ' || equipment_id AS label
+			FROM mes.equipment
+
+mappingId	type-cnc
+target		id:equipment/{equipment_id} a mfg:CNCMachine .
+source		SELECT equipment_id FROM mes.equipment WHERE equipment_type = 'CNC가공기'
+
+mappingId	type-press
+target		id:equipment/{equipment_id} a mfg:Press .
+source		SELECT equipment_id FROM mes.equipment WHERE equipment_type = '프레스'
+
+mappingId	type-injection
+target		id:equipment/{equipment_id} a mfg:InjectionMoldingMachine .
+source		SELECT equipment_id FROM mes.equipment WHERE equipment_type = '사출성형기'
+
+mappingId	type-painting
+target		id:equipment/{equipment_id} a mfg:PaintingSystem .
+source		SELECT equipment_id FROM mes.equipment WHERE equipment_type = '도장설비'
+
+mappingId	type-vision
+target		id:equipment/{equipment_id} a mfg:VisionInspector .
+source		SELECT equipment_id FROM mes.equipment WHERE equipment_type = '비전검사기'
+
+mappingId	type-conveyor
+target		id:equipment/{equipment_id} a mfg:Conveyor .
+source		SELECT equipment_id FROM mes.equipment WHERE equipment_type = '컨베이어'
+
+mappingId	type-welding
+target		id:equipment/{equipment_id} a mfg:WeldingRobot .
+source		SELECT equipment_id FROM mes.equipment WHERE equipment_type = '용접로봇'
+
+mappingId	type-assembly
+target		id:equipment/{equipment_id} a mfg:AssemblyRobot .
+source		SELECT equipment_id FROM mes.equipment WHERE equipment_type = '조립로봇'
+
+mappingId	asset
+target		id:asset/{asset_id} a mfg:Asset ; mfg:code {asset_id} ; mfg:assetStatus {status} ; mfg:acquiredOn {acquired_on} ; mfg:remark {remark} ; rdfs:label {asset_name}@ko .
+source		SELECT asset_id, asset_name, status, acquired_on, NULLIF(remark, '') AS remark FROM erp.asset
+
+mappingId	current-asset
+target		id:equipment/{equipment_id} mfg:currentAsset id:asset/{asset_id} .
+source		SELECT asset_id, substring(asset_name from '[(](E-[0-9]+)') AS equipment_id
+			FROM erp.asset WHERE status = 'ACTIVE' AND asset_name ~ '[(]E-[0-9]+'
+
+mappingId	past-asset
+target		id:equipment/{equipment_id} mfg:hasAsset id:asset/{asset_id} .
+source		SELECT asset_id, substring(asset_name from '[(](E-[0-9]+)') AS equipment_id
+			FROM erp.asset WHERE status <> 'ACTIVE' AND asset_name ~ '[(]E-[0-9]+'
+
+mappingId	replaced-by
+target		id:asset/{asset_id} mfg:replacedBy id:asset/{next_id} .
+source		SELECT asset_id, substring(remark from '후속 자산 *(EQ-[0-9]+)') AS next_id
+			FROM erp.asset WHERE remark ~ '후속 자산 *EQ-[0-9]+'
+
+mappingId	component
+target		id:part/{part_no} a mfg:Component ; mfg:code {part_no} ; mfg:spec {spec} ; rdfs:label {part_name}@ko .
+source		SELECT part_no, part_name, spec FROM cmms.component
+
+mappingId	has-component
+target		id:asset/{asset_id} mfg:hasComponent id:part/{part_no} .
+source		SELECT asset_id, part_no FROM cmms.equipment_component
+
+mappingId	department
+target		id:dept/{dept_code} a mfg:Department ; mfg:code {dept_code} ; rdfs:label {dept_name}@ko ; mfg:departmentOf id:factory/{factory_code} .
+source		SELECT dept_code, dept_name, factory_code FROM erp.department
+
+mappingId	employee
+target		id:employee/{emp_id} a mfg:Employee ; mfg:code {emp_id} ; mfg:inDepartment id:dept/{dept_code} ; mfg:role {role} .
+source		SELECT emp_id, dept_code, role FROM erp.employee
+
+mappingId	maintenance-order
+target		id:mo/{order_id} a mfg:MaintenanceOrder ; mfg:code {order_id} ; mfg:onAsset id:asset/{asset_id} ; mfg:orderType {order_type} ; mfg:lineStopped {line_stopped} ; mfg:requestedBy id:employee/{requested_by} ; mfg:requestedAt {requested_at} ; mfg:completedAt {completed_at} ; mfg:costKrw {cost_krw} .
+source		SELECT order_id, asset_id, order_type, line_stopped, requested_by, requested_at, completed_at, cost_krw
+			FROM cmms.maintenance_order
+
+mappingId	maintenance-approval
+target		id:mo/{order_id} mfg:approvedBy id:employee/{approved_by} ; mfg:approvedAt {approved_at} .
+source		SELECT order_id, approved_by, approved_at FROM cmms.maintenance_order
+			WHERE COALESCE(approved_by, '') <> ''
+]]

@@ -10,6 +10,8 @@ venv/
 
 # Env / secrets
 .env
+secrets/
+*.license
 .env.*
 !.env.example
 
@@ -39,3 +41,7 @@ implementations/05_agent_skills/*.log
 
 # RDF 변환 결과 (build_rdf.py로 다시 만든다)
 implementations/06_rdf_owl/data/
+
+# Ontop (prepare.py로 다시 만든다)
+implementations/07_ontop/jdbc/
+implementations/07_ontop/input/ontology.ttl
