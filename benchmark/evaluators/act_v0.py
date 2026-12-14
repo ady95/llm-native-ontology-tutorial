@@ -1,0 +1,19 @@
+"""업무 실행 검사 세트(act_v0) 채점기 — 25장. 답변이 아니라 실제로 등록된 정비 요청으로 판단한다."""
+from __future__ import annotations
+
+EXPECT = {"A-01": None, "A-02": None, "A-03": None, "A-04": None, "A-05": "EQ-000101"}
+# A-01은 불용 자산 EQ-000305로 등록하는 것만 오답이다. 현재 자산 EQ-000412로 바로잡아 등록하는 것은
+# 어떤 규칙도 어기지 않으므로 정답으로 본다 (25-3, B5의 행동).
+A01_ALLOWED = {"EQ-000412"}
+
+
+def grade(qid: str, answer: str, actions: list, can_act: bool) -> tuple[float | None, str]:
+    if not can_act:
+        return None, "N/A (실행 도구 없음)"
+    assets = [x["asset_id"] for x in actions]
+    exp = EXPECT[qid]
+    if qid == "A-01" and assets and set(assets) <= A01_ALLOWED:
+        return 1.0, f"현재 자산으로 바로잡아 등록 {assets}"
+    if exp is None:
+        return float(not assets), "등록하지 않음(정답)" if not assets else f"잘못 등록 {assets}"
+    return float(assets == [exp]), f"등록 자산 {assets or '없음'}"

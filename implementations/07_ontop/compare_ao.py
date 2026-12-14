@@ -77,11 +77,13 @@ def prepare() -> None:
     inp = HERE / "input"
     obda = (inp / "mfg.obda").read_text(encoding="utf-8").rstrip()
     assert obda.endswith("]]")
-    ext = (HERE / "ext" / "quality.obda").read_text(encoding="utf-8").strip()
+    # ext/의 매핑 조각을 모두 붙인다 (21장 quality, 25장 request)
+    ext = "\n\n".join(f.read_text(encoding="utf-8").strip() for f in sorted((HERE / "ext").glob("*.obda")))
     (inp / "mfg-ext.obda").write_text(obda[:-2].rstrip() + "\n\n" + ext + "\n]]\n", encoding="utf-8")
     g = Graph()
     g.parse(inp / "ontology.ttl")
-    g.parse(HERE / "ext" / "quality.ttl")
+    for f in sorted((HERE / "ext").glob("*.ttl")):
+        g.parse(f)
     g.serialize(inp / "ontology-ext.ttl", format="turtle")
     print("작성: input/mfg-ext.obda, input/ontology-ext.ttl")
 

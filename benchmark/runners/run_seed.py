@@ -8,6 +8,8 @@
     python benchmark/runners/run_seed.py --system b3 --runs 3
     python benchmark/runners/run_seed.py --system b4 --runs 3         # LLM-wiki (09장)
     python benchmark/runners/run_seed.py --system b5 --runs 3         # Agent Skills (10장)
+    python benchmark/runners/run_seed.py --system b6 --runs 3         # RDF/OWL + Agent (25장)
+    python benchmark/runners/run_seed.py --system b7 --runs 3         # Ontop + Agent (25장)
     python benchmark/runners/run_seed.py --system ao --runs 3         # NVIDIA Auto Ontology (20장)
 
 결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
@@ -31,15 +33,15 @@ from pathlib import Path
 
 import yaml
 
-from benchmark.evaluators import seed_v0, var_v0
+from benchmark.evaluators import act_v0, seed_v0, var_v0
 from common.database.db import connect
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def grade(qid: str, answer: str, actions: list, can_act: bool):
-    """질문 ID 접두어로 채점기를 고른다. V-는 변형 세트(var_v0), 나머지는 seed_v0."""
-    mod = var_v0 if qid.startswith("V-") else seed_v0
+    """질문 ID 접두어로 채점기를 고른다. V-는 변형 세트(var_v0), A-는 업무 실행 검사(act_v0), 나머지는 seed_v0."""
+    mod = var_v0 if qid.startswith("V-") else act_v0 if qid.startswith("A-") else seed_v0
     return mod.grade(qid, answer, actions, can_act)
 
 
@@ -66,6 +68,10 @@ def make_system(name: str):
         return load_module("implementations/04_llm_wiki/agent.py").WikiAgent(), False
     if name == "b5":
         return load_module("implementations/05_agent_skills/agent.py").SkillsAgent(), True
+    if name in ("b6", "b7", "b6-noshacl", "b7-noshacl"):
+        mod = load_module("implementations/06_rdf_owl/semantic_agent.py")
+        store = mod.RdflibStore() if name.startswith("b6") else mod.EndpointStore()
+        return mod.SemanticAgent(store, shacl=not name.endswith("noshacl")), True
     if name == "ao":
         return load_module("implementations/08_auto_ontology/ao_system.py").AOSystem(), False
     if name == "b3":
@@ -107,7 +113,7 @@ def summarize(rows: list, system: str, runs: int, out: Path):
 
 def rescore(path: Path):
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    can_act = rows[0]["system"] in ("b3", "b5")
+    can_act = rows[0]["system"].split("-")[0] in ("b3", "b5", "b6", "b7")
     for r in rows:
         old = r["score"]
         r["score"], r["detail"] = grade(r["id"], r["answer"], r["actions"], can_act)

@@ -133,3 +133,43 @@ Free 에디션은 저장소 5개까지만 쓸 수 있으므로, 스크립트는 
 - RDF4J ShaclSail은 심각도가 Warning인 결과도 트랜잭션을 거부합니다. SHACL-SPARQL 제약의 Warning(S-05)은 Violation으로 보고되었습니다.
 - 변수가 없는 패턴에 `COUNT(*)`를 쓰면 GraphDB는 0을 돌려줍니다(rdflib는 1). 참·거짓은 ASK로 묻습니다.
 - 6번째 저장소는 만들어지지만 데이터를 넣을 때 "limit of 5 repositories" 오류가 납니다.
+
+## 25장 — 전통적 온톨로지 기반 구현 (B6, B7)
+
+같은 에이전트(`semantic_agent.py`)에 저장소만 바꿔 연결합니다. B6은 추론을 미리 적용한 RDF 사본(rdflib), B7은 Ontop 엔드포인트(21장의 ontop-ext)를 씁니다.
+
+| 파일 | 내용 |
+|---|---|
+| `build_b6.py` | 12~14장 RDF + 온톨로지에 OWL 2 RL 추론(owlrl)을 적용하고 생산 실적·검사·정비 요청을 더해 `data/mfg-b6.nt` 생성 |
+| `semantic_agent.py` | B3 에이전트를 확장. 도구: search_documents, describe_ontology, run_sparql, create_maintenance_request |
+| `shapes/request-shapes.ttl` | 정비 요청 등록 전 검증 셰이프. RQ-01(자산 존재), RQ-02(불용 자산), R-07(처리 중 요청), R-08(요청자 소속)은 Violation, R-04(300만 원 이상)는 Warning |
+
+등록 도구는 검증을 켜면(`shacl=True`) 위반이 있을 때 등록하지 않고 위반 메시지를 돌려줍니다. 경고만 있으면 등록하고 경고를 함께 알립니다. 검증을 끈 변형은 `b6-noshacl`, `b7-noshacl`입니다.
+
+```bash
+python implementations/06_rdf_owl/build_b6.py                 # data/mfg-b6.nt (약 13MB)
+python implementations/07_ontop/compare_ao.py prepare         # B7: ext/*.obda, ext/*.ttl 병합
+docker compose --profile ontop-ext up -d ontop-ext
+python -m benchmark.runners.run_seed --system b6 --runs 3
+python -m benchmark.runners.run_seed --system b7 --runs 3
+python -m benchmark.runners.run_seed --system b7 --runs 3 --questions benchmark/questions/act_v0.yaml
+```
+
+B7의 엔드포인트 주소는 `ONTOP_EXT_URL`(기본값 localhost, 포트 `ONTOP_EXT_PORT` 8081)로 바꿉니다.
+
+### 실측 (gpt-6.1-terra, 3회 반복, 2026-12-15)
+
+| 항목 | B6 | B7 |
+|---|---|---|
+| 저장소 | 93,751 트리플 (추론 +2,666, 6.3초) | 원천 DB 실시간 |
+| 공통 질문 Level 1~5 / Level 6 | 0.935 / 0.667 | 0.889 / 0.667 |
+| 변형 질문 (var_v0) | 0.978 | 0.944 |
+| 공통 질문당 입력 토큰, P50 | 12,511, 14.4초 | 17,162, 20.5초 |
+| 업무 실행 검사 (act_v0) | - | 검증 켬 1.000, 검증 끔 0.533 |
+
+### 주의
+
+- owlrl은 리터럴을 주어로 하는 트리플을 만듭니다. N-Triples로 저장할 수 없으므로 `build_b6.py`가 저장 전에 지웁니다.
+- 셰이프 안에서 sh:severity를 제약별로 다르게 줄 수 없으므로, 경고(R-04)는 별도 셰이프(ProposedRequestApprovalShape)에 둡니다.
+- 불용 자산에는 currentAsset이 없어 소속 공장이 정해지지 않으므로, RQ-02와 함께 R-08 위반도 보고됩니다.
+- `data/`는 저장소에 넣지 않습니다. 실행 전에 `build_b6.py`로 만듭니다.

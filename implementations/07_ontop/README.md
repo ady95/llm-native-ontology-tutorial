@@ -61,3 +61,14 @@ python implementations/07_ontop/schema_change.py          # 스키마 변경 실
 
 - `schema_change.py`는 `mes.line.plant_code`를 `plant_cd`로 잠시 바꿨다가 `finally`에서 되돌립니다. 중간에 강제 종료했다면 열 이름을 직접 확인하십시오.
 - 실험 중 Auto Ontology 재수집을 두 번 실행합니다.
+
+## 25장 — 정비 요청 매핑 추가 (B7)
+
+B7이 처리 중인 정비 요청(R-07)을 검증할 수 있도록 `cmms.maintenance_request`를 매핑했습니다.
+
+| 파일 | 내용 |
+|---|---|
+| `ext/request.ttl` | mfg:MaintenanceRequest 클래스, requestStatus, estimatedCostKrw, reason 속성 |
+| `ext/request.obda` | maintenance-request 매핑 (IRI id:request/{request_id}) |
+
+`compare_ao.py prepare`는 이제 `ext/` 아래의 모든 .obda와 .ttl을 합쳐 `input/`에 씁니다. 매핑을 추가한 뒤에는 prepare를 다시 실행하고 ontop-ext를 재시작합니다.

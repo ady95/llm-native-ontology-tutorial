@@ -1,0 +1,68 @@
+# 정비 요청 등록 전 검증 (SHACL) — 25장
+# 에이전트가 만들려는 요청을 shp:ProposedRequest 노드로 만들고, 관련 데이터와 함께 검증한다.
+# Violation이 하나라도 있으면 등록하지 않는다. Warning은 등록하되 답에 알린다.
+
+@prefix mfg:  <https://example.org/ai-mfg/ontology#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix shp:  <https://example.org/ai-mfg/shapes#> .
+
+<https://example.org/ai-mfg/request-shapes> a owl:Ontology ;
+    sh:declare [ sh:prefix "mfg" ; sh:namespace "https://example.org/ai-mfg/ontology#"^^xsd:anyURI ] .
+
+shp:ProposedRequestShape a sh:NodeShape ;
+    sh:targetClass shp:ProposedRequest ;
+
+    # RQ-01: 대상은 ERP 자산이어야 한다
+    sh:property [ sh:path mfg:onAsset ; sh:minCount 1 ; sh:maxCount 1 ; sh:class mfg:Asset ;
+                  sh:message "RQ-01 요청 대상이 ERP 자산이 아니거나 없다 (자산번호 EQ-xxxxxx를 쓴다)" ] ;
+
+    # RQ-02 (R-10): 불용 자산에는 요청하지 않는다. 후속 자산을 알려 준다
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "RQ-02 불용 자산({?old})이다. 현재 자산은 {?next}" ;
+        sh:prefixes <https://example.org/ai-mfg/request-shapes> ;
+        sh:select """
+            SELECT $this ?old ?next WHERE {
+                $this mfg:onAsset ?a . ?a mfg:assetStatus ?st ; mfg:code ?old .
+                FILTER (?st != "ACTIVE")
+                OPTIONAL { ?a mfg:replacedBy/mfg:code ?next }
+            }""" ] ;
+
+    # R-07: 같은 자산에 처리 중(OPEN, APPROVED)인 요청이 있으면 새로 만들지 않는다
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "R-07 같은 자산에 처리 중인 요청 {?rq}({?st})이 있다" ;
+        sh:prefixes <https://example.org/ai-mfg/request-shapes> ;
+        sh:select """
+            SELECT $this ?rq ?st WHERE {
+                $this mfg:onAsset ?a .
+                ?r a mfg:MaintenanceRequest ; mfg:onAsset ?a ; mfg:requestStatus ?st ; mfg:code ?rq .
+                FILTER (?st IN ("OPEN", "APPROVED"))
+            }""" ] ;
+
+    # R-08: 해당 공장 설비관리팀(ENGINEER, MANAGER)이나 공장장실 직원만 요청할 수 있다
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "R-08 요청자({?emp})는 이 자산이 있는 공장의 설비관리팀이나 공장장실 소속이 아니다" ;
+        sh:prefixes <https://example.org/ai-mfg/request-shapes> ;
+        sh:select """
+            SELECT $this ?emp WHERE {
+                $this mfg:onAsset ?a ; mfg:requestedBy ?e . ?e mfg:code ?emp .
+                FILTER NOT EXISTS {
+                    ?eq mfg:currentAsset ?a ; mfg:inLine/mfg:inFactory ?f .
+                    ?e mfg:inDepartment ?d ; mfg:role ?role . ?d mfg:departmentOf ?f ; mfg:code ?dc .
+                    FILTER ((STRENDS(?dc, "-MNT") && ?role IN ("ENGINEER", "MANAGER")) || STRENDS(?dc, "-OFF"))
+                }
+            }""" ] .
+
+# R-04: 예상 비용 300만 원 이상이면 작업 전 공장장 승인이 필요하다 (등록은 하되 알린다)
+# SHACL-SPARQL 제약의 심각도는 셰이프에 붙으므로 Warning 제약은 셰이프를 따로 둔다.
+shp:ProposedRequestApprovalShape a sh:NodeShape ;
+    sh:targetClass shp:ProposedRequest ;
+    sh:severity sh:Warning ;
+    sh:sparql [ a sh:SPARQLConstraint ;
+        sh:message "R-04 예상 비용 {?cost}원은 작업 전 공장장 승인 대상이다" ;
+        sh:prefixes <https://example.org/ai-mfg/request-shapes> ;
+        sh:select """
+            SELECT $this ?cost WHERE {
+                $this mfg:estimatedCostKrw ?cost . FILTER (?cost >= 3000000)
+            }""" ] .

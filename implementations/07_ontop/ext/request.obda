@@ -1,0 +1,3 @@
+mappingId	maintenance-request
+target		id:request/{request_id} a mfg:MaintenanceRequest ; mfg:code {request_id} ; mfg:onAsset id:asset/{asset_id} ; mfg:requestedBy id:employee/{requested_by} ; mfg:requestedAt {requested_at} ; mfg:estimatedCostKrw {estimated_cost_krw} ; mfg:requestStatus {status} ; mfg:reason {reason} .
+source		SELECT request_id, asset_id, requested_by, requested_at, estimated_cost_krw, status, reason FROM cmms.maintenance_request

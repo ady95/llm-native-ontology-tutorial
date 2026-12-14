@@ -1,0 +1,12 @@
+# 25장: 정비 요청(cmms.maintenance_request) 어휘. 중복 요청(R-07) 검사에 쓴다 (사람이 추가)
+@prefix mfg:  <https://example.org/ai-mfg/ontology#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+mfg:MaintenanceRequest a owl:Class ; rdfs:label "정비 요청"@ko ;
+    rdfs:comment "정비 작업 전 단계의 요청. 상태가 OPEN이면 처리 중이다"@ko .
+mfg:requestStatus a owl:DatatypeProperty ; rdfs:label "요청 상태(OPEN/APPROVED/...)"@ko ;
+    rdfs:domain mfg:MaintenanceRequest .
+mfg:estimatedCostKrw a owl:DatatypeProperty ; rdfs:label "예상 비용(원)"@ko ;
+    rdfs:domain mfg:MaintenanceRequest .
+mfg:reason a owl:DatatypeProperty ; rdfs:label "요청 사유"@ko ; rdfs:domain mfg:MaintenanceRequest .
