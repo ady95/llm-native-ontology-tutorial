@@ -97,3 +97,40 @@ upstream/mcp/.venv/bin/python mcp_check.py "품질관리부의 공식 불량률 
 - API 토큰은 발급한 관리자의 권한으로 동작한다. 실습이 끝나면 웹 UI의 사용자 메뉴, API Tokens에서 지운다.
 - `check_readiness`는 웹 UI에서 저장한 연결만 센다. 이 실습처럼 `CONNECTION_STRINGS`로 연결하면 질문은 되는데도 `can_execute_sql: false`로 나온다.
 - 결과: `benchmark/results/ao_20261214-191242.jsonl`(자동 생성만, 0.349), `ao_20261214-192103.jsonl`(인증 후, 0.574), `results/mcp_check_20261214.json`
+
+## 26장 — Auto Ontology 기반 구현 (B8)
+
+`ao_agent.py`는 B3 에이전트에서 데이터 도구만 Auto Ontology로 바꾼 구성이다. 에이전트는 원천 DB를 직접 보지 않는다.
+
+| 도구 | 내용 |
+|---|---|
+| search_documents | B3와 같은 문서 검색 |
+| describe_semantic_layer | 용어(이름·설명)와 SQL 속성(인증 여부, 식). 공개 API /api/terms, /api/terms/{id}/sql-attributes |
+| ask_data | 질문 API. 답, 실행한 SQL, 결과 행(최대 30행). 호출 기록은 결과 파일의 ao_calls |
+| create_maintenance_request | B3와 같음. Auto Ontology가 읽기 전용이라 원천 DB에 직접 쓴다(검증 없음) |
+
+```bash
+python implementations/08_auto_ontology/ao_agent.py           # 에이전트가 보는 의미 계층 설명 출력
+python benchmark/runners/run_seed.py --system b8 --runs 3
+python benchmark/runners/run_seed.py --system b8 --runs 3 --questions benchmark/questions/var_v0.yaml
+python benchmark/runners/run_seed.py --system b8 --runs 3 --questions benchmark/questions/act_v0.yaml
+
+python implementations/08_auto_ontology/curate.py --undo      # 인증 정의를 지운 대조 실행
+python benchmark/runners/run_seed.py --system b8-nocert --runs 3
+python implementations/08_auto_ontology/curate.py             # 다시 등록·인증
+```
+
+### 실측 (gpt-6.1-terra, 3회 반복, 2026-12-15)
+
+| 항목 | B8 인증 정의 2개 | B8 인증 정의 없음 |
+|---|---|---|
+| 공통 질문 Level 1~5 / Level 6 | 0.832 / 0.667 | 0.657 / 0.500 |
+| Level 3 (정량) | 1.000 | 0.167 |
+| 변형 질문 (var_v0) | 0.818 | - |
+| 업무 실행 검사 (act_v0) | 0.733 | - |
+| 질문당 입력 토큰, P50 | 6,037, 21.4초 | 5,792, 25.3초 |
+| Auto Ontology 호출 | 질문당 0.94회, 1회 평균 15.7초 | 질문당 1.00회 |
+
+- 입력 토큰에는 Auto Ontology 내부의 LLM 호출이 들어 있지 않다(공개 API가 돌려주지 않음).
+- 프롬프트에 "기간은 날짜로 분명히 적으세요"를 더했다. Auto Ontology는 질문받은 날의 실제 날짜로 "지난달"을 해석하기 때문이다.
+- b8-nocert는 코드가 B8과 같고 Auto Ontology 상태만 다르다. 실행 뒤 `curate.py`로 정의를 다시 등록한다.

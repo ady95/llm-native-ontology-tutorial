@@ -10,6 +10,7 @@
     python benchmark/runners/run_seed.py --system b5 --runs 3         # Agent Skills (10장)
     python benchmark/runners/run_seed.py --system b6 --runs 3         # RDF/OWL + Agent (25장)
     python benchmark/runners/run_seed.py --system b7 --runs 3         # Ontop + Agent (25장)
+    python benchmark/runners/run_seed.py --system b8 --runs 3         # Auto Ontology + Agent (26장)
     python benchmark/runners/run_seed.py --system ao --runs 3         # NVIDIA Auto Ontology (20장)
 
 결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
@@ -72,6 +73,8 @@ def make_system(name: str):
         mod = load_module("implementations/06_rdf_owl/semantic_agent.py")
         store = mod.RdflibStore() if name.startswith("b6") else mod.EndpointStore()
         return mod.SemanticAgent(store, shacl=not name.endswith("noshacl")), True
+    if name in ("b8", "b8-nocert"):  # b8-nocert: curate.py --undo로 인증 정의를 지운 상태에서 실행
+        return load_module("implementations/08_auto_ontology/ao_agent.py").AOAgent(), True
     if name == "ao":
         return load_module("implementations/08_auto_ontology/ao_system.py").AOSystem(), False
     if name == "b3":
@@ -113,7 +116,7 @@ def summarize(rows: list, system: str, runs: int, out: Path):
 
 def rescore(path: Path):
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    can_act = rows[0]["system"].split("-")[0] in ("b3", "b5", "b6", "b7")
+    can_act = rows[0]["system"].split("-")[0] in ("b3", "b5", "b6", "b7", "b8")
     for r in rows:
         old = r["score"]
         r["score"], r["detail"] = grade(r["id"], r["answer"], r["actions"], can_act)
