@@ -8,6 +8,10 @@
   localhost 주소는 컨테이너 안에서 닿도록 host.docker.internal로 바꾼다.
 - 비밀번호와 AUTH_SECRET은 새로 만든다. 이미 upstream/.env가 있으면 그 값을 재사용한다.
 - --function-calling: chat 엔드포인트가 json_schema 구조화 출력을 지원하지 않을 때 켠다(P2).
+- --compile: 의미 컴파일을 켠다(19장). 웹 UI의 Settings > Management에서 켜는 것과 같다.
+  UI에서 한 번이라도 바꾸면 DB 값이 환경 변수보다 우선한다.
+- --flag NAME: 기능 플래그를 하나 더 켠다(여러 번 쓸 수 있다). 예: --flag table_sql_attributes
+  NAME에 _enabled를 붙여 대문자로 바꾼 환경 변수(TABLE_SQL_ATTRIBUTES_ENABLED=true)가 된다.
 """
 from __future__ import annotations
 
@@ -48,7 +52,7 @@ def setup_reader(password: str) -> None:
     print("실습 DB에 읽기 전용 역할 ao_reader를 만들었습니다 (스키마:", ", ".join(SCHEMAS) + ")")
 
 
-def main(function_calling: bool) -> None:
+def main(function_calling: bool, compile_: bool = False, flags: tuple[str, ...] = ()) -> None:
     target = HERE / "upstream" / ".env"
     if not target.parent.exists():
         sys.exit("upstream/ 이 없습니다. README의 순서대로 v1.4.0을 먼저 내려받으세요.")
@@ -102,6 +106,10 @@ def main(function_calling: bool) -> None:
         print("주의: RERANK_BASE_URL이 없습니다. 브리지 테이블 SQL 속성 단계가 실패할 수 있습니다.")
     if function_calling:
         env["STRUCTURED_OUTPUT_METHOD"] = "function_calling"
+    if compile_:
+        env["SEMANTIC_COMPILATION_ENABLED"] = "true"
+    for name in flags:
+        env[name.upper().removesuffix("_ENABLED") + "_ENABLED"] = "true"
 
     target.write_text("".join(f"{k}={v}\n" for k, v in env.items()), encoding="utf-8")
     os.chmod(target, 0o600)
@@ -114,4 +122,7 @@ def main(function_calling: bool) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--function-calling", action="store_true")
-    main(ap.parse_args().function_calling)
+    ap.add_argument("--compile", action="store_true")
+    ap.add_argument("--flag", action="append", default=[], metavar="NAME")
+    a = ap.parse_args()
+    main(a.function_calling, a.compile, tuple(a.flag))

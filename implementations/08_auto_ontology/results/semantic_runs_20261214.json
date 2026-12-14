@@ -1,0 +1,332 @@
+{
+  "date": "2026-12-14",
+  "tool": "NVIDIA Auto Ontology v1.4.0 (f6a2110)",
+  "model": "gpt-6.1-terra",
+  "embed": "bge-m3",
+  "rerank": "bge-reranker-v2-m3",
+  "flags": "SEMANTIC_COMPILATION_ENABLED=true, other flags default (run15 adds TABLE_SQL_ATTRIBUTES_ENABLED=true)",
+  "chat_calls_run1": 67,
+  "defect_rate_check": {
+    "ao_production_event_defect_rate_pct": 2.46,
+    "r01_official_v2_pct_all_period": 9.57,
+    "r02_v1_pct_all_period": 10.86
+  },
+  "runs": [
+    {
+      "run": 1,
+      "file": "ontology_run1.json",
+      "condition": "fresh",
+      "seconds": 89.1,
+      "expected_found": 5,
+      "expected_total": 11,
+      "inferred_fks": 5,
+      "unexpected_inferred": 0,
+      "attributes": 66,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원"
+      ]
+    },
+    {
+      "run": 2,
+      "file": "ontology_run2.json",
+      "condition": "reset",
+      "seconds": 69.0,
+      "expected_found": 8,
+      "expected_total": 11,
+      "inferred_fks": 8,
+      "unexpected_inferred": 0,
+      "attributes": 63,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원",
+        "정비 요청자→직원",
+        "정비 승인자→직원",
+        "요청 등록자→직원"
+      ]
+    },
+    {
+      "run": 3,
+      "file": "ontology_run3.json",
+      "condition": "reset",
+      "seconds": 74.8,
+      "expected_found": 8,
+      "expected_total": 11,
+      "inferred_fks": 8,
+      "unexpected_inferred": 0,
+      "attributes": 63,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원",
+        "정비 요청자→직원",
+        "정비 승인자→직원",
+        "요청 등록자→직원"
+      ]
+    },
+    {
+      "run": 4,
+      "file": "ontology_run4.json",
+      "condition": "reset",
+      "seconds": 68.9,
+      "expected_found": 8,
+      "expected_total": 11,
+      "inferred_fks": 8,
+      "unexpected_inferred": 0,
+      "attributes": 63,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원",
+        "정비 요청자→직원",
+        "정비 승인자→직원",
+        "요청 등록자→직원"
+      ]
+    },
+    {
+      "run": 5,
+      "file": "ontology_run5.json",
+      "condition": "reset",
+      "seconds": 69.8,
+      "expected_found": 8,
+      "expected_total": 11,
+      "inferred_fks": 8,
+      "unexpected_inferred": 0,
+      "attributes": 63,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원",
+        "정비 요청자→직원",
+        "정비 승인자→직원",
+        "요청 등록자→직원"
+      ]
+    },
+    {
+      "run": 6,
+      "file": "ontology_run6.json",
+      "condition": "reset, column descriptions cleared",
+      "seconds": 99.5,
+      "expected_found": 8,
+      "expected_total": 11,
+      "inferred_fks": 8,
+      "unexpected_inferred": 0,
+      "attributes": 63,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원",
+        "정비 요청자→직원",
+        "정비 승인자→직원",
+        "요청 등록자→직원"
+      ]
+    },
+    {
+      "run": 7,
+      "file": "ontology_run7.json",
+      "condition": "fresh",
+      "seconds": 89.2,
+      "expected_found": 6,
+      "expected_total": 11,
+      "inferred_fks": 6,
+      "unexpected_inferred": 0,
+      "attributes": 65,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원",
+        "검사 LOT→생산 LOT"
+      ]
+    },
+    {
+      "run": 8,
+      "file": "ontology_run8.json",
+      "condition": "reset",
+      "seconds": 72.5,
+      "expected_found": 8,
+      "expected_total": 11,
+      "inferred_fks": 8,
+      "unexpected_inferred": 0,
+      "attributes": 63,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원",
+        "정비 요청자→직원",
+        "정비 승인자→직원",
+        "요청 등록자→직원"
+      ]
+    },
+    {
+      "run": 9,
+      "file": "ontology_run9.json",
+      "condition": "fresh",
+      "seconds": 93.0,
+      "expected_found": 5,
+      "expected_total": 11,
+      "inferred_fks": 5,
+      "unexpected_inferred": 0,
+      "attributes": 66,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원"
+      ]
+    },
+    {
+      "run": 10,
+      "file": "ontology_run10.json",
+      "condition": "reset, all catalog profiles cleared",
+      "seconds": 92.1,
+      "expected_found": 5,
+      "expected_total": 11,
+      "inferred_fks": 5,
+      "unexpected_inferred": 0,
+      "attributes": 66,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원"
+      ]
+    },
+    {
+      "run": 11,
+      "file": "ontology_run11.json",
+      "condition": "reset",
+      "seconds": 71.1,
+      "expected_found": 8,
+      "expected_total": 11,
+      "inferred_fks": 8,
+      "unexpected_inferred": 0,
+      "attributes": 63,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원",
+        "정비 요청자→직원",
+        "정비 승인자→직원",
+        "요청 등록자→직원"
+      ]
+    },
+    {
+      "run": 12,
+      "file": "ontology_run12.json",
+      "condition": "reset, distinct_values cleared",
+      "seconds": 85.9,
+      "expected_found": 8,
+      "expected_total": 11,
+      "inferred_fks": 8,
+      "unexpected_inferred": 0,
+      "attributes": 63,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원",
+        "정비 요청자→직원",
+        "정비 승인자→직원",
+        "요청 등록자→직원"
+      ]
+    },
+    {
+      "run": 13,
+      "file": "ontology_run13.json",
+      "condition": "reset, is_unique/distinct_ratio cleared",
+      "seconds": 79.6,
+      "expected_found": 8,
+      "expected_total": 11,
+      "inferred_fks": 8,
+      "unexpected_inferred": 0,
+      "attributes": 63,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원",
+        "정비 요청자→직원",
+        "정비 승인자→직원",
+        "요청 등록자→직원"
+      ]
+    },
+    {
+      "run": 14,
+      "file": "ontology_run14.json",
+      "condition": "reset, sample_values/format cleared",
+      "seconds": 75.9,
+      "expected_found": 8,
+      "expected_total": 11,
+      "inferred_fks": 8,
+      "unexpected_inferred": 0,
+      "attributes": 63,
+      "sql_attributes": 1,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원",
+        "정비 요청자→직원",
+        "정비 승인자→직원",
+        "요청 등록자→직원"
+      ]
+    },
+    {
+      "run": 15,
+      "file": "ontology_run15_metrics.json",
+      "condition": "fresh, table_sql_attributes on",
+      "seconds": 159.4,
+      "expected_found": 5,
+      "expected_total": 11,
+      "inferred_fks": 5,
+      "unexpected_inferred": 0,
+      "attributes": 66,
+      "sql_attributes": 6,
+      "found": [
+        "정비지시→ERP 자산",
+        "정비요청→ERP 자산",
+        "설비부품→ERP 자산",
+        "생산실적→제품",
+        "검사자→직원"
+      ]
+    }
+  ]
+}

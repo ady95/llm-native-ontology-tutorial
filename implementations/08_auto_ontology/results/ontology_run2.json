@@ -1,0 +1,727 @@
+{
+  "ontology": {
+    "terms": [
+      {
+        "table": "cmms.component",
+        "term": "Component",
+        "description": "A part identified by a part number, name, and technical specification.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "cmms.maintenance_order",
+        "term": "Maintenance Order",
+        "description": "an order for maintenance work, including its status, timing, downtime, and cost.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "cmms.maintenance_request",
+        "term": "Maintenance Request",
+        "description": "A request for maintenance, including its reason, estimated cost, and status.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "erp.asset",
+        "term": "Asset",
+        "description": "An asset with its identification, acquisition date, status, and related notes.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "erp.department",
+        "term": "Department",
+        "description": "An organizational department identified by a code and name.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "erp.employee",
+        "term": "Employee",
+        "description": "A person employed by an organization.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "erp.factory",
+        "term": "Factory",
+        "description": "A manufacturing facility identified by a code and name and associated with a region.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "erp.product",
+        "term": "Product",
+        "description": "A product identified by a code, with a name, category, and unit price.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "mes.equipment",
+        "term": "Equipment",
+        "description": "A piece of equipment tracked by the organization.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "mes.line",
+        "term": "Production Line",
+        "description": "A line used for production.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "mes.production_event",
+        "term": "Production Event",
+        "description": "A production activity occurring during a shift, including its timing and reported production quantities.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "qms.defect",
+        "term": "Defect",
+        "description": "A defect and its associated quantity.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "qms.defect_code",
+        "term": "Defect Code",
+        "description": "A code and name identifying a defect type.",
+        "synonyms": [],
+        "status": "generated"
+      },
+      {
+        "table": "qms.inspection",
+        "term": "Inspection",
+        "description": "An examination of samples and its result and validity.",
+        "synonyms": [],
+        "status": "generated"
+      }
+    ],
+    "tables_without_term": [
+      "cmms.equipment_component"
+    ],
+    "attributes": [
+      {
+        "column": "cmms.component.part_name",
+        "attribute": "Part Name",
+        "term": "Component",
+        "description": "Provides the component's name."
+      },
+      {
+        "column": "cmms.component.part_no",
+        "attribute": "Part Number",
+        "term": "Component",
+        "description": "Identifies the component by its part number, linking it to equipment that uses it."
+      },
+      {
+        "column": "cmms.component.spec",
+        "attribute": "Technical Specification",
+        "term": "Component",
+        "description": "Describes the component's technical characteristics or specification."
+      },
+      {
+        "column": "cmms.maintenance_order.approved_at",
+        "attribute": "Approved At",
+        "term": "Maintenance Order",
+        "description": "Records when the maintenance order was approved, in YYYY-MM-DD HH:MM:SS format."
+      },
+      {
+        "column": "cmms.maintenance_order.completed_at",
+        "attribute": "Completed At",
+        "term": "Maintenance Order",
+        "description": "Records when the maintenance order was completed, in YYYY-MM-DD HH:MM:SS format."
+      },
+      {
+        "column": "cmms.maintenance_order.cost_krw",
+        "attribute": "Cost In South Korean Won",
+        "term": "Maintenance Order",
+        "description": "Records the maintenance order cost in South Korean won."
+      },
+      {
+        "column": "cmms.maintenance_order.downtime_min",
+        "attribute": "Downtime Minutes",
+        "term": "Maintenance Order",
+        "description": "Measures the downtime associated with the maintenance order in minutes."
+      },
+      {
+        "column": "cmms.maintenance_order.line_stopped",
+        "attribute": "Line Stopped",
+        "term": "Maintenance Order",
+        "description": "Indicates whether the production line was stopped for the maintenance order."
+      },
+      {
+        "column": "cmms.maintenance_order.note",
+        "attribute": "Note",
+        "term": "Maintenance Order",
+        "description": "Provides additional information about the maintenance order."
+      },
+      {
+        "column": "cmms.maintenance_order.order_id",
+        "attribute": "Order ID",
+        "term": "Maintenance Order",
+        "description": "Uniquely identifies a maintenance order."
+      },
+      {
+        "column": "cmms.maintenance_order.order_type",
+        "attribute": "Order Type",
+        "term": "Maintenance Order",
+        "description": "Classifies the maintenance order using a type code, such as CM or PM."
+      },
+      {
+        "column": "cmms.maintenance_order.requested_at",
+        "attribute": "Requested At",
+        "term": "Maintenance Order",
+        "description": "Records when the maintenance order was requested, in YYYY-MM-DD HH:MM:SS format."
+      },
+      {
+        "column": "cmms.maintenance_order.status",
+        "attribute": "Status",
+        "term": "Maintenance Order",
+        "description": "Indicates the maintenance order's current state, such as completed."
+      },
+      {
+        "column": "cmms.maintenance_request.estimated_cost_krw",
+        "attribute": "Estimated Cost KRW",
+        "term": "Maintenance Request",
+        "description": "Represents the projected maintenance request cost in South Korean won."
+      },
+      {
+        "column": "cmms.maintenance_request.reason",
+        "attribute": "Reason",
+        "term": "Maintenance Request",
+        "description": "Describes why maintenance was requested."
+      },
+      {
+        "column": "cmms.maintenance_request.requested_at",
+        "attribute": "Requested At",
+        "term": "Maintenance Request",
+        "description": "Records when the maintenance request was submitted, in YYYY-MM-DD HH:MM:SS format."
+      },
+      {
+        "column": "cmms.maintenance_request.request_id",
+        "attribute": "Request ID",
+        "term": "Maintenance Request",
+        "description": "Uniquely identifies a maintenance request."
+      },
+      {
+        "column": "cmms.maintenance_request.status",
+        "attribute": "Status",
+        "term": "Maintenance Request",
+        "description": "Indicates the maintenance request's current stage, such as open, approved, or done."
+      },
+      {
+        "column": "erp.asset.acquired_on",
+        "attribute": "Acquisition Date",
+        "term": "Asset",
+        "description": "The asset's acquisition date, in YYYY-MM-DD format."
+      },
+      {
+        "column": "erp.asset.asset_id",
+        "attribute": "Asset ID",
+        "term": "Asset",
+        "description": "Identifies the asset associated with equipment components, maintenance orders, and maintenance requests."
+      },
+      {
+        "column": "erp.asset.asset_name",
+        "attribute": "Asset Name",
+        "term": "Asset",
+        "description": "The asset's descriptive name, including its equipment designation."
+      },
+      {
+        "column": "erp.asset.cost_center",
+        "attribute": "costCenter",
+        "term": "Asset",
+        "description": "The code for the cost center associated with the asset."
+      },
+      {
+        "column": "erp.asset.remark",
+        "attribute": "Remark",
+        "term": "Asset",
+        "description": "Additional information about the asset, including replacement or related assets."
+      },
+      {
+        "column": "erp.asset.status",
+        "attribute": "Status",
+        "term": "Asset",
+        "description": "The asset's current status, such as active or retired."
+      },
+      {
+        "column": "erp.department.dept_code",
+        "attribute": "Department Code",
+        "term": "Department",
+        "description": "Identifies the organizational department associated with an employee."
+      },
+      {
+        "column": "erp.department.dept_name",
+        "attribute": "Department Name",
+        "term": "Department",
+        "description": "The organizational department's human-readable name."
+      },
+      {
+        "column": "erp.employee.emp_id",
+        "attribute": "Employee Identifier",
+        "term": "Employee",
+        "description": "Identifies an employee who may inspect, request maintenance, or approve maintenance orders."
+      },
+      {
+        "column": "erp.employee.emp_name",
+        "attribute": "Employee Name",
+        "term": "Employee",
+        "description": "The name by which the employee is known."
+      },
+      {
+        "column": "erp.employee.role",
+        "attribute": "Job Role",
+        "term": "Employee",
+        "description": "The employee's job function, such as engineer, operator, inspector, or manager."
+      },
+      {
+        "column": "erp.factory.factory_code",
+        "attribute": "Factory Code",
+        "term": "Factory",
+        "description": "Identifies a manufacturing facility and links it to its assets and departments."
+      },
+      {
+        "column": "erp.factory.factory_name",
+        "attribute": "Factory Name",
+        "term": "Factory",
+        "description": "The name by which the manufacturing facility is known."
+      },
+      {
+        "column": "erp.factory.region",
+        "attribute": "Region",
+        "term": "Factory",
+        "description": "The geographic region containing the manufacturing facility."
+      },
+      {
+        "column": "erp.product.category",
+        "attribute": "Category",
+        "term": "Product",
+        "description": "The product’s classification, such as bracket, housing, or cover."
+      },
+      {
+        "column": "erp.product.product_code",
+        "attribute": "Product Code",
+        "term": "Product",
+        "description": "Identifies the product associated with a production event."
+      },
+      {
+        "column": "erp.product.product_name",
+        "attribute": "Product Name",
+        "term": "Product",
+        "description": "The product’s business name, such as 브래킷 BRK-001."
+      },
+      {
+        "column": "erp.product.unit_price",
+        "attribute": "Unit Price",
+        "term": "Product",
+        "description": "The amount charged for one unit of the product."
+      },
+      {
+        "column": "mes.equipment.equipment_id",
+        "attribute": "Equipment ID",
+        "term": "Equipment",
+        "description": "Identifies a tracked piece of equipment and links it to associated production events."
+      },
+      {
+        "column": "mes.equipment.equipment_type",
+        "attribute": "Equipment Type",
+        "term": "Equipment",
+        "description": "Classifies the equipment, such as a CNC machine, assembly robot, or press."
+      },
+      {
+        "column": "mes.equipment.erp_asset_no",
+        "attribute": "ERP Asset Number",
+        "term": "Equipment",
+        "description": "Identifies the equipment as an asset in the organization's ERP system."
+      },
+      {
+        "column": "mes.equipment.installed_on",
+        "attribute": "Installation Date",
+        "term": "Equipment",
+        "description": "Records when the equipment was installed, in YYYY-MM-DD format."
+      },
+      {
+        "column": "mes.equipment.model",
+        "attribute": "Model",
+        "term": "Equipment",
+        "description": "Specifies the model designation assigned to the equipment."
+      },
+      {
+        "column": "mes.line.line_id",
+        "attribute": "Production Line ID",
+        "term": "Production Line",
+        "description": "Identifies a production line and links equipment to that line."
+      },
+      {
+        "column": "mes.line.line_name",
+        "attribute": "Production Line Name",
+        "term": "Production Line",
+        "description": "The name by which a production line is known."
+      },
+      {
+        "column": "mes.line.plant_code",
+        "attribute": "plantCode",
+        "term": "Production Line",
+        "description": "Identifies the plant associated with the production line."
+      },
+      {
+        "column": "mes.production_event.ended_at",
+        "attribute": "End Date And Time",
+        "term": "Production Event",
+        "description": "Records when the production activity finished, in YYYY-MM-DD HH:MM:SS format."
+      },
+      {
+        "column": "mes.production_event.event_id",
+        "attribute": "Event ID",
+        "term": "Production Event",
+        "description": "Uniquely identifies a reported production activity."
+      },
+      {
+        "column": "mes.production_event.lot_no",
+        "attribute": "lotNo",
+        "term": "Production Event",
+        "description": "Identifies the lot associated with the production activity."
+      },
+      {
+        "column": "mes.production_event.qty_defect_reported",
+        "attribute": "Quantity Of Defects Reported",
+        "term": "Production Event",
+        "description": "Records the number of defects reported for the production activity."
+      },
+      {
+        "column": "mes.production_event.qty_produced",
+        "attribute": "Quantity Produced",
+        "term": "Production Event",
+        "description": "Records the number of units produced in the activity."
+      },
+      {
+        "column": "mes.production_event.shift",
+        "attribute": "Shift",
+        "term": "Production Event",
+        "description": "Indicates the work shift in which the production activity took place."
+      },
+      {
+        "column": "mes.production_event.started_at",
+        "attribute": "Start Date And Time",
+        "term": "Production Event",
+        "description": "Records when the production activity began, in YYYY-MM-DD HH:MM:SS format."
+      },
+      {
+        "column": "qms.defect_code.defect_code",
+        "attribute": "Defect Code",
+        "term": "Defect Code",
+        "description": "Identifies the defect type associated with a defect record, using codes such as D01."
+      },
+      {
+        "column": "qms.defect_code.defect_name",
+        "attribute": "Defect Name",
+        "term": "Defect Code",
+        "description": "Provides the descriptive name used for a defect type, such as dimensional or appearance defects."
+      },
+      {
+        "column": "qms.defect.defect_id",
+        "attribute": "Defect ID",
+        "term": "Defect",
+        "description": "Identifies a defect using a code formatted as DF- followed by six digits."
+      },
+      {
+        "column": "qms.defect.defect_qty",
+        "attribute": "Defect Quantity",
+        "term": "Defect",
+        "description": "Records the number of defects associated with the defect record."
+      },
+      {
+        "column": "qms.inspection.inspected_at",
+        "attribute": "Inspected At",
+        "term": "Inspection",
+        "description": "Records when the examination took place, in YYYY-MM-DD HH:MM:SS format."
+      },
+      {
+        "column": "qms.inspection.inspection_id",
+        "attribute": "Inspection ID",
+        "term": "Inspection",
+        "description": "Uniquely identifies the examination and links it to recorded defects and subsequent inspections."
+      },
+      {
+        "column": "qms.inspection.invalid_reason",
+        "attribute": "Invalid Reason",
+        "term": "Inspection",
+        "description": "Explains why the examination is considered invalid."
+      },
+      {
+        "column": "qms.inspection.is_reinspection",
+        "attribute": "Is Reinspection",
+        "term": "Inspection",
+        "description": "Indicates whether the examination repeats an earlier inspection."
+      },
+      {
+        "column": "qms.inspection.is_valid",
+        "attribute": "Is Valid",
+        "term": "Inspection",
+        "description": "Indicates whether the examination is considered valid."
+      },
+      {
+        "column": "qms.inspection.lot_no",
+        "attribute": "lotNo",
+        "term": "Inspection",
+        "description": "Identifies the lot whose samples were examined."
+      },
+      {
+        "column": "qms.inspection.result",
+        "attribute": "Result",
+        "term": "Inspection",
+        "description": "Records the examination outcome, such as PASS or FAIL."
+      },
+      {
+        "column": "qms.inspection.sample_qty",
+        "attribute": "Sample Quantity",
+        "term": "Inspection",
+        "description": "Records how many samples were examined."
+      }
+    ],
+    "declared_fks": [
+      {
+        "from": "cmms.equipment_component.part_no",
+        "to": "cmms.component.part_no"
+      },
+      {
+        "from": "erp.asset.factory_code",
+        "to": "erp.factory.factory_code"
+      },
+      {
+        "from": "erp.department.factory_code",
+        "to": "erp.factory.factory_code"
+      },
+      {
+        "from": "erp.employee.dept_code",
+        "to": "erp.department.dept_code"
+      },
+      {
+        "from": "mes.equipment.line_id",
+        "to": "mes.line.line_id"
+      },
+      {
+        "from": "mes.production_event.equipment_id",
+        "to": "mes.equipment.equipment_id"
+      },
+      {
+        "from": "qms.defect.defect_code",
+        "to": "qms.defect_code.defect_code"
+      },
+      {
+        "from": "qms.defect.inspection_id",
+        "to": "qms.inspection.inspection_id"
+      },
+      {
+        "from": "qms.inspection.original_inspection_id",
+        "to": "qms.inspection.inspection_id"
+      }
+    ],
+    "semantic_fks": [
+      {
+        "from": "cmms.equipment_component.asset_id",
+        "to_term": "Asset",
+        "to": "erp.asset.asset_id",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "cmms.equipment_component.part_no",
+        "to_term": "Component",
+        "to": "cmms.component.part_no",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "cmms.maintenance_order.approved_by",
+        "to_term": "Employee",
+        "to": "erp.employee.emp_id",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "cmms.maintenance_order.asset_id",
+        "to_term": "Asset",
+        "to": "erp.asset.asset_id",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "cmms.maintenance_order.requested_by",
+        "to_term": "Employee",
+        "to": "erp.employee.emp_id",
+        "use_in_join_paths": false
+      },
+      {
+        "from": "cmms.maintenance_request.asset_id",
+        "to_term": "Asset",
+        "to": "erp.asset.asset_id",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "cmms.maintenance_request.requested_by",
+        "to_term": "Employee",
+        "to": "erp.employee.emp_id",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "erp.asset.factory_code",
+        "to_term": "Factory",
+        "to": "erp.factory.factory_code",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "erp.department.factory_code",
+        "to_term": "Factory",
+        "to": "erp.factory.factory_code",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "erp.employee.dept_code",
+        "to_term": "Department",
+        "to": "erp.department.dept_code",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "mes.equipment.line_id",
+        "to_term": "Production Line",
+        "to": "mes.line.line_id",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "mes.production_event.equipment_id",
+        "to_term": "Equipment",
+        "to": "mes.equipment.equipment_id",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "mes.production_event.product_code",
+        "to_term": "Product",
+        "to": "erp.product.product_code",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "qms.defect.defect_code",
+        "to_term": "Defect Code",
+        "to": "qms.defect_code.defect_code",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "qms.defect.inspection_id",
+        "to_term": "Inspection",
+        "to": "qms.inspection.inspection_id",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "qms.inspection.inspector_id",
+        "to_term": "Employee",
+        "to": "erp.employee.emp_id",
+        "use_in_join_paths": true
+      },
+      {
+        "from": "qms.inspection.original_inspection_id",
+        "to_term": "Inspection",
+        "to": "qms.inspection.inspection_id",
+        "use_in_join_paths": true
+      }
+    ],
+    "sql_attributes": [
+      {
+        "name": "Equipment Components",
+        "expression": "SELECT * FROM cmms.equipment_component AS ec JOIN cmms.component AS c ON ec.part_no = c.part_no JOIN erp.asset AS a ON ec.asset_id = a.asset_id",
+        "source": "bridgeTable"
+      }
+    ],
+    "compilations": [
+      {
+        "started_at": "2026-12-14T09:18:53.365716+00:00",
+        "finished_at": "2026-12-14T09:20:22.482006+00:00",
+        "status": "succeeded"
+      },
+      {
+        "started_at": "2026-12-14T09:23:36.033302+00:00",
+        "finished_at": "2026-12-14T09:24:45.032915+00:00",
+        "status": "succeeded"
+      }
+    ]
+  },
+  "score": {
+    "terms": 14,
+    "attributes": 63,
+    "semantic_fks": 17,
+    "declared_fks_kept": 9,
+    "inferred_fks": 8,
+    "expected_found": 8,
+    "expected_total": 11,
+    "unexpected_inferred": [],
+    "sql_attributes": 1,
+    "detail": [
+      {
+        "from": "cmms.maintenance_order.asset_id",
+        "to": "erp.asset.asset_id",
+        "label": "정비지시→ERP 자산",
+        "found": true
+      },
+      {
+        "from": "cmms.maintenance_request.asset_id",
+        "to": "erp.asset.asset_id",
+        "label": "정비요청→ERP 자산",
+        "found": true
+      },
+      {
+        "from": "cmms.equipment_component.asset_id",
+        "to": "erp.asset.asset_id",
+        "label": "설비부품→ERP 자산",
+        "found": true
+      },
+      {
+        "from": "mes.equipment.erp_asset_no",
+        "to": "erp.asset.asset_id",
+        "label": "MES 설비→ERP 자산",
+        "found": false
+      },
+      {
+        "from": "mes.production_event.product_code",
+        "to": "erp.product.product_code",
+        "label": "생산실적→제품",
+        "found": true
+      },
+      {
+        "from": "qms.inspection.inspector_id",
+        "to": "erp.employee.emp_id",
+        "label": "검사자→직원",
+        "found": true
+      },
+      {
+        "from": "cmms.maintenance_order.requested_by",
+        "to": "erp.employee.emp_id",
+        "label": "정비 요청자→직원",
+        "found": true
+      },
+      {
+        "from": "cmms.maintenance_order.approved_by",
+        "to": "erp.employee.emp_id",
+        "label": "정비 승인자→직원",
+        "found": true
+      },
+      {
+        "from": "cmms.maintenance_request.requested_by",
+        "to": "erp.employee.emp_id",
+        "label": "요청 등록자→직원",
+        "found": true
+      },
+      {
+        "from": "qms.inspection.lot_no",
+        "to": "mes.production_event.lot_no",
+        "label": "검사 LOT→생산 LOT",
+        "found": false
+      },
+      {
+        "from": "mes.line.plant_code",
+        "to": "erp.factory.factory_code",
+        "label": "MES 공장 코드→ERP 공장 (값 변환 필요)",
+        "found": false
+      }
+    ]
+  }
+}
