@@ -1,0 +1,50 @@
+# NVIDIA Auto Ontology v1.4.0을 이 책의 실습 환경에 맞춰 띄우는 덮어쓰기 파일 — 18장.
+# upstream/docker-compose.yml(공식 파일)은 고치지 않고, 이 파일을 뒤에 겹쳐 쓴다.
+#
+#   docker compose -p ao-tutorial -f upstream/docker-compose.yml -f compose.tutorial.yml up -d --build
+#
+# 바꾸는 것
+#   - 고정된 container_name을 해제한다. 같은 서버에 다른 Auto Ontology가 있어도 충돌하지 않는다.
+#   - 이미지 태그를 auto-ontology:latest 대신 1.4.0-tutorial로 바꾼다. latest를 덮어쓰지 않는다.
+#   - 웹 UI(3000)만 127.0.0.1에 공개한다. 백엔드(3001)와 수집 서비스(3002)는 인증이 없으므로 공개하지 않는다.
+#   - Auto Ontology 자체 DB(PostgreSQL 17)도 공개하지 않는다. pgAdmin은 profile로 끈다.
+#   - 실습 DB(22장 manufacturing)와 임베딩·리랭커 서버가 호스트에 있으면 host.docker.internal로 접근한다.
+
+services:
+  postgres:
+    container_name: !reset null
+    ports: !reset []
+
+  pgadmin:
+    container_name: !reset null
+    profiles: ["pgadmin"]
+    ports: !override
+      - "127.0.0.1:${AO_PGADMIN_PORT:-5051}:80"
+
+  auto-ontology:
+    image: auto-ontology:1.4.0-tutorial
+    container_name: !reset null
+    ports: !reset []
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  ingestion-service:
+    image: auto-ontology:1.4.0-tutorial
+    container_name: !reset null
+    ports: !reset []
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  auto-ontology-migrate:
+    image: auto-ontology:1.4.0-tutorial
+    container_name: !reset null
+
+  frontend-migrate:
+    image: auto-ontology-frontend:1.4.0-tutorial
+    container_name: !reset null
+
+  auto-ontology-frontend:
+    image: auto-ontology-frontend:1.4.0-tutorial
+    container_name: !reset null
+    ports: !override
+      - "127.0.0.1:${AO_PORT:-3110}:3000"

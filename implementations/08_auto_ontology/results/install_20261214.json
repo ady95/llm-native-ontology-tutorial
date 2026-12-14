@@ -1,0 +1,35 @@
+{
+ "설명": "18장 실측 요약. check_models.sh 출력과 수집 로그에서 옮겼다. 오류 메시지는 실측 API 서버의 내부 정보를 빼고 요약했다.",
+ "측정일": "2026-12-14",
+ "auto_ontology": {"version": "v1.4.0", "commit": "f6a2110", "compose_project": "ao-tutorial"},
+ "models": {
+  "REASONING / NON_REASONING": "openai/gpt-6.1-terra (OpenAI 호환 Chat Completions)",
+  "EMBED": "bge-m3 (OpenAI 호환 /v1/embeddings, 1024차원)",
+  "RERANK": "bge-reranker-v2-m3 (/v1/rerank)"
+ },
+ "install": {
+  "build_seconds": 164,
+  "rebuild_after_patch_change_seconds": 22,
+  "up_wait_seconds": 26,
+  "images": {"auto-ontology:1.4.0-tutorial": "1.1GB", "auto-ontology-frontend:1.4.0-tutorial": "672MB"},
+  "memory_after_ingest_MiB": {"backend": 466.4, "ingestion": 240.3, "frontend": 139.6, "postgres": 56.4}
+ },
+ "catalog_ingest": {
+  "seconds": 4.3, "schemas": 4, "tables": 15, "columns": 80, "declared_foreign_keys": 9,
+  "embedding_rows": 95, "embedding_seconds": 3.2, "vector_column": "vdb.data_objects_layer.embedding halfvec(1024), HNSW",
+  "query_history_rows": 0, "query_history_note": "실습 DB에 pg_stat_statements 확장이 없음",
+  "terms_before_compilation": 0,
+  "source_check": "information_schema 기준 erp·mes·qms·cmms 15개 테이블, 80개 컬럼과 일치"
+ },
+ "read_only_role": {"role": "ao_reader", "select_cmms_maintenance_order": true, "insert_cmms_maintenance_order": false},
+ "patch_checks": {
+  "P1_on_chat": {"ok": true, "model_sent": "gpt-6.1-terra", "answer": "OK"},
+  "P1_off_chat": {"ok": false, "error": "HTTP 500, 모델 이름 openai/gpt-6.1-terra를 지원하지 않는다는 오류"},
+  "P2_on_structured": {"ok": true, "result": {"name": "설비", "synonyms": ["장비", "생산 설비"]}},
+  "P2_off_structured": {"ok": false, "seconds": 10, "error": "3회 시도 모두 ValidationError(json_invalid). 모델이 JSON 대신 마크다운 표를 반환, 결과 None"},
+  "embed": {"model": "bge-m3", "dimension": 1024},
+  "rerank": {"query": "정비 작업 기록", "scores": [0.878, 0.006, 0.001]},
+  "P3_on_vdb_write": {"ok": true, "embedding_dim": 1024, "vector_size": 1024},
+  "P3_off_vdb_write": {"ok": false, "embedding_dim": 1024, "vector_size": 2048, "error": "asyncpg DataError: expected 2048 dimensions, not 1024"}
+ }
+}

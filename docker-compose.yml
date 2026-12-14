@@ -1,6 +1,7 @@
 services:
   postgres:
     image: pgvector/pgvector:pg16
+    restart: unless-stopped  # 서버가 재시작되어도 실습 DB를 다시 띄운다
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-ontology}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
