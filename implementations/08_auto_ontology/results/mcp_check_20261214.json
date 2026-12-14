@@ -1,0 +1,34 @@
+{
+  "mcp_url": "http://localhost:3003/mcp",
+  "tools": [
+    "ask_question",
+    "check_readiness",
+    "describe_table",
+    "check_answerable",
+    "get_sql_attribute",
+    "search_terms",
+    "get_term",
+    "get_term_columns",
+    "get_term_sql_attributes"
+  ],
+  "check_readiness": {
+    "seconds": 0.3,
+    "is_error": false,
+    "content": "{\"ready\":false,\"semantic_layer_built\":true,\"can_execute_sql\":false,\"catalog_present\":true,\"databases\":[\"manufacturing\"],\"blockers\":[\"No database connection is configured, so generated SQL cannot execute. Questions will still be accepted and will still cost a full agent run before failing with an empty answer. Add a connection in the Auto Ontology UI.\"],\"unverified\":[]}"
+  },
+  "search_terms": {
+    "seconds": 0.2,
+    "is_error": false,
+    "content": "{\"terms\":[],\"total\":0,\"column_attribute_counts\":[{\"term_id\":\"064efbab-ffed-410f-91a8-771ea95ff2f6\",\"count\":8},{\"term_id\":\"111faf2d-79bb-4860-822f-87ecf3385b59\",\"count\":2},{\"term_id\":\"2304e144-5fc7-45ae-82a3-52c3f0d7e773\",\"count\":3},{\"term_id\":\"25282d20-7052-4457-b16b-36e263a9bd6f\",\"count\":6},{\"term_id\":\"4f8ac9d0-f0e0-48aa-847d-1b24d5be2e3b\",\"count\":2},{\"term_id\":\"521b586d-ed0b-443c-a79f-324df5618397\",\"count\":5},{\"term_id\":\"96267455-8c28-44c6-837d-06eef99d535b\",\"count\":4},{\"term_id\":\"a1707e36-d4cd-4dcd-9e61-18b85283b285\",\"count\":5},{\"term_id\":\"a6656d57-1287-40fa-b09f-31042bf8b9f1\",\"count\":3},{\"term_id\":\"b10a8687-18d0-4f74-bd77-1db920ef60e9\",\"count\":2},{\"term_id\":\"c07dfbf3-e28f-4c79-8f88-6beabc16293d\",\"count\":3},{\"term_id\":\"d09e909e-9e7b-4fbe-b043-ce4869bfc463\",\"count\":3},{\"term_id\":\"d58c5b0c-e409-4e41-b2ec-85c1a0bb9587\",\"count\":12},{\"term_id\":\"f7b736cd-6627-411e-8a65-a24b3260d6fe\",\"count\":8}],\"sql_attribute_counts\":[{\"term_id\":\"064efbab-ffed-410f-91a8-771ea95ff2f6\",\"count\":1},{\"term_id\":\"2304e144-5fc7-45ae-82a3-52c3f0d7e773\",\"count\":1},{\"term_id\":\"c07dfbf3-e28f-4c79-8f88-6beabc16293d\",\"count\":1}],\"related_counts\":[{\"term_id\":\"064efbab-ffed-410f-91a8-771ea95ff2f6\",\"count\":3},{\"term_id\":\"111faf2d-79bb-4860-822f-87ecf3385b59\",\"count\":2},{\"term_id\":\"2304e144-5fc7-45ae-82a3-52c3f0d7e773\",\"count\":1},{\"term_id\":\"25282d20-7052-4457-b16b-36e263a9bd6f\",\"count\":5},{\"term_id\":\"4f8ac9d0-f0e0-48aa-847d-1b24d5be2e3b\",\"count\":2},{\"term_id\":\"521b586d-ed0b-443c-a79f-324df5618397\",\"count\":2},{\"t"
+  },
+  "check_answerable": {
+    "seconds": 5.6,
+    "is_error": false,
+    "content": "{\"data\":{\"coverage\":1.0,\"candidates\":[{\"label\":\"SqlAttribute\",\"attribute\":\"공식 불량률 v2 (Official Defect Rate)\",\"term\":\"Inspection\",\"id\":\"7a249fe3-38a1-44e2-8dfa-ce958eca1870\"},{\"label\":\"ColumnAttribute\",\"attribute\":\"Installation Date\",\"term\":\"Equipment\",\"id\":\"c93df184-d07f-4fd7-ae41-f78e700a8c10\"},{\"label\":\"ColumnAttribute\",\"attribute\":\"Quantity Of Defects Reported\",\"term\":\"Production Event\",\"id\":\"710fd5f0-fbbf-4cfb-8f90-719fea4ec667\"},{\"label\":\"ColumnAttribute\",\"attribute\":\"Defect Quantity\",\"term\":\"Defect\",\"id\":\"cfbce243-7910-4081-b863-8ac1596afde9\"},{\"label\":\"ColumnAttribute\",\"attribute\":\"Equipment Type\",\"term\":\"Equipment\",\"id\":\"674b45a2-4d06-47b2-9d81-bf3a6d176f6e\"},{\"label\":\"ColumnAttribute\",\"attribute\":\"Defect Name\",\"term\":\"Defect Code\",\"id\":\"2958ba2b-36a4-4498-a359-63eaebba9585\"}],\"uncovered_entities\":null}}"
+  },
+  "ask_question": {
+    "seconds": 8.2,
+    "is_error": false,
+    "content": "{\"answer\":\"지난달 검사일을 기준으로 설비별 공식 불량률을 계산해 가장 높은 설비를 조회합니다. 공식 기준에 따라 유효한 최초 검사 중 불합격 비율을 사용하며, 재검사와 무효 검사는 제외합니다.\",\"sql\":\"SELECT pe.equipment_id, 1.0 * COUNT(*) FILTER (WHERE i.result = 'FAIL') / NULLIF(COUNT(*), 0) AS official_defect_rate FROM qms.inspection AS i JOIN mes.production_event AS pe ON pe.lot_no = i.lot_no WHERE i.is_valid AND NOT i.is_reinspection AND i.inspected_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND i.inspected_at < date_trunc('month', CURRENT_DATE) GROUP BY pe.equipment_id ORDER BY official_defect_rate DESC NULLS LAST FETCH FIRST 1 ROWS WITH TIES\",\"rows\":[{\"equipment_id\":\"E-305\",\"official_defect_rate\":0.6666666667}],\"row_count\":1,\"truncated\":false,\"reasoning\":\"- Searching the data and writing SQL: Searching for: 품질관리부 공식 불량률 정의 설비 지난달 defect rate quality management certified definition equipment\\n- Searching the data and writing SQL: Submitting the final query.\"}"
+  }
+}

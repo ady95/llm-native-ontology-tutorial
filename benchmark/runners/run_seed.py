@@ -6,6 +6,7 @@
     python benchmark/runners/run_seed.py --system b3 --runs 3
     python benchmark/runners/run_seed.py --system b4 --runs 3         # LLM-wiki (09장)
     python benchmark/runners/run_seed.py --system b5 --runs 3         # Agent Skills (10장)
+    python benchmark/runners/run_seed.py --system ao --runs 3         # NVIDIA Auto Ontology (20장)
 
 결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
 
@@ -50,6 +51,8 @@ def make_system(name: str):
         return load_module("implementations/04_llm_wiki/agent.py").WikiAgent(), False
     if name == "b5":
         return load_module("implementations/05_agent_skills/agent.py").SkillsAgent(), True
+    if name == "ao":
+        return load_module("implementations/08_auto_ontology/ao_system.py").AOSystem(), False
     if name == "b3":
         return load_module("implementations/03_agentic_rag/agent.py").Agent(), True
     raise SystemExit(f"알 수 없는 시스템: {name}")

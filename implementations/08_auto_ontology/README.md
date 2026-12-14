@@ -12,6 +12,10 @@ NVIDIA Auto Ontology v1.4.0을 22장 제조 DB에 연결한다. PART 4(17~21장)
 | `check_models.sh`, `ao_model_check.py` | Auto Ontology 이미지 안에서 LLM·임베딩·리랭커 연결 점검, 수정을 켜고 끈 경우 비교 |
 | `extract_ontology.py` | 컴파일 결과(용어·속성·의미 FK·SQL 속성)를 AO 메타 DB에서 꺼내 JSON으로 저장하고, 정답 관계 11개로 채점 |
 | `compile_runs.sh` | 의미 계층 reset과 재컴파일을 반복해 실행별 결과를 저장 |
+| `ao_api.py` | 공개 API 클라이언트. 관리자 로그인으로 API 토큰 발급, 질문(SSE) 호출 |
+| `curate.py` | 공식 불량률 v2와 라인의 ERP 공장 코드를 SQL 속성으로 검증·등록·인증 |
+| `ao_system.py` | seed_v0 벤치마크 어댑터 (`run_seed.py --system ao`) |
+| `mcp_check.py` | MCP 서버에 OAuth로 로그인하고 도구 호출 |
 | `results/` | 실측 요약 |
 
 ## 18장 — 설치와 데이터 연결
@@ -64,3 +68,32 @@ docker compose -p ao-tutorial -f upstream/docker-compose.yml -f compose.tutorial
 `down -v`는 실습 스택(ao-tutorial)의 AO 메타 DB 볼륨만 지웁니다. 원천 실습 DB는 건드리지 않습니다.
 
 실측 요약은 `results/semantic_runs_20261214.json`입니다. 새로 설치한 직후의 컴파일(fresh)과 reset 후 재컴파일은 결과가 다릅니다. reset은 카탈로그 행(표본 값·고유성·설명 등)을 남기고, 이 값을 모두 지우고 reset하면 fresh와 같은 결과가 나왔습니다.
+
+## 20장 — 검증과 활용
+
+```bash
+cd implementations/08_auto_ontology
+python ao_api.py token                      # 관리자 로그인 → API 토큰 (upstream/.ao_api_token)
+python ao_api.py ask "지난달 평택공장의 총 생산 수량은?"
+
+cd ../..
+python benchmark/runners/run_seed.py --system ao --runs 3     # 자동 생성만
+python implementations/08_auto_ontology/curate.py              # 정의 2개 등록·인증
+python benchmark/runners/run_seed.py --system ao --runs 3     # 인증 후
+```
+
+MCP 서버는 compose에 없으므로 공식 소스의 `mcp` 폴더에 따로 설치해 띄운다.
+
+```bash
+cd implementations/08_auto_ontology/upstream/mcp
+python3 -m venv .venv && .venv/bin/pip install .
+AUTO_ONTOLOGY_API_URL=http://localhost:3110 AUTO_ONTOLOGY_MCP_PUBLIC_URL=http://localhost:3003 \
+  AUTO_ONTOLOGY_MCP_HOST=127.0.0.1 .venv/bin/auto-ontology-mcp
+# 다른 터미널에서
+cd implementations/08_auto_ontology
+upstream/mcp/.venv/bin/python mcp_check.py "품질관리부의 공식 불량률 기준으로 지난달 불량률이 가장 높은 설비는?"
+```
+
+- API 토큰은 발급한 관리자의 권한으로 동작한다. 실습이 끝나면 웹 UI의 사용자 메뉴, API Tokens에서 지운다.
+- `check_readiness`는 웹 UI에서 저장한 연결만 센다. 이 실습처럼 `CONNECTION_STRINGS`로 연결하면 질문은 되는데도 `can_execute_sql: false`로 나온다.
+- 결과: `benchmark/results/ao_20261214-191242.jsonl`(자동 생성만, 0.349), `ao_20261214-192103.jsonl`(인증 후, 0.574), `results/mcp_check_20261214.json`
