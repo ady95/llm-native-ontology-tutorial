@@ -1,5 +1,7 @@
 """초기 질문 세트(seed_v0)로 시스템을 평가한다.
 
+    python benchmark/runners/run_seed.py --system b0 --runs 3         # Text-to-SQL (23장)
+    python benchmark/runners/run_seed.py --system b0-fixed --runs 1   # 사람이 쓴 고정 SQL (23장)
     python benchmark/runners/run_seed.py --system b1 --runs 3
     python benchmark/runners/run_seed.py --system b1-adv --runs 3
     python benchmark/runners/run_seed.py --system b2-local --runs 3   # GraphRAG (07장)
@@ -42,6 +44,10 @@ def load_module(rel: str):
 
 
 def make_system(name: str):
+    if name == "b0":
+        return load_module("implementations/00_text_to_sql/text_to_sql.py").TextToSQL(), False
+    if name == "b0-fixed":
+        return load_module("implementations/00_text_to_sql/fixed_sql.py").FixedSQL(), False
     if name in ("b1", "b1-adv"):
         return load_module("implementations/01_basic_rag/rag.py").RAG("basic" if name == "b1" else "advanced"), False
     if name in ("b2-local", "b2-global"):
