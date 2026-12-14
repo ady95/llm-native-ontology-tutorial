@@ -12,6 +12,9 @@
 
 결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
 
+변형 질문 세트(24장)는 --questions로 지정한다. 결과 파일 이름에 세트 이름이 붙는다.
+    python -m benchmark.runners.run_seed --system b5 --runs 3 --questions benchmark/questions/var_v0.yaml
+
 채점 기준을 고친 뒤에는 LLM을 다시 부르지 않고 저장된 답변만 다시 채점할 수 있다.
     python -m benchmark.runners.run_seed --rescore benchmark/results/b3_20261211-144024.jsonl
 """
@@ -28,10 +31,16 @@ from pathlib import Path
 
 import yaml
 
-from benchmark.evaluators.seed_v0 import grade
+from benchmark.evaluators import seed_v0, var_v0
 from common.database.db import connect
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def grade(qid: str, answer: str, actions: list, can_act: bool):
+    """질문 ID 접두어로 채점기를 고른다. V-는 변형 세트(var_v0), 나머지는 seed_v0."""
+    mod = var_v0 if qid.startswith("V-") else seed_v0
+    return mod.grade(qid, answer, actions, can_act)
 
 
 def load_module(rel: str):
@@ -125,7 +134,9 @@ def main():
     if args.only:
         qs = [q for q in qs if q["id"] in args.only.split(",")]
     system, can_act = make_system(args.system)
-    out = ROOT / "benchmark" / "results" / f"{args.system}_{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
+    qset = Path(args.questions).stem
+    tag = args.system if qset == "seed_v0" else f"{args.system}_{qset}"
+    out = ROOT / "benchmark" / "results" / f"{tag}_{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
 
     rows = []

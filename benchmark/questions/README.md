@@ -1,4 +1,9 @@
 # questions
 
 - `seed_v0.yaml`: 공통 평가 질문 초기 세트 (Level 1~6, 12문항). 정답은 `datasets/manufacturing/generated/ground_truth.json` 참조
+- `var_v0.yaml`: 변형 세트 (Level 1~5, 10문항, 24장). seed_v0의 함정 종류는 그대로 두고 공장·월·설비·금액만 바꿨습니다. 정답은 채점기가 DB와 규칙으로 계산합니다.
 - 평가 대상 에이전트에게 이 파일과 정답 파일을 제공하지 않습니다.
+
+```bash
+python -m benchmark.runners.run_seed --system b5 --runs 3 --questions benchmark/questions/var_v0.yaml
+```
