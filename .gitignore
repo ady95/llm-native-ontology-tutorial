@@ -45,6 +45,8 @@ implementations/06_rdf_owl/data/
 # Ontop (prepare.py로 다시 만든다)
 implementations/07_ontop/jdbc/
 implementations/07_ontop/input/ontology.ttl
+implementations/07_ontop/input/ontology-ext.ttl
+implementations/07_ontop/input/mfg-ext.obda
 
 # Auto Ontology v1.4.0 소스 (README 순서대로 내려받는다)
 implementations/08_auto_ontology/upstream/

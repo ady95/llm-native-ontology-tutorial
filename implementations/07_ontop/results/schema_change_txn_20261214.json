@@ -1,0 +1,103 @@
+{
+ "1_Q-L4-01_first": {
+  "http": 200,
+  "rows": [
+   {
+    "eq": "E-305",
+    "n": "6",
+    "rate": "0.66666666666666666667"
+   },
+   {
+    "eq": "E-108",
+    "n": "6",
+    "rate": "0.50000000000000000000"
+   },
+   {
+    "eq": "E-401",
+    "n": "6",
+    "rate": "0.50000000000000000000"
+   }
+  ],
+  "ms": 220.6
+ },
+ "2_Q-L3-02": {
+  "http": 500,
+  "error": "it.unibz.inf.ontop.exception.OntopQueryEvaluationException: org.postgresql.util.PSQLException: ERROR: column l.plant_code does not exist\n  Hint: Perhaps you meant to reference the column \"l.plant_cd\".\n  Position: 181"
+ },
+ "3_Q-L4-01_after_fail": {
+  "http": 500,
+  "error": "it.unibz.inf.ontop.exception.OntopQueryEvaluationException: org.postgresql.util.PSQLException: ERROR: current transaction is aborted, commands ignored until end of transaction block"
+ },
+ "4_Q-L4-01_retry_5s": {
+  "http": 200,
+  "rows": [
+   {
+    "eq": "E-305",
+    "n": "6",
+    "rate": "0.66666666666666666667"
+   },
+   {
+    "eq": "E-108",
+    "n": "6",
+    "rate": "0.50000000000000000000"
+   },
+   {
+    "eq": "E-401",
+    "n": "6",
+    "rate": "0.50000000000000000000"
+   }
+  ],
+  "ms": 47.5
+ },
+ "5_Q-L4-01_again": {
+  "http": 200,
+  "rows": [
+   {
+    "eq": "E-305",
+    "n": "6",
+    "rate": "0.66666666666666666667"
+   },
+   {
+    "eq": "E-108",
+    "n": "6",
+    "rate": "0.50000000000000000000"
+   },
+   {
+    "eq": "E-401",
+    "n": "6",
+    "rate": "0.50000000000000000000"
+   }
+  ],
+  "ms": 19.5
+ },
+ "6_restored_Q-L3-02": {
+  "http": 200,
+  "rows": [
+   {
+    "total": "343250"
+   }
+  ],
+  "ms": 96.5
+ },
+ "7_restored_Q-L4-01": {
+  "http": 200,
+  "rows": [
+   {
+    "eq": "E-305",
+    "n": "6",
+    "rate": "0.66666666666666666667"
+   },
+   {
+    "eq": "E-108",
+    "n": "6",
+    "rate": "0.50000000000000000000"
+   },
+   {
+    "eq": "E-401",
+    "n": "6",
+    "rate": "0.50000000000000000000"
+   }
+  ],
+  "ms": 17.5
+ }
+}

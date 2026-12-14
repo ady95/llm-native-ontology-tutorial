@@ -44,6 +44,26 @@ services:
     ports:
       - "127.0.0.1:${ONTOP_PORT:-8080}:8080"
 
+  # 21장: 16장 매핑에 생산 실적·품질 검사 매핑 3개를 더한 Ontop (비교용, 포트 8081)
+  #   python implementations/07_ontop/compare_ao.py prepare && docker compose --profile ontop-ext up -d ontop-ext
+  ontop-ext:
+    image: ontop/ontop:5.5.0
+    profiles: ["ontop-ext"]
+    depends_on: [postgres]
+    environment:
+      ONTOP_ONTOLOGY_FILE: /opt/ontop/input/ontology-ext.ttl
+      ONTOP_MAPPING_FILE: /opt/ontop/input/mfg-ext.obda
+      ONTOP_PROPERTIES_FILE: /opt/ontop/input/ontop.properties
+      ONTOP_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-manufacturing}
+      ONTOP_DB_USER: ${POSTGRES_USER:-ontology}
+      ONTOP_DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      ONTOP_WAIT_FOR: postgres:5432
+    volumes:
+      - ./implementations/07_ontop/input:/opt/ontop/input:ro
+      - ./implementations/07_ontop/jdbc:/opt/ontop/jdbc:ro
+    ports:
+      - "127.0.0.1:${ONTOP_EXT_PORT:-8081}:8080"
+
 volumes:
   pgdata:
   graphdb-home:

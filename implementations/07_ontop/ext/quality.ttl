@@ -1,0 +1,20 @@
+# 21장: 16장 매핑에 없던 생산 실적과 품질 검사를 위한 어휘 (사람이 추가)
+@prefix mfg:  <https://example.org/ai-mfg/ontology#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+mfg:ProductionRun a owl:Class ; rdfs:label "생산 실적"@ko .
+mfg:Inspection a owl:Class ; rdfs:label "품질 검사"@ko .
+mfg:OfficialInspection a owl:Class ; rdfs:subClassOf mfg:Inspection ;
+    rdfs:label "공식 불량률 산정 대상 검사"@ko ;
+    rdfs:comment "유효한 최초 검사 (규칙 R-01: 재검사와 무효 검사 제외)"@ko .
+
+mfg:onEquipment a owl:ObjectProperty ; rdfs:domain mfg:ProductionRun ; rdfs:range mfg:Equipment .
+mfg:ofRun a owl:ObjectProperty ; rdfs:domain mfg:Inspection ; rdfs:range mfg:ProductionRun .
+
+mfg:lotNo a owl:DatatypeProperty .
+mfg:startedAt a owl:DatatypeProperty .
+mfg:qtyProduced a owl:DatatypeProperty .
+mfg:qtyDefectReported a owl:DatatypeProperty .
+mfg:inspectedAt a owl:DatatypeProperty .
+mfg:result a owl:DatatypeProperty .

@@ -36,3 +36,28 @@ python implementations/07_ontop/ontop_lab.py
 
 - `ontop_lab.py`는 실시간성 실험을 위해 `cmms.maintenance_order`에 `MO-LIVE-TEST` 행을 넣었다가 지웁니다.
 - 매핑의 정규식 조인(자산명 → 설비 ID)은 SQL에 그대로 들어가므로 데이터가 커지면 성능에 영향을 줍니다.
+
+## 21장 — Ontop과 Auto Ontology 비교
+
+16장 매핑에 품질 확장(`ext/quality.ttl`, `ext/quality.obda`)을 더한 별도 엔드포인트(`ontop-ext`, 포트 8081)를 띄우고, 같은 질문 5개를 Auto Ontology(08_auto_ontology) 결과와 비교합니다.
+
+```bash
+python implementations/07_ontop/compare_ao.py prepare     # input/에 병합 매핑·온톨로지 생성
+docker compose --profile ontop-ext up -d ontop-ext
+python implementations/07_ontop/compare_ao.py run         # results/compare_ao_<시각>.json
+python implementations/07_ontop/schema_change.py          # 스키마 변경 실험 (Auto Ontology 스택 필요)
+```
+
+### 실측 (Ontop 5.5.0, Auto Ontology v1.4.0)
+
+| 항목 | Ontop | Auto Ontology |
+|---|---|---|
+| 질문 5개 정답 | 5/5 (SPARQL을 사람이 작성) | 인증 전 2개 전원 정답, 인증 후 4개 전원 정답(Q-L3-01은 3회 중 2회) |
+| 응답 | 9.7~85.0ms | 6~17초 |
+| plant_code 이름 변경 직후 | HTTP 500으로 실패, 같은 연결의 다음 질의도 트랜잭션 중단 오류 | 오류 없이 오답 328,610 (재수집 전) |
+| 대응 | 매핑 수정 필요 (재시작만으로는 계속 실패) | 재수집 7.5초 후 정답. 인증된 SQL 정의는 옛 열 이름 그대로 남음 |
+
+### 주의
+
+- `schema_change.py`는 `mes.line.plant_code`를 `plant_cd`로 잠시 바꿨다가 `finally`에서 되돌립니다. 중간에 강제 종료했다면 열 이름을 직접 확인하십시오.
+- 실험 중 Auto Ontology 재수집을 두 번 실행합니다.

@@ -1,0 +1,12 @@
+mappingId	production-run
+target		id:run/{event_id} a mfg:ProductionRun ; mfg:onEquipment id:equipment/{equipment_id} ; mfg:lotNo {lot_no} ; mfg:startedAt {started_at} ; mfg:qtyProduced {qty_produced} ; mfg:qtyDefectReported {qty_defect_reported} .
+source		SELECT event_id, equipment_id, lot_no, started_at, qty_produced, qty_defect_reported FROM mes.production_event
+
+mappingId	inspection
+target		id:insp/{inspection_id} a mfg:Inspection ; mfg:ofRun id:run/{event_id} ; mfg:inspectedAt {inspected_at} ; mfg:result {result} .
+source		SELECT i.inspection_id, pe.event_id, i.inspected_at, i.result
+			FROM qms.inspection i JOIN mes.production_event pe ON pe.lot_no = i.lot_no
+
+mappingId	official-inspection
+target		id:insp/{inspection_id} a mfg:OfficialInspection .
+source		SELECT inspection_id FROM qms.inspection WHERE is_valid AND NOT is_reinspection

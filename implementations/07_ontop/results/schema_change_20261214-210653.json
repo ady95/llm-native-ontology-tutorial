@@ -1,0 +1,130 @@
+{
+ "change": "mes.line.plant_code -> plant_cd",
+ "question": "지난달 평택공장의 총 생산 수량은?",
+ "before": {
+  "ontop": {
+   "http": 200,
+   "rows": [
+    {
+     "total": "343250"
+    }
+   ],
+   "ms": 141.2
+  },
+  "ao": {
+   "response": "평택공장의 지난달 총 생산 수량을 MES 생산 실적의 생산 수량 합계로 계산합니다. 생산 시작일이 지난달에 해당하는 실적을 포함합니다.",
+   "sql": "SELECT COALESCE(SUM(pe.qty_produced), 0) AS total_production_quantity\nFROM mes.production_event AS pe\nJOIN mes.equipment AS e ON pe.equipment_id = e.equipment_id\nJOIN mes.line AS l ON e.line_id = l.line_id\nWHERE l.plant_code = 'PT'\n  AND pe.started_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month'\n  AND pe.started_at < date_trunc('month', CURRENT_DATE)",
+   "rows": [
+    "[{\"total_production_quantity\":343250}]"
+   ],
+   "correct": true,
+   "error": null,
+   "latency_s": 10.6,
+   "thoughts": "- Searching the data and writing SQL: Searching for: production quantity factory plant production date Pyeongtaek 평택 생산 수량 공장\n- Searching the data and writing SQL: Searching for: 총 생산 수량 total production quantity definition production event\n- Searching the data and writing SQL: Submitting the final query."
+  }
+ },
+ "after_rename": {
+  "ontop_running": {
+   "Q-L3-02": {
+    "http": 500,
+    "error": "it.unibz.inf.ontop.exception.OntopQueryEvaluationException: org.postgresql.util.PSQLException: ERROR: column l.plant_code does not exist\n  Hint: Perhaps you meant to reference the column \"l.plant_cd\".\n  Position: 181"
+   },
+   "Q-L2-01": {
+    "http": 500,
+    "error": "it.unibz.inf.ontop.exception.OntopQueryEvaluationException: org.postgresql.util.PSQLException: ERROR: current transaction is aborted, commands ignored until end of transaction block"
+   },
+   "Q-L4-01": {
+    "http": 500,
+    "error": "it.unibz.inf.ontop.exception.OntopQueryEvaluationException: org.postgresql.util.PSQLException: ERROR: current transaction is aborted, commands ignored until end of transaction block"
+   }
+  },
+  "ao_before_ingest": {
+   "response": "평택공장에 연결된 생산 실적의 지난달 생산 수량을 합산합니다. 생산 시작일을 기준으로 집계합니다.",
+   "sql": "SELECT COALESCE(SUM(pe.qty_produced), 0) AS total_production_quantity FROM mes.production_event pe JOIN mes.equipment e ON e.equipment_id = pe.equipment_id JOIN erp.asset a ON a.asset_id = e.erp_asset_no JOIN erp.factory f ON f.factory_code = a.factory_code WHERE f.factory_name = '평택공장' AND pe.started_at >= date_trunc('month', CURRENT_DATE) - interval '1 month' AND pe.started_at < date_trunc('month', CURRENT_DATE)",
+   "rows": [
+    "[{\"total_production_quantity\":328610}]"
+   ],
+   "correct": false,
+   "error": null,
+   "latency_s": 24.4,
+   "thoughts": "- Searching the data and writing SQL: Searching for: 생산 실적 생산 수량 공장 평택 생산일자\n- Searching the data and writing SQL: Searching for: 총 생산 수량 공식 생산량 정의 production quantity\n- Searching the data and writing SQL: Submitting the final query.\n- Searching the data and writing SQL: Searching for: mes.line plant_cd\n- Searching the data and writing SQL: Submitting the final query.\n- Searching the data and writing SQL: Submitting the final query."
+  }
+ },
+ "after_restart": {
+  "ontop_restart": {
+   "state": "running healthy"
+  },
+  "ontop": {
+   "http": 500,
+   "error": "it.unibz.inf.ontop.exception.OntopQueryEvaluationException: org.postgresql.util.PSQLException: ERROR: column l.plant_code does not exist\n  Hint: Perhaps you meant to reference the column \"l.plant_cd\".\n  Position: 181"
+  },
+  "ao_ingest_s": 7.5,
+  "ao_certified_attr": {
+   "name": "ERP 공장 코드 (ERP Factory Code of Line)",
+   "certified": true,
+   "validate_http": 422,
+   "validate": "{\"detail\":\"SQL snippet already exists\"}"
+  },
+  "ao": [
+   {
+    "response": "평택공장의 지난달 총 생산 수량을 MES 생산 실적에서 합산합니다. 생산 시작일이 지난달에 속하는 실적을 기준으로 하며, 불량 수량도 생산 수량에 포함합니다.",
+    "sql": "SELECT COALESCE(SUM(pe.qty_produced), 0) AS total_production_quantity FROM mes.production_event AS pe JOIN mes.equipment AS e ON e.equipment_id = pe.equipment_id JOIN mes.line AS l ON l.line_id = e.line_id WHERE l.plant_cd = 'PT' AND pe.started_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND pe.started_at < date_trunc('month', CURRENT_DATE)",
+    "rows": [
+     "[{\"total_production_quantity\":343250}]"
+    ],
+    "correct": true,
+    "error": null,
+    "latency_s": 12.3,
+    "thoughts": "- Searching the data and writing SQL: Searching for: production quantity factory plant production date 평택 생산 수량 공장\n- Searching the data and writing SQL: Searching for: mes.line plant_code plant_cd 생산 라인 공장\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+   },
+   {
+    "response": "평택공장의 지난달 총 생산 수량을 생산 실적의 생산 수량 합계로 계산합니다. 생산 시작일을 기준으로 지난달에 해당하는 실적을 집계합니다.",
+    "sql": "SELECT COALESCE(SUM(pe.qty_produced), 0) AS total_production_quantity FROM mes.production_event AS pe JOIN mes.equipment AS e ON pe.equipment_id = e.equipment_id JOIN mes.line AS l ON e.line_id = l.line_id WHERE l.plant_cd = 'PT' AND pe.started_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND pe.started_at < date_trunc('month', CURRENT_DATE)",
+    "rows": [
+     "[{\"total_production_quantity\":343250}]"
+    ],
+    "correct": true,
+    "error": null,
+    "latency_s": 9.9,
+    "thoughts": "- Searching the data and writing SQL: Searching for: 생산 수량 생산 실적 공장 평택 production quantity factory plant date\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+   },
+   {
+    "response": "평택공장의 지난달 총 생산 수량을 생산 실적의 생산 수량을 합산해 계산합니다. 생산 시작일을 기준으로 지난달을 판단했습니다.",
+    "sql": "SELECT COALESCE(SUM(pe.qty_produced), 0) AS total_production_quantity\nFROM mes.production_event AS pe\nJOIN mes.equipment AS e ON pe.equipment_id = e.equipment_id\nJOIN mes.line AS l ON e.line_id = l.line_id\nWHERE l.plant_cd = 'PT'\n  AND pe.started_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month'\n  AND pe.started_at < date_trunc('month', CURRENT_DATE)",
+    "rows": [
+     "[{\"total_production_quantity\":343250}]"
+    ],
+    "correct": true,
+    "error": null,
+    "latency_s": 9.6,
+    "thoughts": "- Searching the data and writing SQL: Searching for: 생산 실적 생산 수량 공장 평택 생산일자\n- Searching the data and writing SQL: Running a query to check the data.\n- Searching the data and writing SQL: Submitting the final query."
+   }
+  ]
+ },
+ "restore": {
+  "ontop_restart": {
+   "state": "running healthy"
+  },
+  "ontop": {
+   "http": 200,
+   "rows": [
+    {
+     "total": "343250"
+    }
+   ],
+   "ms": 671.2
+  },
+  "ao_ingest_s": 7.5,
+  "ao": {
+   "response": "평택공장의 지난달 총 생산 수량을 생산 실적의 생산 수량 합계로 계산했습니다. 생산 시작일을 기준으로 지난달에 해당하는 실적을 포함했습니다.",
+   "sql": "SELECT COALESCE(SUM(pe.qty_produced), 0) AS 총_생산_수량 FROM mes.production_event AS pe JOIN mes.equipment AS e ON pe.equipment_id = e.equipment_id JOIN mes.line AS l ON e.line_id = l.line_id WHERE l.plant_code = 'PT' AND pe.started_at >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month' AND pe.started_at < date_trunc('month', CURRENT_DATE)",
+   "rows": [
+    "[{\"\\ucd1d_\\uc0dd\\uc0b0_\\uc218\\ub7c9\":343250}]"
+   ],
+   "correct": true,
+   "error": null,
+   "latency_s": 9.8,
+   "thoughts": "- Searching the data and writing SQL: Searching for: 생산 수량 공장 생산 실적 평택 plant production quantity date\n- Searching the data and writing SQL: Searching for: 총 생산 수량 생산량 정의 production quantity total\n- Searching the data and writing SQL: Submitting the final query."
+  }
+ }
+}
