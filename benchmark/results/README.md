@@ -37,6 +37,7 @@
 | b8_var_v0_20261215-073512.jsonl | B8 (변형 세트 var_v0) | 26-2 |
 | b8-nocert_20261215-075352.jsonl | B8, 인증 정의를 지운 상태 | 26-2 |
 | b8_act_v0_20261215-074746.jsonl | B8 (업무 실행 검사 act_v0) | 26-3 |
+| report.md | 위 파일들을 재집계한 PART 5 결과 보고서 (runners/report.py가 생성) | 27장 |
 
 측정 조건: 2026-12-11(20장·23장 파일은 2026-12-14, 25·26장 파일은 2026-12-15), 3회 반복, LLM gpt-6.1-terra(OpenAI API), 임베딩 bge-m3, 리랭커 bge-reranker-v2-m3. B2는 Microsoft GraphRAG 3.3.0.
 
