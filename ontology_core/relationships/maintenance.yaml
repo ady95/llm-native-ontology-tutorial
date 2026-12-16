@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../schema/relationships.schema.json
+# 근거: 설비 정비 승인 규정(POL-MT-002), 설비 식별자 관리 기준(POL-PE-001)
+owner: 설비관리팀
+relationships:
+  - id: order_on_asset
+    name: 정비 작업은 자산에 한다
+    source: MaintenanceOrder
+    target: Asset
+    cardinality: "N:1"
+    inverse: 자산의 정비 이력
+    definition: 정비는 설비가 아니라 자산을 기준으로 기록한다. 설비의 정비 이력은 설비의 현재·과거 자산을 거쳐 찾는다.
+
+  - id: request_on_asset
+    name: 정비 요청은 자산에 대한 것이다
+    source: MaintenanceRequest
+    target: Asset
+    cardinality: "N:1"
+    inverse: 자산의 정비 요청
+    definition: 정비 요청도 자산을 기준으로 등록한다.
+
+  - id: request_by
+    name: 정비 요청은 직원이 등록한다
+    source: MaintenanceRequest
+    target: Employee
+    cardinality: "N:1"
+    inverse: 직원이 등록한 정비 요청
+    definition: 정비 요청을 등록한 직원.
+
+  - id: order_requested_by
+    name: 정비 작업은 직원이 요청한다
+    source: MaintenanceOrder
+    target: Employee
+    cardinality: "N:1"
+    inverse: 직원이 요청한 정비 작업
+    definition: 정비 작업을 요청한 직원.
+
+  - id: order_approved_by
+    name: 정비 작업은 공장장이 승인한다
+    source: MaintenanceOrder
+    target: PlantManager
+    cardinality: "N:1"
+    inverse: 공장장이 승인한 정비 작업
+    definition: 승인이 필요한 정비 작업의 승인자. 승인이 필요 없거나 누락된 작업에는 없다.
+
+  - id: approval_of_order
+    name: 정비 승인은 정비 작업에 대한 것이다
+    source: MaintenanceApproval
+    target: MaintenanceOrder
+    cardinality: "1:1"
+    inverse: 정비 작업의 승인
+    definition: 승인 하나는 정비 작업 하나에 대한 것이다.

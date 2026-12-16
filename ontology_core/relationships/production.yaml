@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=../schema/relationships.schema.json
+# 근거: 22-2 공통 도메인 모델, 설비 식별자 관리 기준(POL-PE-001), 설비 교체 공지
+# 개념 사이의 연결만 적는다. 어느 테이블·컬럼으로 잇는지(매핑)는 MVO-3에서 다룬다.
+owner: 생산기술부
+relationships:
+  - id: line_in_factory
+    name: 라인은 공장에 있다
+    source: Line
+    target: Factory
+    cardinality: "N:1"
+    inverse: 공장의 라인
+    definition: 라인은 한 공장에 속한다. 공장별 집계는 라인을 거쳐 설비에 이른다.
+
+  - id: equipment_on_line
+    name: 설비는 라인에 설치된다
+    source: Equipment
+    target: Line
+    cardinality: "N:1"
+    inverse: 라인의 설비
+    definition: 설비는 한 라인에 설치된다.
+
+  - id: lot_produced_by
+    name: LOT은 설비에서 생산된다
+    source: Lot
+    target: Equipment
+    cardinality: "N:1"
+    inverse: 설비의 생산 LOT
+    definition: LOT은 한 설비에서 생산된다. 설비별 생산·품질 집계는 LOT을 거친다.
+
+  - id: lot_of_product
+    name: LOT은 제품을 생산한다
+    source: Lot
+    target: Product
+    cardinality: "N:1"
+    inverse: 제품의 LOT
+    definition: LOT 하나는 한 제품만 생산한다.
+
+  - id: equipment_current_asset
+    name: 설비의 현재 자산
+    source: Equipment
+    target: Asset
+    cardinality: "1:1"
+    inverse: 자산이 현재 놓인 설비
+    definition: 설비에는 지금 사용 중인 자산이 하나 있다. 설비를 교체하면 설비는 그대로이고 현재 자산이 새 자산으로 바뀐다.
+
+  - id: equipment_past_asset
+    name: 설비의 과거 자산
+    source: Equipment
+    target: Asset
+    cardinality: "1:N"
+    inverse: 자산이 예전에 놓였던 설비
+    definition: 교체로 물러난 자산. 교체 전 기간의 정비 기록은 과거 자산에 남아 있다.
+
+  - id: asset_replaced_by
+    name: 자산은 새 자산으로 교체된다
+    source: Asset
+    target: Asset
+    cardinality: "1:1"
+    inverse: 교체 전 자산
+    definition: 설비 교체로 폐기된 자산과 그 자리를 이은 새 자산의 관계.
+
+  - id: asset_in_factory
+    name: 자산은 공장에 있다
+    source: Asset
+    target: Factory
+    cardinality: "N:1"
+    inverse: 공장의 자산
+    definition: 자산은 한 공장에 등록된다.
+
+  - id: asset_has_component
+    name: 자산은 부품으로 구성된다
+    source: Asset
+    target: Component
+    cardinality: "N:M"
+    inverse: 부품이 쓰인 자산
+    definition: 설비 자산을 이루는 부품. 같은 부품이 여러 자산에 쓰인다.
+
+  - id: replacement_of_equipment
+    name: 설비 교체는 설비에 일어난다
+    source: EquipmentReplacement
+    target: Equipment
+    cardinality: "N:1"
+    inverse: 설비의 교체 이력
+    definition: 설비 교체는 한 설비에 일어나며, 이전 자산과 새 자산을 남긴다.

@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../schema/relationships.schema.json
+# 근거: 품질 용어집(GLS-QA-001), 설비 불량률 산정 기준(POL-QA-001)
+owner: 품질관리부
+relationships:
+  - id: inspection_of_lot
+    name: 검사는 LOT을 대상으로 한다
+    source: Inspection
+    target: Lot
+    cardinality: "N:1"
+    inverse: LOT의 검사
+    definition: 검사는 LOT 단위로 한다. 설비의 검사 결과는 LOT을 거쳐서만 설비와 이어진다(설비 → LOT → 검사).
+
+  - id: reinspection_of
+    name: 재검사는 원래 검사를 다시 한 것이다
+    source: Reinspection
+    target: Inspection
+    cardinality: "N:1"
+    inverse: 검사의 재검사
+    definition: 재검사는 같은 LOT의 앞선 검사를 가리킨다.
+
+  - id: defect_found_in
+    name: 불량은 검사에서 발견된다
+    source: Defect
+    target: Inspection
+    cardinality: "N:1"
+    inverse: 검사에서 발견한 불량
+    definition: 불량은 한 검사에서 발견된 것으로 기록한다.
+
+  - id: defect_has_code
+    name: 불량은 불량 코드로 분류된다
+    source: Defect
+    target: DefectCode
+    cardinality: "N:1"
+    inverse: 코드별 불량
+    definition: 불량 하나는 불량 코드 하나로 분류한다.
+
+  - id: inspected_by
+    name: 검사는 검사원이 한다
+    source: Inspection
+    target: Employee
+    cardinality: "N:1"
+    inverse: 직원이 한 검사
+    definition: 검사를 수행한 직원.

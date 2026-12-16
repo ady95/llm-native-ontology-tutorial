@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../schema/relationships.schema.json
+# 근거: 22-1 가상 기업 조직
+owner: 생산기술부
+relationships:
+  - id: employee_in_department
+    name: 직원은 부서에 소속된다
+    source: Employee
+    target: Department
+    cardinality: "N:1"
+    inverse: 부서의 직원
+    definition: 직원은 한 부서에 소속된다.
+
+  - id: department_in_factory
+    name: 부서는 공장에 있다
+    source: Department
+    target: Factory
+    cardinality: "N:1"
+    inverse: 공장의 부서
+    definition: 공장 소속 부서는 한 공장에 있다. 본사 부서는 공장이 없다.
+
+  - id: plant_manager_of
+    name: 공장장은 공장을 책임진다
+    source: PlantManager
+    target: Factory
+    cardinality: "1:1"
+    inverse: 공장의 공장장
+    definition: 공장마다 공장장이 한 명 있다.
