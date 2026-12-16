@@ -12,6 +12,7 @@
     python benchmark/runners/run_seed.py --system b7 --runs 3         # Ontop + Agent (25장)
     python benchmark/runners/run_seed.py --system b8 --runs 3         # Auto Ontology + Agent (26장)
     python benchmark/runners/run_seed.py --system ao --runs 3         # NVIDIA Auto Ontology (20장)
+    python benchmark/runners/run_seed.py --system mvo2 --runs 3       # MVO 단계별 에이전트 mvo1~mvo5 (29장~)
 
 결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
 
@@ -79,6 +80,8 @@ def make_system(name: str):
         return load_module("implementations/08_auto_ontology/ao_system.py").AOSystem(), False
     if name == "b3":
         return load_module("implementations/03_agentic_rag/agent.py").Agent(), True
+    if name in ("mvo1", "mvo2", "mvo3", "mvo4", "mvo5"):
+        return load_module("experiments/minimum_viable_ontology/mvo_agent.py").MVOAgent(int(name[3])), True
     raise SystemExit(f"알 수 없는 시스템: {name}")
 
 
@@ -116,7 +119,7 @@ def summarize(rows: list, system: str, runs: int, out: Path):
 
 def rescore(path: Path):
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-    can_act = rows[0]["system"].split("-")[0] in ("b3", "b5", "b6", "b7", "b8")
+    can_act = rows[0]["system"].split("-")[0] in ("b3", "b5", "b6", "b7", "b8") or rows[0]["system"].startswith("mvo")
     for r in rows:
         old = r["score"]
         r["score"], r["detail"] = grade(r["id"], r["answer"], r["actions"], can_act)

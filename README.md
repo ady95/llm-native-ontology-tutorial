@@ -7,7 +7,7 @@
 - 도서: https://wikidocs.net/book/22567
 - 본문은 원리·설계 판단·실습 결과를 다루고, 이 저장소에는 전체 소스코드를 둡니다.
 
-> 각 장을 공개할 때 해당 코드를 추가하고, Chapter별 태그(`ch22` 등)로 실습 버전을 고정합니다. 공개된 태그: `ch22`, `ch07`, `ch08`(06장 포함), `ch09`, `ch10`, `ch12`, `ch13`, `ch14`, `ch15`, `ch16`, `ch18`, `ch19`, `ch20`, `ch21`, `ch23`, `ch24`, `ch25`, `ch26`, `ch27`, `ch28`.
+> 각 장을 공개할 때 해당 코드를 추가하고, Chapter별 태그(`ch22` 등)로 실습 버전을 고정합니다. 공개된 태그: `ch22`, `ch07`, `ch08`(06장 포함), `ch09`, `ch10`, `ch12`, `ch13`, `ch14`, `ch15`, `ch16`, `ch18`, `ch19`, `ch20`, `ch21`, `ch23`, `ch24`, `ch25`, `ch26`, `ch27`, `ch28`, `ch29`. 정의 버전 태그: `mvo-v0.1.0`, `mvo-v0.2.0`.
 
 ## 무엇을 하는가
 
@@ -34,7 +34,7 @@ B9는 공개된 Object·Link·Function·Action 개념을 참고한 자체 구현
 datasets/manufacturing/   공통 데이터셋, 문서, 비즈니스 규칙, 데이터 생성기
 common/                   LLM·DB·Agent·도구 공통 모듈
 implementations/          비교 구현 10종 (B0~B9)
-ontology_core/            경량 Ontology Core (개념·관계·매핑·지표·규칙·함수·행동·거버넌스)
+ontology_core/            경량 Ontology Core (개념·관계·매핑·지표·규칙·함수·행동·거버넌스, 29장~)
 benchmark/                평가 질문, 정답, 평가기, 실행기, 결과
 experiments/              연구 과제 5종 실험
 tests/                    회귀 테스트

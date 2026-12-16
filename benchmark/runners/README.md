@@ -3,7 +3,7 @@
 | 파일 | 용도 | 책 |
 |---|---|---|
 | run_seed.py | 시스템 하나를 질문 세트로 실행하고 채점해 results/에 저장. `--rescore`로 저장된 답만 다시 채점 | 06장~ |
-| report.py | results/의 지정 파일을 같은 규칙으로 재집계해 results/report.md 생성 (새 측정 없음) | 27장 |
+| report.py | results/의 지정 파일을 같은 규칙으로 재집계해 results/report.md 생성 (새 측정 없음) | 27장 (29장부터 MVO 행 추가) |
 | mvo_coverage.py | questions/mvo_requirements.yaml을 집계해 요소별·필요 단계별 질문 수 출력 | 28장 |
 
 ```bash
