@@ -3,6 +3,8 @@
     from ontology_core.loader import load
     from ontology_core.lookup import lookup
     print(lookup(load(level=2), "정비 이력"))
+
+매핑까지 읽은 정의(level 3)면 개념과 관계마다 데이터 위치(sem 뷰·열)와 식별자 규칙을 함께 적는다.
 """
 from __future__ import annotations
 
@@ -42,13 +44,36 @@ def render(onto: Ontology, c: Concept) -> str:
     for d in c.not_to_confuse:
         lines.append(f"헷갈리기 쉬운 개념 {_label(onto, d.concept)}: {d.difference}")
     rels = [r for r in onto.relationships.values() if c.id in (r.source, r.target)]
+    if onto.concept_maps:
+        lines.append(_where_concept(onto, c.id))
     if rels:
         lines.append("관계:")
         for r in rels:
             lines.append(f"- {_label(onto, r.source)} → {_label(onto, r.target)} [{r.cardinality}] "
                          f"{r.name}: {r.definition}")
+            if r.id in onto.relationship_maps:
+                lines.append(f"  데이터: {_where_relationship(onto, r.id)}")
     lines.append(f"근거: {c.source}")
     return "\n".join(lines)
+
+
+def _where_concept(onto: Ontology, cid: str) -> str:
+    from ontology_core.semantic import SCHEMA, view_name
+    m = onto.concept_maps.get(cid)
+    if not m:
+        return "데이터: 매핑 없음"
+    key = onto.base_table(cid).key
+    origin = m.table if m.table else f"{SCHEMA}.{view_name(onto.concepts[cid].parent)}"
+    cond = f", 조건 {m.filter}" if m.filter else ""
+    return f"데이터: {SCHEMA}.{view_name(cid)} (키 {key}, 원천 {origin}{cond})"
+
+
+def _where_relationship(onto: Ontology, rid: str) -> str:
+    from ontology_core.semantic import SCHEMA, keys, view_name
+    m, r = onto.relationship_maps[rid], onto.relationships[rid]
+    where = (f"{SCHEMA}.{view_name(r.source)}.{m.column}" if m.column
+             else f"{SCHEMA}.{rid}({', '.join(keys(onto, rid))})")
+    return f"{where} — {m.rule}"
 
 
 def index(onto: Ontology) -> str:

@@ -1,0 +1,44 @@
+# yaml-language-server: $schema=../schema/mappings.schema.json
+# 근거: 22-1 가상 기업 조직, 22-2 데이터 스키마
+owner: 생산기술부
+concepts:
+  - concept: Department
+    table: erp.department
+    key: dept_code
+    label: dept_name
+    columns: [dept_name]
+    source: 22-2 데이터 스키마
+
+  # 직원 이름은 내보내지 않는다. 업무 질의에는 ID와 소속, 직무만 필요하다.
+  - concept: Employee
+    table: erp.employee
+    key: emp_id
+    columns: [role]
+    source: 22-2 데이터 스키마
+
+  - concept: PlantManager
+    filter: role = 'PLANT_MANAGER'
+    source: 22-1 가상 기업 조직
+
+relationships:
+  - relationship: employee_in_department
+    column: dept_code
+    fk: dept_code
+    rule: ERP 직원의 부서 코드.
+    required: true
+    source: 22-2 데이터 스키마
+
+  - relationship: department_in_factory
+    column: factory_code
+    fk: factory_code
+    rule: ERP 부서의 공장 코드. 본사 부서는 비어 있다.
+    source: 22-2 데이터 스키마
+
+  - relationship: plant_manager_of
+    column: factory_code
+    sql: |
+      SELECT e.emp_id AS source, d.factory_code AS target
+      FROM erp.employee e JOIN erp.department d USING (dept_code) WHERE e.role = 'PLANT_MANAGER'
+    rule: 공장장의 부서가 속한 공장.
+    required: true
+    source: 22-1 가상 기업 조직

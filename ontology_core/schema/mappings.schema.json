@@ -1,0 +1,271 @@
+{
+  "$defs": {
+    "CodeMap": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "대응표 ID. 뷰 이름 sem.code_<id>가 된다",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "from_system": {
+          "description": "원래 코드를 쓰는 시스템 (예: MES)",
+          "title": "From System",
+          "type": "string"
+        },
+        "to_system": {
+          "description": "공식 코드를 쓰는 시스템 (예: ERP)",
+          "title": "To System",
+          "type": "string"
+        },
+        "pairs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "원래 코드 → 공식 코드",
+          "minProperties": 1,
+          "title": "Pairs",
+          "type": "object"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "from_system",
+        "to_system",
+        "pairs",
+        "source"
+      ],
+      "title": "CodeMap",
+      "type": "object"
+    },
+    "ConceptMapping": {
+      "additionalProperties": false,
+      "properties": {
+        "concept": {
+          "description": "개념 ID",
+          "title": "Concept",
+          "type": "string"
+        },
+        "table": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "원천 테이블 (schema.table). 하위 개념은 생략하고 상위 개념의 뷰를 거른다",
+          "title": "Table"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "개체를 하나로 가리키는 열",
+          "title": "Key"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "사람이 부르는 이름이 든 열",
+          "title": "Label"
+        },
+        "columns": {
+          "description": "의미 계층에 내보낼 열. 나머지 열은 숨긴다",
+          "items": {
+            "type": "string"
+          },
+          "title": "Columns",
+          "type": "array"
+        },
+        "filter": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "개체가 되는 행의 조건 (SQL)",
+          "title": "Filter"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concept",
+        "source"
+      ],
+      "title": "ConceptMapping",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "같은 사실을 담은 다른 출처",
+          "title": "Name",
+          "type": "string"
+        },
+        "sql": {
+          "description": "source, target 두 열을 돌려주는 SELECT",
+          "title": "Sql",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "sql"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "RelationshipMapping": {
+      "additionalProperties": false,
+      "properties": {
+        "relationship": {
+          "description": "관계 ID",
+          "title": "Relationship",
+          "type": "string"
+        },
+        "column": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "N:1·1:1 관계를 출발 개념 뷰에 붙일 열 이름. 1:N·N:M은 생략(별도 뷰)",
+          "title": "Column"
+        },
+        "fk": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "출발 개념 원천 테이블에 있는 도착 개념 키 열",
+          "title": "Fk"
+        },
+        "sql": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "source, target 두 열을 돌려주는 SELECT. fk로 안 될 때",
+          "title": "Sql"
+        },
+        "rule": {
+          "description": "식별자를 잇는 규칙을 사람 말로",
+          "minLength": 10,
+          "title": "Rule",
+          "type": "string"
+        },
+        "required": {
+          "default": false,
+          "description": "모든 출발 개체에 도착이 있어야 한다 (최소 개수 1). 검사에서 확인한다",
+          "title": "Required",
+          "type": "boolean"
+        },
+        "evidence": {
+          "description": "같은 사실을 담은 다른 출처. 검사에서 대조한다",
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "relationship",
+        "rule",
+        "source"
+      ],
+      "title": "RelationshipMapping",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "owner": {
+      "title": "Owner",
+      "type": "string"
+    },
+    "code_maps": {
+      "items": {
+        "$ref": "#/$defs/CodeMap"
+      },
+      "title": "Code Maps",
+      "type": "array"
+    },
+    "concepts": {
+      "items": {
+        "$ref": "#/$defs/ConceptMapping"
+      },
+      "title": "Concepts",
+      "type": "array"
+    },
+    "relationships": {
+      "items": {
+        "$ref": "#/$defs/RelationshipMapping"
+      },
+      "title": "Relationships",
+      "type": "array"
+    }
+  },
+  "required": [
+    "owner"
+  ],
+  "title": "MappingFile",
+  "type": "object"
+}

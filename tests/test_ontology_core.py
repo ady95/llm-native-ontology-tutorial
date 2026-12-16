@@ -1,4 +1,4 @@
-"""경량 Ontology Core 정의 파일과 검사기의 회귀 테스트 (29장). DB와 LLM 없이 돈다.
+"""경량 Ontology Core 정의 파일과 검사기의 회귀 테스트 (29장, 30장 매핑). DB와 LLM 없이 돈다.
 
     python -m pytest tests/test_ontology_core.py
 """
@@ -7,7 +7,8 @@ from pydantic import ValidationError
 
 from ontology_core.diff import bump_level, diff
 from ontology_core.loader import CORE, load
-from ontology_core.model import Concept, Manifest, Ontology, Relationship
+from ontology_core.model import Concept, ConceptMapping, Manifest, Ontology, Relationship, RelationshipMapping
+from ontology_core.semantic import compile_views, view_name
 from ontology_core.validate import SCHEMAS, schema_text
 
 
@@ -26,10 +27,12 @@ def c(cid, **kw):
     return Concept(id=cid, name=kw.pop("name", cid), definition="테스트용 개념 정의입니다.", source="test", **kw)
 
 
-def onto(concepts, relationships=()):
+def onto(concepts, relationships=(), concept_maps=(), relationship_maps=()):
     return Ontology(manifest=Manifest(name="t", version="1.0.0", description="t"),
                     concepts={x.id: x for x in concepts},
-                    relationships={r.id: r for r in relationships}, owners={})
+                    relationships={r.id: r for r in relationships}, owners={},
+                    concept_maps={m.concept: m for m in concept_maps},
+                    relationship_maps={m.relationship: m for m in relationship_maps})
 
 
 def test_unknown_key_is_rejected():
@@ -61,3 +64,47 @@ def test_diff_classifies_changes():
     assert ("MAJOR", "Bx") in levels and ("MINOR", "Cx") in levels
     assert ("MINOR", "Ax") in levels and ("PATCH", "Ax") in levels  # 동의어 x 삭제, y 추가
     assert bump_level("0.1.0", "0.2.0") == "MINOR" and bump_level("0.2.0", "0.2.0") is None
+
+
+# ---------- 30장: 매핑 ----------
+
+def test_every_relationship_is_mapped_and_compiles():
+    o = load(level=3)
+    assert set(o.relationship_maps) == set(o.relationships)
+    names = [n for n, _ in compile_views(o)]
+    assert len(names) == len(set(names))
+    assert {view_name(c) for c in o.concept_maps} <= set(names)
+    assert "equipment_past_asset" in names  # 1:N 관계는 짝 목록 뷰가 된다
+
+
+def rel(rid, s, t, card):
+    return Relationship(id=rid, name=rid, source=s, target=t, cardinality=card, definition="테스트용 관계 정의입니다.")
+
+
+def cm(cid, **kw):
+    return ConceptMapping(concept=cid, source="t", **kw)
+
+
+def rm(rid, **kw):
+    return RelationshipMapping(relationship=rid, rule="테스트용 매핑 규칙입니다.", source="t", **kw)
+
+
+def test_mapping_shape_follows_cardinality():
+    cs, maps = [c("Ax"), c("Bx")], [cm("Ax", table="s.a", key="a_id"), cm("Bx", table="s.b", key="b_id")]
+    with pytest.raises(ValidationError, match="column이 필요"):
+        onto(cs, [rel("a_b", "Ax", "Bx", "N:1")], maps, [rm("a_b", fk="b_id")])
+    with pytest.raises(ValidationError, match="별도 뷰"):
+        onto(cs, [rel("a_b", "Ax", "Bx", "N:M")], maps, [rm("a_b", column="b_id", sql="SELECT 1")])
+    with pytest.raises(ValidationError, match="하나만"):
+        rm("a_b", fk="b_id", sql="SELECT 1")
+
+
+def test_mapping_change_levels():
+    cs, r = [c("Ax"), c("Bx")], [rel("a_b", "Ax", "Bx", "N:1")]
+    maps = [cm("Ax", table="s.a", key="a_id", columns=["x", "y"]), cm("Bx", table="s.b", key="b_id")]
+    old = onto(cs, r, maps, [rm("a_b", column="b_id", fk="b_id")])
+    maps2 = [cm("Ax", table="s.a", key="a_id", columns=["x"]), cm("Bx", table="s.b", key="b_id")]
+    new = onto(cs, r, maps2, [rm("a_b", column="b_ref", fk="b_id")])
+    got = {(lv, what.split()[0]) for lv, _, what in diff(old, new)}
+    assert ("MAJOR", "열") in got        # 내보내던 열 y 삭제
+    assert ("MAJOR", "column:") in got   # 관계 열 이름 변경 → 뷰를 조회하던 SQL이 깨진다

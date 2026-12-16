@@ -8,6 +8,11 @@
     MINOR  개념·관계 추가, 대표 이름 변경, 동의어 삭제, 폐기 예고(deprecated)
     PATCH  정의·근거·구분 설명 수정, 동의어 추가
 
+매핑(30장)은 sem 뷰를 조회하는 쪽이 깨지는지로 본다
+    MAJOR  매핑 삭제, 뷰의 키·열 이름 변경, 내보내는 열 삭제
+    MINOR  매핑 추가, 열 추가, 행 조건(filter)·원천·SQL·코드 대응 변경 (같은 질의의 결과가 달라진다)
+    PATCH  규칙 설명·근거 수정, 필수 여부·대조 출처 변경 (검사만 달라진다)
+
 필요한 수준보다 버전을 적게 올렸으면 종료 코드 1을 돌려준다. 리뷰 전에 CI에서 돌리는 용도다.
 """
 from __future__ import annotations
@@ -16,7 +21,7 @@ import argparse
 import sys
 from collections import defaultdict
 
-from ontology_core.loader import load
+from ontology_core.loader import load, map_key
 from ontology_core.model import Ontology
 
 RANK = {"PATCH": 1, "MINOR": 2, "MAJOR": 3}
@@ -40,6 +45,12 @@ def _compare(kind: str, old: dict, new: dict, rules: dict) -> list[tuple[str, st
                     out.append(("MINOR", key, f"동의어 삭제 {sorted(gone)}"))
                 if added:
                     out.append(("PATCH", key, f"동의어 추가 {sorted(added)}"))
+            elif field == "columns":
+                gone, added = set(va) - set(vb), set(vb) - set(va)
+                if gone:
+                    out.append(("MAJOR", key, f"열 삭제 {sorted(gone)}"))
+                if added:
+                    out.append(("MINOR", key, f"열 추가 {sorted(added)}"))
             elif field == "status":
                 out.append(("MINOR", key, f"상태 {va} → {vb}"))
             elif level == "PATCH":
@@ -54,8 +65,20 @@ def diff(old: Ontology, new: Ontology) -> list[tuple[str, str, str]]:
                      "definition": "PATCH", "not_to_confuse": "PATCH", "source": "PATCH"}
     rel_rules = {"source": "MAJOR", "target": "MAJOR", "cardinality": "MAJOR", "status": None,
                  "name": "PATCH", "definition": "PATCH", "inverse": "PATCH"}
+    cmap_rules = {"table": "MINOR", "key": "MAJOR", "label": "MINOR", "columns": None, "filter": "MINOR",
+                  "source": "PATCH"}
+    rmap_rules = {"column": "MAJOR", "fk": "MINOR", "sql": "MINOR", "rule": "PATCH", "required": "PATCH", "evidence": "PATCH",
+                  "source": "PATCH"}
+    code_rules = {"pairs": "MINOR", "name": "PATCH", "from_system": "PATCH", "to_system": "PATCH", "source": "PATCH"}
     return (_compare("개념", old.concepts, new.concepts, concept_rules)
-            + _compare("관계", old.relationships, new.relationships, rel_rules))
+            + _compare("관계", old.relationships, new.relationships, rel_rules)
+            + _compare("개념 매핑", _m(old.concept_maps), _m(new.concept_maps), cmap_rules)
+            + _compare("관계 매핑", _m(old.relationship_maps), _m(new.relationship_maps), rmap_rules)
+            + _compare("코드 대응표", _m(old.code_maps), _m(new.code_maps), code_rules))
+
+
+def _m(d: dict) -> dict:
+    return {map_key(k): v for k, v in d.items()}
 
 
 def bump_level(old: str, new: str) -> str | None:
@@ -70,7 +93,7 @@ def main() -> int:
     ap.add_argument("base", help="비교 기준 git 커밋·태그")
     ap.add_argument("head", nargs="?", help="비교 대상 커밋·태그 (생략하면 작업 트리)")
     args = ap.parse_args()
-    old, new = load(ref=args.base), load(ref=args.head)
+    old, new = load(level=3, ref=args.base), load(level=3, ref=args.head)
     changes = diff(old, new)
     owners = {**old.owners, **new.owners}
 

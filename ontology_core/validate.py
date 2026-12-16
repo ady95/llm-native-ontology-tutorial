@@ -11,9 +11,10 @@ import sys
 from collections import Counter
 
 from ontology_core.loader import CORE, OntologyError, load
-from ontology_core.model import ConceptFile, RelationshipFile
+from ontology_core.model import ConceptFile, MappingFile, RelationshipFile
 
-SCHEMAS = {"concepts.schema.json": ConceptFile, "relationships.schema.json": RelationshipFile}
+SCHEMAS = {"concepts.schema.json": ConceptFile, "relationships.schema.json": RelationshipFile,
+           "mappings.schema.json": MappingFile}
 
 
 def schema_text(model) -> str:
@@ -30,16 +31,19 @@ def main() -> int:
             print(f"생성: ontology_core/schema/{name}")
         return 0
     try:
-        onto = load(level=2)
+        onto = load(level=3)
     except OntologyError as e:
         print(f"검증 실패\n{e}")
         return 1
     print(f"{onto.manifest.name} v{onto.manifest.version}: 개념 {len(onto.concepts)}개, 관계 {len(onto.relationships)}개")
-    for owner, n in sorted(Counter(onto.owners.values()).items()):
+    defs = [o for k, o in onto.owners.items() if k in onto.concepts or k in onto.relationships]
+    for owner, n in sorted(Counter(defs).items()):
         print(f"  {owner}: {n}개")
     print(f"  동의어 {sum(len(c.synonyms) for c in onto.concepts.values())}개, "
           f"하위 개념 {sum(c.parent is not None for c in onto.concepts.values())}개, "
           f"구분 설명 {sum(len(c.not_to_confuse) for c in onto.concepts.values())}개")
+    print(f"  매핑: 개념 {len(onto.concept_maps)}개, 관계 {len(onto.relationship_maps)}개, "
+          f"코드 대응표 {len(onto.code_maps)}개 (매핑 없는 개념 {len(onto.concepts) - len(onto.concept_maps)}개)")
     stale = [n for n, m in SCHEMAS.items() if (CORE / "schema" / n).read_text(encoding="utf-8") != schema_text(m)]
     if stale:
         print(f"JSON Schema가 모델과 다릅니다: {stale} (--export-schema로 다시 만드세요)")

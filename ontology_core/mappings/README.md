@@ -1,5 +1,27 @@
 # mappings
 
-개념-데이터 매핑 (Ch.30)
+MVO-3 매핑 (30장). 개념과 관계가 실제 데이터의 어디에 있는지 적습니다. 이 정의로 `sem` 스키마의 뷰를 만듭니다.
 
-> 준비 중입니다. 해당 장을 공개할 때 코드가 추가됩니다.
+| 파일 | 소유 부서 | 내용 |
+|---|---|---|
+| `production.yaml` | 생산기술부 | 공장 코드 대응표, 공장·라인·설비·제품·LOT·설비 교체, 설비-자산 식별자 규칙 |
+| `asset.yaml` | 생산기술부 | 자산, 부품 |
+| `quality.yaml` | 품질관리부 | 검사(최초·재검사·무효), 불량, 불량 코드 |
+| `maintenance.yaml` | 설비관리팀 | 정비 작업(예방·사후·긴급), 정비 요청, 승인 |
+| `organization.yaml` | 생산기술부 | 부서, 직원, 공장장 |
+
+| 항목 | 쓰는 법 |
+|---|---|
+| `code_maps` | 시스템마다 다른 코드의 대응표 (MES PT = ERP F100). `sem.code_<id>` 뷰가 됩니다 |
+| `concepts` | 개념의 원천 테이블, 키, 내보낼 열, 행 조건. 하위 개념은 `table` 없이 `filter`로 상위 개념 뷰를 거릅니다 |
+| `relationships` | N:1·1:1은 `column`으로 출발 개념 뷰에 붙이고, 1:N·N:M은 `sem.<관계 ID>` 짝 목록 뷰가 됩니다. `fk`(같은 테이블의 열) 또는 `sql`(source, target을 돌려주는 SELECT) 중 하나로 적습니다 |
+| `evidence` | 같은 사실을 담은 다른 출처. `--check`가 공식 매핑과 대조해 다른 값과 빈 값을 보여 줍니다 |
+
+매핑이 없는 개념(교대, 불량률, 가동률 등 값·지표 개념)은 MVO-4(31장)에서 지표 정의로 다룹니다.
+
+```bash
+python -m ontology_core.semantic --sql              # 만들 SQL 확인 (DB 불필요)
+python -m ontology_core.semantic --apply            # sem 뷰 생성
+python -m ontology_core.semantic --check            # 데이터 위 검사
+python -m ontology_core.semantic --resolve E-305    # 식별자 해석
+```

@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=../schema/mappings.schema.json
+# 근거: 설비 식별자 관리 기준(POL-PE-001), 22-2 데이터 스키마, 30-2 식별자 프로파일링
+# 개념과 관계가 실제 데이터의 어디에 있는지 적는다. 여기서 sem 스키마의 뷰를 만든다(python -m ontology_core.semantic).
+owner: 생산기술부
+code_maps:
+  - id: factory
+    name: 공장 코드
+    from_system: MES
+    to_system: ERP
+    pairs: {PT: F100, GM: F200, CW: F300}
+    source: POL-PE-001 3절
+
+concepts:
+  - concept: Factory
+    table: erp.factory
+    key: factory_code
+    label: factory_name
+    columns: [factory_name, region]
+    source: 22-2 데이터 스키마
+
+  - concept: Line
+    table: mes.line
+    key: line_id
+    label: line_name
+    columns: [line_name]
+    source: 22-2 데이터 스키마
+
+  # MES의 ERP 자산번호 칸(erp_asset_no)은 내보내지 않는다. 현재 자산은 equipment_current_asset으로 푼다.
+  - concept: Equipment
+    table: mes.equipment
+    key: equipment_id
+    columns: [equipment_type, model, installed_on]
+    source: POL-PE-001 1절
+
+  - concept: EquipmentReplacement
+    table: erp.asset
+    key: asset_id
+    columns: [remark]
+    filter: remark ~ '후속 자산 *EQ-[0-9]+'
+    source: POL-PE-001 2절 (교체 내역은 ERP 자산 비고란에 기록)
+
+  - concept: Product
+    table: erp.product
+    key: product_code
+    label: product_name
+    columns: [product_name, category, unit_price]
+    source: 22-2 데이터 스키마
+
+  - concept: Lot
+    table: mes.production_event
+    key: lot_no
+    columns: [shift, started_at, ended_at, qty_produced, qty_defect_reported]
+    source: GLS-PRD-001 (LOT은 생산 실적과 검사를 잇는 기준 단위)
+
+relationships:
+  - relationship: line_in_factory
+    column: factory_code
+    sql: |
+      SELECT l.line_id AS source, m.to_code AS target
+      FROM mes.line l JOIN sem.code_factory m ON m.from_code = l.plant_code
+    rule: MES 라인의 공장 코드(PT, GM, CW)를 공장 코드 대응표로 ERP 공장 코드(F100, F200, F300)로 바꾼다.
+    required: true
+    source: POL-PE-001 3절
+
+  - relationship: equipment_on_line
+    column: line_id
+    fk: line_id
+    rule: MES 설비 정보의 라인 ID. 설비의 공장은 이 라인의 공장이다.
+    required: true
+    source: 22-2 데이터 스키마
+
+  - relationship: lot_produced_by
+    column: equipment_id
+    fk: equipment_id
+    rule: MES 생산 실적의 설비 ID.
+    required: true
+    source: 22-2 데이터 스키마
+
+  - relationship: lot_of_product
+    column: product_code
+    fk: product_code
+    rule: MES 생산 실적의 제품 코드는 ERP 제품 코드와 같은 체계다.
+    required: true
+    source: 22-2 데이터 스키마
+
+  # 현재 자산은 ERP가 원본이다. MES 칸은 교체 후 갱신이 늦거나 비어 있을 수 있어 대조용 증거로만 쓴다.
+  - relationship: equipment_current_asset
+    column: current_asset_id
+    sql: |
+      SELECT substring(asset_name from '[(](E-[0-9]+)') AS source, asset_id AS target
+      FROM erp.asset WHERE status = 'ACTIVE' AND asset_name ~ '[(]E-[0-9]+'
+    rule: ERP 자산 중 사용 중(ACTIVE)이고 자산명 괄호 안에 설비 ID가 적힌 자산. MES의 ERP 자산번호 칸은 쓰지 않는다.
+    required: true
+    evidence:
+      - name: MES 설비 정보의 ERP 자산번호 칸
+        sql: SELECT equipment_id AS source, erp_asset_no AS target FROM mes.equipment
+    source: POL-PE-001 2절, 30-2 식별자 프로파일링
+
+  - relationship: equipment_past_asset
+    sql: |
+      SELECT substring(asset_name from '[(](E-[0-9]+)') AS source, asset_id AS target
+      FROM erp.asset WHERE status <> 'ACTIVE' AND asset_name ~ '[(]E-[0-9]+'
+    rule: ERP 자산 중 불용(ACTIVE가 아님)이고 자산명 괄호 안에 설비 ID가 적힌 자산. 교체 전 정비 이력은 이 자산번호에 있다.
+    source: POL-PE-001 2절, 30-2 식별자 프로파일링
+
+  - relationship: asset_replaced_by
+    column: replaced_by
+    sql: |
+      SELECT asset_id AS source, substring(remark from '후속 자산 *(EQ-[0-9]+)') AS target
+      FROM erp.asset WHERE remark ~ '후속 자산 *EQ-[0-9]+'
+    rule: ERP 자산 비고란의 '후속 자산 EQ-...' 표기.
+    source: POL-PE-001 2절
+
+  - relationship: asset_in_factory
+    column: factory_code
+    fk: factory_code
+    rule: ERP 자산 정보의 공장 코드.
+    required: true
+    source: 22-2 데이터 스키마
+
+  - relationship: asset_has_component
+    sql: SELECT asset_id AS source, part_no AS target FROM cmms.equipment_component
+    rule: CMMS 설비-부품 목록. 설비 ID가 아니라 ERP 자산번호 기준이다.
+    source: 22-2 데이터 스키마
+
+  - relationship: replacement_of_equipment
+    column: equipment_id
+    sql: |
+      SELECT asset_id AS source, substring(asset_name from '[(](E-[0-9]+)') AS target
+      FROM erp.asset WHERE remark ~ '후속 자산 *EQ-[0-9]+'
+    rule: 교체로 불용 처리된 자산의 자산명 괄호 안 설비 ID.
+    required: true
+    source: POL-PE-001 2절

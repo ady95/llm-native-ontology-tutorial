@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../schema/mappings.schema.json
+# 근거: 설비 식별자 관리 기준(POL-PE-001), 22-2 데이터 스키마
+owner: 생산기술부
+concepts:
+  - concept: Asset
+    table: erp.asset
+    key: asset_id
+    label: asset_name
+    columns: [asset_name, status, acquired_on, cost_center, remark]
+    source: POL-PE-001 1절 (정비와 자산 관리는 ERP 자산번호를 쓴다)
+
+  - concept: Component
+    table: cmms.component
+    key: part_no
+    label: part_name
+    columns: [part_name, spec]
+    source: 22-2 데이터 스키마

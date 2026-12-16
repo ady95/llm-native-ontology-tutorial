@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=../schema/mappings.schema.json
+# 근거: 설비 정비 승인 규정(POL-MT-002), 정비 용어, 22-2 데이터 스키마
+owner: 설비관리팀
+concepts:
+  - concept: MaintenanceOrder
+    table: cmms.maintenance_order
+    key: order_id
+    columns: [order_type, line_stopped, requested_at, completed_at, downtime_min, cost_krw, approved_at, status, note]
+    source: 22-2 데이터 스키마
+
+  - concept: PreventiveMaintenance
+    filter: order_type = 'PM'
+    source: 22-2 데이터 스키마 (정비 유형 PM)
+
+  - concept: CorrectiveMaintenance
+    filter: order_type = 'CM'
+    source: 22-2 데이터 스키마 (정비 유형 CM)
+
+  - concept: EmergencyMaintenance
+    filter: line_stopped
+    source: POL-MT-002 (라인 정지를 동반한 긴급 정비)
+
+  - concept: MaintenanceRequest
+    table: cmms.maintenance_request
+    key: request_id
+    columns: [requested_at, reason, estimated_cost_krw, status]
+    source: 22-2 데이터 스키마
+
+  - concept: MaintenanceApproval
+    table: cmms.maintenance_order
+    key: order_id
+    columns: [approved_at]
+    filter: COALESCE(approved_by, '') <> ''
+    source: POL-MT-002 (승인 기록은 정비 작업의 승인자·승인 시각 칸에 있다)
+
+relationships:
+  - relationship: order_on_asset
+    column: asset_id
+    fk: asset_id
+    rule: CMMS 정비 작업은 MES 설비 ID가 아니라 ERP 자산번호로 기록한다. 설비의 정비 이력은 현재 자산과 과거 자산을 모두 봐야 한다.
+    required: true
+    source: POL-PE-001 1절
+
+  - relationship: request_on_asset
+    column: asset_id
+    fk: asset_id
+    rule: CMMS 정비 요청도 ERP 자산번호로 기록한다.
+    required: true
+    source: POL-PE-001 1절
+
+  - relationship: request_by
+    column: requested_by
+    fk: requested_by
+    rule: 요청자 칸은 ERP 직원 ID다.
+    required: true
+    source: 22-2 데이터 스키마
+
+  - relationship: order_requested_by
+    column: requested_by
+    fk: requested_by
+    rule: 요청자 칸은 ERP 직원 ID다.
+    required: true
+    source: 22-2 데이터 스키마
+
+  - relationship: order_approved_by
+    column: approved_by
+    sql: SELECT order_id AS source, NULLIF(approved_by, '') AS target FROM cmms.maintenance_order
+    rule: 승인자 칸은 ERP 직원 ID다. 빈 문자열은 승인 기록이 없는 것이다.
+    source: POL-MT-002
+
+  - relationship: approval_of_order
+    column: approved_order_id
+    sql: SELECT order_id AS source, order_id AS target FROM cmms.maintenance_order WHERE COALESCE(approved_by, '') <> ''
+    rule: 승인은 별도 테이블 없이 정비 작업 행에 함께 기록된다.
+    required: true
+    source: POL-MT-002

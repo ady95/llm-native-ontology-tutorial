@@ -4,7 +4,7 @@
     onto = load(level=2)            # 작업 트리의 정의
     old = load(ref="mvo-v0.1.0")     # git 커밋·태그 시점의 정의 (버전 비교용)
 
-level은 MVO 단계다. 1이면 개념만, 2이면 관계까지 읽는다.
+level은 MVO 단계다. 1이면 개념만, 2이면 관계까지, 3이면 매핑까지 읽는다.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from ontology_core.model import ConceptFile, Manifest, Ontology, RelationshipFile
+from ontology_core.model import ConceptFile, Manifest, MappingFile, Ontology, RelationshipFile
 
 CORE = Path(__file__).resolve().parent
 ROOT = CORE.parent
@@ -23,6 +23,11 @@ PREFIX = "ontology_core"
 
 class OntologyError(Exception):
     pass
+
+
+def map_key(k: str) -> str:
+    """매핑의 소유 부서를 owners에 적을 때 쓰는 이름. 개념 ID와 겹치지 않게 한다."""
+    return f"{k} (매핑)"
 
 
 def _files_worktree(sub: str) -> dict[str, str]:
@@ -70,7 +75,19 @@ def load(level: int = 2, ref: str | None = None) -> Ontology:
                 if r.id in relationships:
                     raise OntologyError(f"{path}: 관계 ID {r.id}가 다른 파일에도 있습니다")
                 relationships[r.id], owners[r.id] = r, f.owner
+    maps: dict[str, dict] = {"code_maps": {}, "concept_maps": {}, "relationship_maps": {}}
+    if level >= 3:
+        for path, text in files("mappings").items():
+            f = _parse(path, text, MappingFile)
+            for kind, items, key in (("code_maps", f.code_maps, "id"), ("concept_maps", f.concepts, "concept"),
+                                     ("relationship_maps", f.relationships, "relationship")):
+                for m in items:
+                    k = getattr(m, key)
+                    if k in maps[kind]:
+                        raise OntologyError(f"{path}: {k}의 매핑이 다른 파일에도 있습니다")
+                    maps[kind][k] = m
+                    owners[map_key(k)] = f.owner
     try:
-        return Ontology(manifest=manifest, concepts=concepts, relationships=relationships, owners=owners)
+        return Ontology(manifest=manifest, concepts=concepts, relationships=relationships, owners=owners, **maps)
     except ValidationError as e:
         raise OntologyError(str(e)) from None

@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=../schema/mappings.schema.json
+# 근거: 품질 용어집(GLS-QA-001), 설비 불량률 산정 기준(POL-QA-001), 22-2 데이터 스키마
+owner: 품질관리부
+concepts:
+  - concept: Inspection
+    table: qms.inspection
+    key: inspection_id
+    columns: [inspected_at, sample_qty, result, is_reinspection, is_valid, invalid_reason]
+    source: GLS-QA-001
+
+  - concept: InitialInspection
+    filter: NOT is_reinspection
+    source: GLS-QA-001
+
+  - concept: Reinspection
+    filter: is_reinspection
+    source: GLS-QA-001
+
+  - concept: InvalidInspection
+    filter: NOT is_valid
+    source: POL-QA-001
+
+  - concept: Defect
+    table: qms.defect
+    key: defect_id
+    columns: [defect_qty]
+    source: 22-2 데이터 스키마
+
+  - concept: DefectCode
+    table: qms.defect_code
+    key: defect_code
+    label: defect_name
+    columns: [defect_name]
+    source: 22-2 데이터 스키마
+
+relationships:
+  - relationship: inspection_of_lot
+    column: lot_no
+    fk: lot_no
+    rule: QMS 검사의 LOT 번호는 MES 생산 실적의 LOT 번호와 같다. 두 시스템을 잇는 유일한 연결이다.
+    required: true
+    source: 22-2 데이터 스키마
+
+  - relationship: reinspection_of
+    column: original_inspection_id
+    fk: original_inspection_id
+    rule: 재검사 기록의 원 검사 ID.
+    required: true
+    source: GLS-QA-001
+
+  - relationship: defect_found_in
+    column: inspection_id
+    fk: inspection_id
+    rule: 불량 기록의 검사 ID.
+    required: true
+    source: 22-2 데이터 스키마
+
+  - relationship: defect_has_code
+    column: defect_code
+    fk: defect_code
+    rule: 불량 기록의 불량 코드.
+    required: true
+    source: 22-2 데이터 스키마
+
+  - relationship: inspected_by
+    column: inspector_id
+    fk: inspector_id
+    rule: 검사자 ID는 ERP 직원 ID와 같은 체계다.
+    required: true
+    source: 22-2 데이터 스키마
