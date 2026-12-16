@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../schema/concepts.schema.json
+# 근거: 22-1 가상 기업 조직
+owner: 생산기술부
+concepts:
+  - id: Department
+    name: 부서
+    definition: 직원이 소속된 조직 단위. 공장 소속 부서(생산팀, 품질팀, 설비관리팀, 공장장실)와 본사 부서가 있다.
+    synonyms: [팀, 조직, department]
+    source: 22-1 가상 기업
+
+  - id: Employee
+    name: 직원
+    definition: 회사에 소속된 사람. 작업자, 엔지니어, 검사원, 팀장, 공장장 등의 역할을 가진다.
+    synonyms: [사원, 담당자, 요청자, 검사자, employee]
+    source: 22-1 가상 기업
+
+  - id: PlantManager
+    name: 공장장
+    definition: 공장을 책임지는 직원. 정비 승인 권한을 가진다.
+    parent: Employee
+    synonyms: [plant manager, 승인권자]
+    source: POL-MT-002

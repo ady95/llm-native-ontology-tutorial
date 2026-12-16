@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../schema/concepts.schema.json
+# 근거: 설비 식별자 관리 기준(POL-PE-001), 설비 교체 공지
+owner: 생산기술부
+concepts:
+  - id: Asset
+    name: 자산
+    definition: ERP에 등록된 설비 자산. 정비와 자산 관리 업무는 자산을 기준으로 한다. 사용 중(ACTIVE)과 폐기(RETIRED) 상태가 있다.
+    synonyms: [asset, 설비 자산, ERP 자산, 자산번호]
+    not_to_confuse:
+      - concept: Equipment
+        difference: 생산·품질 기록은 설비를, 정비·자산 기록은 자산을 기준으로 남는다. 같은 설비라도 교체 전후의 자산은 다르다.
+    source: POL-PE-001
+
+  - id: Component
+    name: 부품
+    definition: 설비 자산을 구성하는 교체 가능한 부품. 설비 매뉴얼의 구성 부품 표에도 기록된다.
+    synonyms: [component, 구성 부품, 부품번호, part]
+    source: 설비 매뉴얼

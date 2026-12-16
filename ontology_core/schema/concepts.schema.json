@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "Concept": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "개념 ID. 영문 PascalCase (예: Equipment)",
+          "pattern": "^[A-Z][A-Za-z0-9]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "대표 이름 (한국어)",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "definition": {
+          "minLength": 10,
+          "title": "Definition",
+          "type": "string"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "상위 개념 ID (예: 재검사 → 검사)",
+          "title": "Parent"
+        },
+        "synonyms": {
+          "description": "동의어, 영문, 약어",
+          "items": {
+            "type": "string"
+          },
+          "title": "Synonyms",
+          "type": "array"
+        },
+        "not_to_confuse": {
+          "items": {
+            "$ref": "#/$defs/Distinction"
+          },
+          "title": "Not To Confuse",
+          "type": "array"
+        },
+        "source": {
+          "description": "근거 문서 ID 또는 문서 이름",
+          "title": "Source",
+          "type": "string"
+        },
+        "status": {
+          "default": "active",
+          "enum": [
+            "active",
+            "deprecated"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "definition",
+        "source"
+      ],
+      "title": "Concept",
+      "type": "object"
+    },
+    "Distinction": {
+      "additionalProperties": false,
+      "properties": {
+        "concept": {
+          "description": "헷갈리기 쉬운 다른 개념의 ID",
+          "title": "Concept",
+          "type": "string"
+        },
+        "difference": {
+          "description": "두 개념의 차이",
+          "minLength": 5,
+          "title": "Difference",
+          "type": "string"
+        }
+      },
+      "required": [
+        "concept",
+        "difference"
+      ],
+      "title": "Distinction",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "owner": {
+      "description": "이 파일을 관리하는 부서",
+      "title": "Owner",
+      "type": "string"
+    },
+    "concepts": {
+      "items": {
+        "$ref": "#/$defs/Concept"
+      },
+      "title": "Concepts",
+      "type": "array"
+    }
+  },
+  "required": [
+    "owner",
+    "concepts"
+  ],
+  "title": "ConceptFile",
+  "type": "object"
+}

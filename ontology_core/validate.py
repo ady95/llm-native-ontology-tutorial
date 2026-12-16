@@ -1,0 +1,51 @@
+"""정의 파일을 검증하고 요약을 출력한다. JSON Schema를 다시 만들 때도 쓴다.
+
+    python -m ontology_core.validate                  # 검증 + 요약. 오류가 있으면 종료 코드 1
+    python -m ontology_core.validate --export-schema  # schema/*.schema.json 다시 생성
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections import Counter
+
+from ontology_core.loader import CORE, OntologyError, load
+from ontology_core.model import ConceptFile, RelationshipFile
+
+SCHEMAS = {"concepts.schema.json": ConceptFile, "relationships.schema.json": RelationshipFile}
+
+
+def schema_text(model) -> str:
+    return json.dumps(model.model_json_schema(), ensure_ascii=False, indent=2) + "\n"
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--export-schema", action="store_true")
+    args = ap.parse_args()
+    if args.export_schema:
+        for name, model in SCHEMAS.items():
+            (CORE / "schema" / name).write_text(schema_text(model), encoding="utf-8", newline="\n")
+            print(f"생성: ontology_core/schema/{name}")
+        return 0
+    try:
+        onto = load(level=2)
+    except OntologyError as e:
+        print(f"검증 실패\n{e}")
+        return 1
+    print(f"{onto.manifest.name} v{onto.manifest.version}: 개념 {len(onto.concepts)}개, 관계 {len(onto.relationships)}개")
+    for owner, n in sorted(Counter(onto.owners.values()).items()):
+        print(f"  {owner}: {n}개")
+    print(f"  동의어 {sum(len(c.synonyms) for c in onto.concepts.values())}개, "
+          f"하위 개념 {sum(c.parent is not None for c in onto.concepts.values())}개, "
+          f"구분 설명 {sum(len(c.not_to_confuse) for c in onto.concepts.values())}개")
+    stale = [n for n, m in SCHEMAS.items() if (CORE / "schema" / n).read_text(encoding="utf-8") != schema_text(m)]
+    if stale:
+        print(f"JSON Schema가 모델과 다릅니다: {stale} (--export-schema로 다시 만드세요)")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=../schema/concepts.schema.json
+# 근거: 품질 용어집(GLS-QA-001), 설비 불량률 산정 기준(POL-QA-001)
+owner: 품질관리부
+concepts:
+  - id: Inspection
+    name: 검사
+    definition: LOT에서 표본을 추출해 합격(PASS)·불합격(FAIL)을 판정하는 활동.
+    synonyms: [inspection, 품질 검사, 출하 검사]
+    source: GLS-QA-001
+
+  - id: InitialInspection
+    name: 최초 검사
+    definition: 한 LOT에 대한 첫 번째 검사.
+    parent: Inspection
+    synonyms: [첫 검사, 1차 검사]
+    source: GLS-QA-001
+
+  - id: Reinspection
+    name: 재검사
+    definition: 불합격 LOT을 수리·선별한 뒤 다시 검사하는 것. 원래 검사를 가리킨다.
+    parent: Inspection
+    synonyms: [reinspection, 재판정]
+    not_to_confuse:
+      - concept: InitialInspection
+        difference: 같은 LOT의 두 번째 이후 검사다. 공식 불량률에서는 제외한다.
+    source: GLS-QA-001
+
+  - id: InvalidInspection
+    name: 무효 검사
+    definition: 측정기 교정 만료 등 검사 조건을 충족하지 못해 결과를 인정하지 않는 검사.
+    parent: Inspection
+    synonyms: [무효 처리 검사, invalid inspection]
+    source: GLS-QA-001
+
+  - id: Defect
+    name: 불량
+    definition: 검사에서 발견한 결함. 불량 코드와 수량으로 기록한다.
+    synonyms: [defect, 결함]
+    source: GLS-QA-001
+
+  - id: DefectCode
+    name: 불량 코드
+    definition: 불량의 종류를 나타내는 코드. D01 치수불량, D02 외관불량, D03 기능불량, D04 용접불량, D05 도장불량, D06 이물질.
+    synonyms: [불량 유형, 불량유형, defect code]
+    source: GLS-QA-001
+
+  - id: DefectRate
+    name: 불량률
+    definition: 불량의 비율을 가리키는 말. 부서마다 정의가 달라 단독으로 쓰면 모호하다. 품질 용어집은 공식 불량률을, 생산 용어집은 현장 불량률을 뜻한다고 정의한다.
+    synonyms: [defect rate, 불량 비율]
+    not_to_confuse:
+      - concept: OfficialDefectRate
+        difference: 회사 공식 문맥(경영 보고, 설비 평가, 순위)에서 불량률은 공식 불량률이다.
+    source: GLS-QA-001, GLS-PRD-001
+
+  - id: OfficialDefectRate
+    name: 공식 불량률
+    definition: 품질관리부의 설비 불량률 산정 기준(POL-QA-001)으로 계산한 불량률. 경영 보고와 설비 평가에 쓰는 유일한 불량률이다. 산정 기준은 개정되며 기간에 따라 적용 버전이 다르다.
+    parent: DefectRate
+    synonyms: [공식 설비 불량률, 품질 불량률, official defect rate]
+    not_to_confuse:
+      - concept: FieldDefectRate
+        difference: 현장 불량률은 공정 관리용 참고 지표로, 공식 불량률과 값과 순위가 다르다.
+    source: POL-QA-001

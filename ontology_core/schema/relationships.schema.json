@@ -1,0 +1,99 @@
+{
+  "$defs": {
+    "Relationship": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "관계 ID. 영문 snake_case",
+          "pattern": "^[a-z][a-z0-9_]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "관계를 읽는 문장 (예: 설비는 라인에 설치된다)",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "source": {
+          "description": "출발 개념 ID",
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "description": "도착 개념 ID",
+          "title": "Target",
+          "type": "string"
+        },
+        "cardinality": {
+          "description": "출발:도착 개수",
+          "enum": [
+            "1:1",
+            "N:1",
+            "1:N",
+            "N:M"
+          ],
+          "title": "Cardinality",
+          "type": "string"
+        },
+        "definition": {
+          "minLength": 10,
+          "title": "Definition",
+          "type": "string"
+        },
+        "inverse": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "반대 방향으로 읽는 이름",
+          "title": "Inverse"
+        },
+        "status": {
+          "default": "active",
+          "enum": [
+            "active",
+            "deprecated"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "source",
+        "target",
+        "cardinality",
+        "definition"
+      ],
+      "title": "Relationship",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "owner": {
+      "title": "Owner",
+      "type": "string"
+    },
+    "relationships": {
+      "items": {
+        "$ref": "#/$defs/Relationship"
+      },
+      "title": "Relationships",
+      "type": "array"
+    }
+  },
+  "required": [
+    "owner",
+    "relationships"
+  ],
+  "title": "RelationshipFile",
+  "type": "object"
+}
