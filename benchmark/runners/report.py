@@ -4,6 +4,7 @@
 
 새로 측정하지 않는다. 23~26장에 저장된 결과 파일(RESULTS)을 같은 규칙으로 다시 집계한다.
 29장부터는 PART 6의 MVO 단계별 결과(MVO1, MVO2 ...)를 같은 표에 덧붙인다.
+날짜에 따른 변동이 있어 MVO 단계는 같은 날 다시 잰 B3(B3r, B3s)와 비교한다.
   - 점수는 파일에 저장된 채점 결과를 쓴다(채점 기준을 고쳤다면 먼저 run_seed.py --rescore).
   - P50·P95는 run_seed.py와 같은 순위 방식(정렬 후 round(q×(n-1))번째 값). 짝수 개일 때 중앙값과 0.1초 안팎 다를 수 있다.
   - L1~5는 Level 1~5 평균, L6은 Level 6 평균(업무 실행이 안 되는 시스템은 N/A).
@@ -40,6 +41,9 @@ RESULTS = [
     ("B3r 재측정 (29장, MVO와 같은 날)", "b3_20261217-022100", "b3_var_v0_20261217-023204", "b3_act_v0_20261217-023859"),
     ("MVO1 개념 (29장)", "mvo1_20261217-013251", "mvo1_var_v0_20261217-014443", "mvo1_act_v0_20261217-015322"),
     ("MVO2 개념 + 관계 (29장)", "mvo2_20261217-015650", "mvo2_var_v0_20261217-020847", "mvo2_act_v0_20261217-021738"),
+    ("B3s 재측정 (30장, MVO와 같은 날)", "b3_20261217-081414", "b3_var_v0_20261217-084908", "b3_act_v0_20261217-091247"),
+    ("MVO2s 재측정 (30장)", "mvo2_20261217-082455", "mvo2_var_v0_20261217-085634", "mvo2_act_v0_20261217-091451"),
+    ("MVO3 + 매핑 (30장)", "mvo3_20261217-083721", "mvo3_var_v0_20261217-090516", "mvo3_act_v0_20261217-091755"),
 ]
 
 # 시스템별로 사람이 쓴 지식 산출물. 범용 코드(에이전트 루프, 검색, 실행기)는 넣지 않는다.
@@ -57,6 +61,8 @@ ARTIFACTS = {
     "MVO1 개념 (29장)": ["ontology_core/ontology.yaml", "ontology_core/concepts/*.yaml"],
     "MVO2 개념 + 관계 (29장)": ["ontology_core/ontology.yaml", "ontology_core/concepts/*.yaml",
                               "ontology_core/relationships/*.yaml"],
+    "MVO3 + 매핑 (30장)": ["ontology_core/ontology.yaml", "ontology_core/concepts/*.yaml",
+                         "ontology_core/relationships/*.yaml", "ontology_core/mappings/*.yaml"],
 }
 
 
