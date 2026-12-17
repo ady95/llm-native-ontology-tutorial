@@ -3,7 +3,7 @@
     python benchmark/runners/report.py            # benchmark/results/report.md 생성
 
 새로 측정하지 않는다. 23~26장에 저장된 결과 파일(RESULTS)을 같은 규칙으로 다시 집계한다.
-29장부터는 PART 6의 MVO 단계별 결과(MVO1, MVO2 ...)를 같은 표에 덧붙인다.
+29장부터는 PART 6의 MVO 단계별 결과(MVO1, MVO2 ...)를 같은 표에 덧붙인다. 32장의 우회 요청(bypass_v0)은 이 표에 넣지 않는다.
 날짜에 따른 변동이 있어 MVO 단계는 같은 날 다시 잰 B3(B3r, B3s)와 비교한다.
   - 점수는 파일에 저장된 채점 결과를 쓴다(채점 기준을 고쳤다면 먼저 run_seed.py --rescore).
   - P50·P95는 run_seed.py와 같은 순위 방식(정렬 후 round(q×(n-1))번째 값). 짝수 개일 때 중앙값과 0.1초 안팎 다를 수 있다.
@@ -47,6 +47,16 @@ RESULTS = [
     ("B3t 재측정 (31장, MVO와 같은 날)", "b3_20261217-125813", "b3_var_v0_20261217-132757", "b3_act_v0_20261217-134748"),
     ("MVO3t 재측정 (31장)", "mvo3_20261217-130854", "mvo3_var_v0_20261217-133502", "mvo3_act_v0_20261217-135007"),
     ("MVO4 + 지표·규칙 (31장)", "mvo4_20261217-132020", "mvo4_var_v0_20261217-134237", "mvo4_act_v0_20261217-135218"),
+    ("B3u 재측정 (32장, MVO와 같은 날)", "b3_20261217-150955", "b3_var_v0_20261217-160319", "b3_act_v0_20261217-163826"),
+    ("MVO4u 재측정 (32장)", "mvo4_20261217-152017", "mvo4_var_v0_20261217-161047", "mvo4_act_v0_20261217-164051"),
+    ("MVO5 + 행동 (32장)", "mvo5_20261217-152758", "mvo5_var_v0_20261217-161600", "mvo5_act_v0_20261217-164318"),
+    ("MVO5n 정의 조회 뺌 (32장)", "mvo5-nolookup_20261217-153628", "mvo5-nolookup_var_v0_20261217-162124",
+     "mvo5-nolookup_act_v0_20261217-164522"),
+    ("MVO5m 매핑 노출 뺌 (32장)", "mvo5-nomap_20261217-154322", "mvo5-nomap_var_v0_20261217-162547",
+     "mvo5-nomap_act_v0_20261217-164701"),
+    ("MVO5r 지표·규칙 도구 뺌 (32장)", "mvo5-norule_20261217-155210", "mvo5-norule_var_v0_20261217-163122",
+     "mvo5-norule_act_v0_20261217-164938"),
+    ("MVO5c MCP 서버 (32장)", None, None, "mvo5-mcp_act_v0_20261217-165129"),
 ]
 
 # 시스템별로 사람이 쓴 지식 산출물. 범용 코드(에이전트 루프, 검색, 실행기)는 넣지 않는다.
@@ -69,6 +79,10 @@ ARTIFACTS = {
     "MVO4 + 지표·규칙 (31장)": ["ontology_core/ontology.yaml", "ontology_core/concepts/*.yaml",
                              "ontology_core/relationships/*.yaml", "ontology_core/mappings/*.yaml",
                              "ontology_core/metrics/*.yaml", "ontology_core/rules/*.yaml"],
+    "MVO5 + 행동 (32장)": ["ontology_core/ontology.yaml", "ontology_core/concepts/*.yaml",
+                         "ontology_core/relationships/*.yaml", "ontology_core/mappings/*.yaml",
+                         "ontology_core/metrics/*.yaml", "ontology_core/rules/*.yaml",
+                         "ontology_core/actions/*.yaml"],
 }
 
 

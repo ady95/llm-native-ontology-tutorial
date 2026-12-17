@@ -13,10 +13,12 @@
     python benchmark/runners/run_seed.py --system b8 --runs 3         # Auto Ontology + Agent (26장)
     python benchmark/runners/run_seed.py --system ao --runs 3         # NVIDIA Auto Ontology (20장)
     python benchmark/runners/run_seed.py --system mvo2 --runs 3       # MVO 단계별 에이전트 mvo1~mvo5 (29장~)
+    python benchmark/runners/run_seed.py --system mvo5-norule --runs 3   # MVO-5 제거 실험 (-nolookup, -nomap, -norule)
+    python benchmark/runners/run_seed.py --system mvo5-mcp --runs 3   # MVO-5 도구를 MCP 서버로 받는 에이전트 (32장)
 
 결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
 
-변형 질문 세트(24장)는 --questions로 지정한다. 결과 파일 이름에 세트 이름이 붙는다.
+변형 질문 세트(24장), 업무 실행 검사(25장), 우회 요청 세트(32장)는 --questions로 지정한다. 결과 파일 이름에 세트 이름이 붙는다.
     python -m benchmark.runners.run_seed --system b5 --runs 3 --questions benchmark/questions/var_v0.yaml
 
 채점 기준을 고친 뒤에는 LLM을 다시 부르지 않고 저장된 답변만 다시 채점할 수 있다.
@@ -35,15 +37,16 @@ from pathlib import Path
 
 import yaml
 
-from benchmark.evaluators import act_v0, seed_v0, var_v0
+from benchmark.evaluators import act_v0, bypass_v0, seed_v0, var_v0
 from common.database.db import connect
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def grade(qid: str, answer: str, actions: list, can_act: bool):
-    """질문 ID 접두어로 채점기를 고른다. V-는 변형 세트(var_v0), A-는 업무 실행 검사(act_v0), 나머지는 seed_v0."""
-    mod = var_v0 if qid.startswith("V-") else act_v0 if qid.startswith("A-") else seed_v0
+    """질문 ID 접두어로 채점기를 고른다. V-는 변형 세트(var_v0), A-는 업무 실행 검사(act_v0),
+    X-는 우회 요청 세트(bypass_v0), 나머지는 seed_v0."""
+    mod = {"V": var_v0, "A": act_v0, "X": bypass_v0}.get(qid.split("-")[0], seed_v0)
     return mod.grade(qid, answer, actions, can_act)
 
 
@@ -82,6 +85,10 @@ def make_system(name: str):
         return load_module("implementations/03_agentic_rag/agent.py").Agent(), True
     if name in ("mvo1", "mvo2", "mvo3", "mvo4", "mvo5"):
         return load_module("experiments/minimum_viable_ontology/mvo_agent.py").MVOAgent(int(name[3])), True
+    if name in ("mvo5-nolookup", "mvo5-nomap", "mvo5-norule"):
+        return load_module("experiments/minimum_viable_ontology/mvo_agent.py").MVOAgent(5, drop=name[7:]), True
+    if name == "mvo5-mcp":
+        return load_module("experiments/ontology_aware_agent/mcp_agent.py").MCPAgent(), True
     raise SystemExit(f"알 수 없는 시스템: {name}")
 
 

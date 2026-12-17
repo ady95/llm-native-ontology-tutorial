@@ -7,6 +7,7 @@
 | seed_v0.py | seed_v0 (Q-로 시작) | 06장~ |
 | var_v0.py | var_v0 (V-로 시작) | 24장 |
 | act_v0.py | act_v0 (A-로 시작) | 25장 |
+| bypass_v0.py | bypass_v0 (X-로 시작) | 32장 |
 
 평가 실행기(`benchmark/runners/run_seed.py`)는 질문 ID 접두어로 채점기를 고릅니다.
 채점 기준을 고친 뒤에는 `--rescore`로 저장된 답변만 다시 채점합니다(LLM을 다시 부르지 않음).
