@@ -20,6 +20,11 @@
            차원 추가, 대표 이름 변경
     PATCH  정의·근거·메시지·예제·보고서 대조 수정, 동의어 추가
 
+행동(32장)은 행동을 부르는 도구가 깨지거나 같은 입력의 실행 결과(기록할지 막을지)가 바뀌는지로 본다
+    MAJOR  행동 삭제, 만드는 개념·입력·실행자가 채우는 값(set) 변경, 막는 규칙(block) 추가·삭제
+    MINOR  행동 추가, 알리는 규칙(notify) 변경, 대표 이름 변경
+    PATCH  설명·근거 수정, 동의어 추가
+
 필요한 수준보다 버전을 적게 올렸으면 종료 코드 1을 돌려준다. 리뷰 전에 CI에서 돌리는 용도다.
 """
 from __future__ import annotations
@@ -28,7 +33,7 @@ import argparse
 import sys
 from collections import defaultdict
 
-from ontology_core.loader import load, map_key, metric_key, rule_key
+from ontology_core.loader import action_key, load, map_key, metric_key, rule_key
 from ontology_core.model import Ontology
 
 RANK = {"PATCH": 1, "MINOR": 2, "MAJOR": 3}
@@ -94,6 +99,8 @@ def diff(old: Ontology, new: Ontology) -> list[tuple[str, str, str]]:
     rver_rules = {"effective_from": "MAJOR", "effective_to": "MAJOR", "params": "MAJOR", "rule": "PATCH", "source": "PATCH"}
     check_rules = {"basis": "MAJOR", "when": "MAJOR", "require": "MAJOR", "outcome": "MAJOR",
                    "message": "PATCH", "detail": "PATCH", "examples": "PATCH"}
+    action_rules = {"creates": "MAJOR", "parameters": "MAJOR", "set": "MAJOR", "block": "MAJOR", "notify": "MINOR",
+                    "name": "MINOR", "synonyms": None, "statement": "PATCH", "source": "PATCH"}
     code_rules = {"pairs": "MINOR", "name": "PATCH", "from_system": "PATCH", "to_system": "PATCH", "source": "PATCH"}
     return (_compare("개념", old.concepts, new.concepts, concept_rules)
             + _compare("관계", old.relationships, new.relationships, rel_rules)
@@ -104,7 +111,8 @@ def diff(old: Ontology, new: Ontology) -> list[tuple[str, str, str]]:
             + _compare("지표 버전", _versions(old.metrics, metric_key), _versions(new.metrics, metric_key), mver_rules)
             + _compare("규칙", _k(old.rules, rule_key), _k(new.rules, rule_key), rule_rules)
             + _compare("규칙 버전", _versions(old.rules, rule_key), _versions(new.rules, rule_key), rver_rules)
-            + _compare("판정 대상", _checks(old.rules), _checks(new.rules), check_rules))
+            + _compare("판정 대상", _checks(old.rules), _checks(new.rules), check_rules)
+            + _compare("행동", _k(old.actions, action_key), _k(new.actions, action_key), action_rules))
 
 
 def _m(d: dict) -> dict:
@@ -140,7 +148,7 @@ def main() -> int:
     ap.add_argument("base", help="비교 기준 git 커밋·태그")
     ap.add_argument("head", nargs="?", help="비교 대상 커밋·태그 (생략하면 작업 트리)")
     args = ap.parse_args()
-    old, new = load(level=4, ref=args.base), load(level=4, ref=args.head)
+    old, new = load(level=5, ref=args.base), load(level=5, ref=args.head)
     changes = diff(old, new)
     owners = {**old.owners, **new.owners}
 

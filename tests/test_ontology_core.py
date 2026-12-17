@@ -1,8 +1,9 @@
-"""경량 Ontology Core 정의 파일과 검사기의 회귀 테스트 (29장, 30장 매핑, 31장 지표·규칙). DB와 LLM 없이 돈다.
+"""경량 Ontology Core 정의 파일과 검사기의 회귀 테스트 (29장, 30장 매핑, 31장 지표·규칙, 32장 행동). DB와 LLM 없이 돈다.
 
 데이터 위에서 하는 검사(보고서 대조, 규칙 경계값 예제)는 DB가 필요해 CLI로 돌린다:
     python -m ontology_core.metric --reconcile
     python -m ontology_core.rule --test
+    python -m ontology_core.action CreateMaintenanceRequest --actor EMP-0027 --params '{...}'
 
     python -m pytest tests/test_ontology_core.py
 """
@@ -170,3 +171,38 @@ def test_rule_change_levels():
     assert ("MINOR", "R-04 (규칙) 버전 3.0") in got        # 규정 개정: 새 버전을 더하고
     assert ("MINOR", "R-04 (규칙) 버전 2.0") in got        # 현재 버전을 닫는다
     assert not any(lv == "MAJOR" for lv, _, _ in diff(old, new2))
+
+
+def with_action(**update):
+    o = load(level=5)
+    a = o.actions["CreateMaintenanceRequest"].model_copy(update=update)
+    return Ontology(**{**dict(o), "actions": {a.id: a}})
+
+
+def test_action_must_wire_every_rule_on_its_concept():
+    assert with_action().actions                                  # 원래 정의는 통과한다
+    with pytest.raises(ValidationError, match="R-07이\\(가\\) MaintenanceRequest에 적용되는데"):
+        with_action(block=["R-10", "R-08"])                       # 규칙을 행동에 연결하지 않으면 멈춘다
+    with pytest.raises(ValidationError, match="위반을 내지 않아"):
+        with_action(block=["R-10", "R-08", "R-07", "R-04"], notify=[])  # 승인 필요는 막는 규칙이 될 수 없다
+
+
+def test_action_writes_only_mapped_columns_and_fixes_actor():
+    from ontology_core.action import input_schema
+    with pytest.raises(ValidationError, match="쓸 수 있는 열이 아닙니다"):
+        with_action(set={"requested_by": "$actor", "requested_at": "$now", "status": "OPEN", "approved_by": "$actor"})
+    with pytest.raises(ValidationError, match="필수 관계 request_by"):
+        with_action(set={"requested_at": "$now", "status": "OPEN"})
+    o = load(level=5)
+    props = input_schema(o, o.actions["CreateMaintenanceRequest"])["properties"]
+    assert "requested_by" not in props and "asset_id" in props   # 요청자는 입력이 아니라 실행 환경이 채운다
+
+
+def test_action_change_levels():
+    old = load(level=5)
+    a = old.actions["CreateMaintenanceRequest"]
+    def level(**update):
+        new = Ontology(**{**dict(old), "actions": {a.id: a.model_copy(update=update)}})
+        return {lv for lv, key, _ in diff(old, new) if "(행동)" in key}
+    assert level(statement="설명만 바꾼 정비 요청 등록 행동입니다.") == {"PATCH"}
+    assert level(set={**a.set, "status": "APPROVED"}) == {"MAJOR"}   # 같은 입력의 결과(기록)가 달라진다

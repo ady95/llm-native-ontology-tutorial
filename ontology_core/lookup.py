@@ -6,10 +6,11 @@
 
 매핑까지 읽은 정의(level 3)면 개념과 관계마다 데이터 위치(sem 뷰·열)와 식별자 규칙을 함께 적는다.
 지표·규칙까지 읽은 정의(level 4)면 지표 산식·버전과 규칙 조건·경계값·예외도 찾아 적는다.
+행동까지 읽은 정의(level 5)면 행동의 입력, 실행자가 채우는 값, 막는 규칙과 알리는 규칙도 찾아 적는다.
 """
 from __future__ import annotations
 
-from ontology_core.model import Concept, Metric, Ontology, Rule, normalize
+from ontology_core.model import Action, Concept, Metric, Ontology, Rule, normalize
 
 MAX_HITS = 4
 
@@ -60,6 +61,9 @@ def render(onto: Ontology, c: Concept) -> str:
     for r in onto.rules.values():
         if any(onto.is_a(c.id, chk.applies_to) or onto.is_a(chk.applies_to, c.id) for chk in r.checks):
             lines.append(f"적용 규칙: {r.id} {r.name} — 판정은 check_rules")
+    for a in onto.actions.values():
+        if a.creates == c.id:
+            lines.append(f"행동: {a.name}({a.id}) — 실행 도구가 규칙을 직접 판정한다")
     lines.append(f"근거: {c.source}")
     return "\n".join(lines)
 
@@ -72,9 +76,10 @@ def _match(term: str, labels: list[str]) -> int:
     return 1 if any(len(x) >= 2 and (x in key or key in x) for x in labels) else 2
 
 
-def find_defs(onto: Ontology, term: str) -> list[Metric | Rule]:
+def find_defs(onto: Ontology, term: str) -> list[Metric | Rule | Action]:
     hits = [(_match(term, [m.id, m.name, *m.synonyms]), m) for m in onto.metrics.values()]
     hits += [(_match(term, [r.id, r.name, *r.synonyms]), r) for r in onto.rules.values()]
+    hits += [(_match(term, [a.id, a.name, *a.synonyms]), a) for a in onto.actions.values()]
     return [x for score, x in sorted(hits, key=lambda h: h[0]) if score < 2][:MAX_HITS]
 
 
@@ -120,6 +125,20 @@ def render_rule(onto: Ontology, r: Rule) -> str:
     return "\n".join(lines)
 
 
+def render_action(onto: Ontology, a: Action) -> str:
+    from ontology_core.action import tool_name
+    lines = [f"## 행동 {a.name} ({a.id})", f"설명: {a.statement}", f"만드는 기록: {_label(onto, a.creates)}",
+             "입력:"]
+    for p in a.parameters:
+        kind = f"{_label(onto, p.concept)}의 키" if p.concept else p.type + (f", {p.min} 이상" if p.min is not None else "")
+        lines.append(f"- {p.name} ({kind}): {p.description}")
+    lines.append("실행 환경이 채우는 값: " + ", ".join(f"{k}={v}" for k, v in a.set.items()))
+    lines.append("막는 규칙(위반이면 기록하지 않음): " + ", ".join(f"{r} {onto.rules[r].name}" for r in a.block))
+    lines.append("알리는 규칙(기록하고 알림): " + ", ".join(f"{r} {onto.rules[r].name}" for r in a.notify))
+    lines.append(f"실행: {tool_name(a)} (근거 {a.source})")
+    return "\n".join(lines)
+
+
 def _where_concept(onto: Ontology, cid: str) -> str:
     from ontology_core.semantic import SCHEMA, view_name
     m = onto.concept_maps.get(cid)
@@ -146,6 +165,8 @@ def index(onto: Ontology) -> str:
         out += "\n정의된 지표: " + ", ".join(f"{m.name}({m.id})" for m in onto.metrics.values())
     if onto.rules:
         out += "\n정의된 규칙: " + ", ".join(f"{r.id} {r.name}" for r in onto.rules.values())
+    if onto.actions:
+        out += "\n정의된 행동: " + ", ".join(f"{a.name}({a.id})" for a in onto.actions.values())
     return out
 
 
@@ -157,5 +178,6 @@ def lookup(onto: Ontology, term: str) -> str:
         head = f"'{term}'에 해당하는 개념이 없습니다.\n" if term else ""
         return head + index(onto)
     out = [render(onto, c) for c in hits]
-    out += [render_metric(onto, d) if isinstance(d, Metric) else render_rule(onto, d) for d in defs]
+    out += [render_metric(onto, d) if isinstance(d, Metric) else render_action(onto, d) if isinstance(d, Action)
+            else render_rule(onto, d) for d in defs]
     return "\n\n".join(out)

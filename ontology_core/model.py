@@ -8,6 +8,7 @@ YAML 정의 파일의 형식을 Pydantic으로 정한다. 같은 모델에서 JS
     MVO-3 매핑(Mapping)        mappings/*.yaml  개념·관계를 테이블·컬럼에 연결 (30장)
     MVO-4 지표(Metric)         metrics/*.yaml   공식 지표의 산식, 집계 기간 기준, 규정 버전 (31장)
           규칙(Rule)           rules/*.yaml     업무 규칙의 조건, 경계값, 예외, 규정 버전 (31장)
+    MVO-5 행동(Action)         actions/*.yaml   상태를 바꾸는 행동의 입력, 실행자가 채우는 값, 막는 규칙과 알리는 규칙 (32장)
 
 파일 하나는 소유 부서 하나가 관리한다(owner). 리뷰 요청은 owner에게 간다.
 """
@@ -233,6 +234,37 @@ class Rule(Strict):
         return self
 
 
+# ---------- MVO-5 행동 (32장) ----------
+
+class ActionParam(Strict):
+    name: str = Field(pattern=SQL_NAME, description="입력 이름. 만들 개념 뷰의 열 이름과 같다")
+    concept: str | None = Field(default=None, description="값이 이 개념의 키여야 한다 (예: Asset이면 있는 자산번호)")
+    type: Literal["text", "integer"] | None = Field(default=None, description="concept가 없을 때의 값 형식")
+    min: int | None = Field(default=None, description="integer의 최솟값")
+    description: str = Field(min_length=5, description="에이전트에게 보여 줄 입력 설명")
+
+    @model_validator(mode="after")
+    def concept_or_type(self):
+        if bool(self.concept) == bool(self.type):
+            raise ValueError(f"{self.name}: concept와 type 중 하나만 적습니다")
+        return self
+
+
+class Action(Strict):
+    """상태를 바꾸는 행동. 실행 도구가 기록하기 직전에 규칙을 판정하고, block 규칙에 걸리면 기록하지 않는다."""
+    id: str = Field(pattern=r"^[A-Z][A-Za-z0-9]+$", description="행동 ID. 영문 PascalCase. 도구 이름은 snake_case로 바꾼 것")
+    name: str
+    statement: str = Field(min_length=10, description="무엇을 하는 행동인가")
+    synonyms: list[str] = Field(default_factory=list)
+    creates: str = Field(description="새 기록을 만드는 개념 ID. 원천 테이블이 있는 매핑이어야 한다")
+    parameters: list[ActionParam] = Field(min_length=1, description="에이전트(사람)가 주는 입력")
+    set: dict[str, str] = Field(default_factory=dict,
+                                description="실행 환경이 채우는 값. $actor는 실행자, $now는 실행 시각. 에이전트가 바꿀 수 없다")
+    block: list[str] = Field(default_factory=list, description="위반이면 기록하지 않는 규칙 ID")
+    notify: list[str] = Field(default_factory=list, description="기록하고 결과(승인 필요 등)를 알리는 규칙 ID")
+    source: str
+
+
 class MetricFile(Strict):
     owner: str
     metrics: list[Metric]
@@ -241,6 +273,11 @@ class MetricFile(Strict):
 class RuleFile(Strict):
     owner: str
     rules: list[Rule]
+
+
+class ActionFile(Strict):
+    owner: str
+    actions: list[Action]
 
 
 class MappingFile(Strict):
@@ -277,6 +314,7 @@ class Ontology(Strict):
     relationship_maps: dict[str, RelationshipMapping] = Field(default_factory=dict)
     metrics: dict[str, Metric] = Field(default_factory=dict)
     rules: dict[str, Rule] = Field(default_factory=dict)
+    actions: dict[str, Action] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def check_references(self):
@@ -311,6 +349,7 @@ class Ontology(Strict):
                 cur = self.concepts[cur].parent if cur in self.concepts else None
         errors += self._check_mappings()
         errors += self._check_metrics_and_rules()
+        errors += self._check_actions()
         if errors:
             raise ValueError("\n".join(errors))
         return self
@@ -369,6 +408,61 @@ class Ontology(Strict):
                     main = [x.applies_to for x in self.rules[r.exception_of].checks]
                     if not any(self.is_a(chk.applies_to, x) for x in main):
                         errors.append(f"규칙 {r.id}: {chk.applies_to}은(는) 예외 대상 {r.exception_of}의 적용 개념 {main}에 속하지 않습니다")
+        return errors
+
+    def writable(self, cid: str) -> dict[str, str]:
+        """개념 뷰의 열 → 원천 테이블의 열. 원천 테이블에 바로 있는 열만 쓸 수 있다 (키는 실행 도구가 만든다)."""
+        m = self.concept_maps.get(cid)
+        if not m or not m.table:
+            return {}
+        cols = {c: c for c in m.columns}
+        for rid, r in self.relationships.items():
+            rm = self.relationship_maps.get(rid)
+            if r.source == cid and rm and rm.column and rm.fk:
+                cols[rm.column] = rm.fk
+        return cols
+
+    def _check_actions(self) -> list[str]:
+        errors = []
+        for a in self.actions.values():
+            cols = self.writable(a.creates)
+            if not cols:
+                errors.append(f"행동 {a.id}: {a.creates}은(는) 원천 테이블이 있는 매핑이 아니라 기록할 수 없습니다")
+                continue
+            given = [p.name for p in a.parameters] + list(a.set)
+            for name in given:
+                if name not in cols:
+                    errors.append(f"행동 {a.id}: {name}은(는) {a.creates}에 쓸 수 있는 열이 아닙니다 {sorted(cols)}")
+            if len(given) != len(set(given)):
+                errors.append(f"행동 {a.id}: 입력과 set에 같은 열이 두 번 있습니다")
+            for rid, r in self.relationships.items():  # 반드시 있어야 하는 관계(required)의 열은 채워야 한다
+                rm = self.relationship_maps.get(rid)
+                if r.source == a.creates and rm and rm.required and rm.column not in given:
+                    errors.append(f"행동 {a.id}: 필수 관계 {rid}의 열 {rm.column}을(를) 채우지 않습니다")
+            for p in a.parameters:
+                if p.concept and p.concept not in self.concept_maps:
+                    errors.append(f"행동 {a.id}: 입력 {p.name}의 개념 {p.concept}에 매핑이 없습니다")
+            for v in a.set.values():
+                if v.startswith("$") and v not in ("$actor", "$now"):
+                    errors.append(f"행동 {a.id}: 알 수 없는 값 {v} ($actor, $now만 쓸 수 있다)")
+            # 이 개념에 걸린 규칙은 모두 block이나 notify 중 하나에 있어야 한다.
+            # 규칙을 새로 만들고 행동에 연결하지 않으면 여기서 멈춘다.
+            applies = {r.id: [c.outcome for c in r.checks
+                              if self.is_a(a.creates, c.applies_to) or self.is_a(c.applies_to, a.creates)]
+                       for r in self.rules.values()}
+            applies = {k: v for k, v in applies.items() if v}
+            for rid in a.block + a.notify:
+                if rid not in self.rules:
+                    errors.append(f"행동 {a.id}: 규칙 {rid}이(가) 없습니다")
+                elif rid not in applies:
+                    errors.append(f"행동 {a.id}: 규칙 {rid}은(는) {a.creates}에 적용되지 않습니다")
+            for rid in set(a.block) & set(a.notify):
+                errors.append(f"행동 {a.id}: 규칙 {rid}이(가) block과 notify에 함께 있습니다")
+            for rid, outcomes in applies.items():
+                if rid not in a.block + a.notify:
+                    errors.append(f"행동 {a.id}: 규칙 {rid}이(가) {a.creates}에 적용되는데 block·notify 어디에도 없습니다")
+                elif rid in a.block and "violation" not in outcomes:
+                    errors.append(f"행동 {a.id}: 규칙 {rid}은(는) 위반을 내지 않아 block에 둘 수 없습니다")
         return errors
 
     def _path_errors(self, start: str, path: list[str]) -> list[str]:

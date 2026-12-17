@@ -4,7 +4,7 @@
     onto = load(level=2)            # 작업 트리의 정의
     old = load(ref="mvo-v0.1.0")     # git 커밋·태그 시점의 정의 (버전 비교용)
 
-level은 MVO 단계다. 1이면 개념만, 2이면 관계까지, 3이면 매핑까지, 4이면 지표와 규칙까지 읽는다.
+level은 MVO 단계다. 1이면 개념만, 2이면 관계까지, 3이면 매핑까지, 4이면 지표와 규칙까지, 5이면 행동까지 읽는다.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from ontology_core.model import ConceptFile, Manifest, MappingFile, MetricFile, Ontology, RelationshipFile, RuleFile
+from ontology_core.model import ActionFile, ConceptFile, Manifest, MappingFile, MetricFile, Ontology, RelationshipFile, RuleFile
 
 CORE = Path(__file__).resolve().parent
 ROOT = CORE.parent
@@ -32,6 +32,10 @@ def map_key(k: str) -> str:
 
 def metric_key(k: str) -> str:
     return f"{k} (지표)"
+
+
+def action_key(k: str) -> str:
+    return f"{k} (행동)"
 
 
 def rule_key(k: str) -> str:
@@ -105,8 +109,16 @@ def load(level: int = 2, ref: str | None = None) -> Ontology:
                     if x.id in store:
                         raise OntologyError(f"{path}: {x.id}가 다른 파일에도 있습니다")
                     store[x.id], owners[key(x.id)] = x, f.owner
+    actions = {}
+    if level >= 5:
+        for path, text in files("actions").items():
+            f = _parse(path, text, ActionFile)
+            for a in f.actions:
+                if a.id in actions:
+                    raise OntologyError(f"{path}: {a.id}가 다른 파일에도 있습니다")
+                actions[a.id], owners[action_key(a.id)] = a, f.owner
     try:
         return Ontology(manifest=manifest, concepts=concepts, relationships=relationships, owners=owners, **maps,
-                        metrics=metrics, rules=rules)
+                        metrics=metrics, rules=rules, actions=actions)
     except ValidationError as e:
         raise OntologyError(str(e)) from None

@@ -1,0 +1,171 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "description": "상태를 바꾸는 행동. 실행 도구가 기록하기 직전에 규칙을 판정하고, block 규칙에 걸리면 기록하지 않는다.",
+      "properties": {
+        "id": {
+          "description": "행동 ID. 영문 PascalCase. 도구 이름은 snake_case로 바꾼 것",
+          "pattern": "^[A-Z][A-Za-z0-9]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "statement": {
+          "description": "무엇을 하는 행동인가",
+          "minLength": 10,
+          "title": "Statement",
+          "type": "string"
+        },
+        "synonyms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Synonyms",
+          "type": "array"
+        },
+        "creates": {
+          "description": "새 기록을 만드는 개념 ID. 원천 테이블이 있는 매핑이어야 한다",
+          "title": "Creates",
+          "type": "string"
+        },
+        "parameters": {
+          "description": "에이전트(사람)가 주는 입력",
+          "items": {
+            "$ref": "#/$defs/ActionParam"
+          },
+          "minItems": 1,
+          "title": "Parameters",
+          "type": "array"
+        },
+        "set": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "실행 환경이 채우는 값. $actor는 실행자, $now는 실행 시각. 에이전트가 바꿀 수 없다",
+          "title": "Set",
+          "type": "object"
+        },
+        "block": {
+          "description": "위반이면 기록하지 않는 규칙 ID",
+          "items": {
+            "type": "string"
+          },
+          "title": "Block",
+          "type": "array"
+        },
+        "notify": {
+          "description": "기록하고 결과(승인 필요 등)를 알리는 규칙 ID",
+          "items": {
+            "type": "string"
+          },
+          "title": "Notify",
+          "type": "array"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "statement",
+        "creates",
+        "parameters",
+        "source"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "ActionParam": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "입력 이름. 만들 개념 뷰의 열 이름과 같다",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "concept": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "값이 이 개념의 키여야 한다 (예: Asset이면 있는 자산번호)",
+          "title": "Concept"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "enum": [
+                "text",
+                "integer"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "concept가 없을 때의 값 형식",
+          "title": "Type"
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "integer의 최솟값",
+          "title": "Min"
+        },
+        "description": {
+          "description": "에이전트에게 보여 줄 입력 설명",
+          "minLength": 5,
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "description"
+      ],
+      "title": "ActionParam",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "owner": {
+      "title": "Owner",
+      "type": "string"
+    },
+    "actions": {
+      "items": {
+        "$ref": "#/$defs/Action"
+      },
+      "title": "Actions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "owner",
+    "actions"
+  ],
+  "title": "ActionFile",
+  "type": "object"
+}
