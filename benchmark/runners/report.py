@@ -44,6 +44,9 @@ RESULTS = [
     ("B3s 재측정 (30장, MVO와 같은 날)", "b3_20261217-081414", "b3_var_v0_20261217-084908", "b3_act_v0_20261217-091247"),
     ("MVO2s 재측정 (30장)", "mvo2_20261217-082455", "mvo2_var_v0_20261217-085634", "mvo2_act_v0_20261217-091451"),
     ("MVO3 + 매핑 (30장)", "mvo3_20261217-083721", "mvo3_var_v0_20261217-090516", "mvo3_act_v0_20261217-091755"),
+    ("B3t 재측정 (31장, MVO와 같은 날)", "b3_20261217-125813", "b3_var_v0_20261217-132757", "b3_act_v0_20261217-134748"),
+    ("MVO3t 재측정 (31장)", "mvo3_20261217-130854", "mvo3_var_v0_20261217-133502", "mvo3_act_v0_20261217-135007"),
+    ("MVO4 + 지표·규칙 (31장)", "mvo4_20261217-132020", "mvo4_var_v0_20261217-134237", "mvo4_act_v0_20261217-135218"),
 ]
 
 # 시스템별로 사람이 쓴 지식 산출물. 범용 코드(에이전트 루프, 검색, 실행기)는 넣지 않는다.
@@ -63,6 +66,9 @@ ARTIFACTS = {
                               "ontology_core/relationships/*.yaml"],
     "MVO3 + 매핑 (30장)": ["ontology_core/ontology.yaml", "ontology_core/concepts/*.yaml",
                          "ontology_core/relationships/*.yaml", "ontology_core/mappings/*.yaml"],
+    "MVO4 + 지표·규칙 (31장)": ["ontology_core/ontology.yaml", "ontology_core/concepts/*.yaml",
+                             "ontology_core/relationships/*.yaml", "ontology_core/mappings/*.yaml",
+                             "ontology_core/metrics/*.yaml", "ontology_core/rules/*.yaml"],
 }
 
 

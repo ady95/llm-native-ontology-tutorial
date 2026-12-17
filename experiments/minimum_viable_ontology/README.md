@@ -11,6 +11,7 @@
 | MVO-1 | `lookup_ontology` (개념) | 29장 |
 | MVO-2 | `lookup_ontology` (개념 + 관계) | 29장 |
 | MVO-3 | `lookup_ontology` (+ 데이터 위치), `resolve_identifier`, `list_tables`에 sem 뷰 추가 | 30장 |
+| MVO-4 | `lookup_ontology` (+ 지표·규칙), `compute_metric`, `check_rules` | 31장 |
 
 ```bash
 python -m benchmark.runners.run_seed --system mvo1 --runs 3    # MVO-1 개념 (29장)
@@ -18,6 +19,7 @@ python -m benchmark.runners.run_seed --system mvo2 --runs 3    # MVO-2 개념 + 
 python -m benchmark.runners.run_seed --system mvo3 --runs 3    # MVO-3 + 매핑 (30장). 시작할 때 sem 뷰를 다시 만든다
 python -m benchmark.runners.run_seed --system mvo3 --runs 3 --questions benchmark/questions/var_v0.yaml
 python -m benchmark.runners.run_seed --system mvo3 --runs 3 --questions benchmark/questions/act_v0.yaml
+python -m benchmark.runners.run_seed --system mvo4 --runs 3    # MVO-4 + 지표·규칙 (31장)
 ```
 
 MVO-0은 B3(23장) 결과를 씁니다. 날짜에 따른 변동이 있어 29장부터는 MVO와 같은 날 B3를 다시 잽니다.
