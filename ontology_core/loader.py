@@ -4,7 +4,7 @@
     onto = load(level=2)            # 작업 트리의 정의
     old = load(ref="mvo-v0.1.0")     # git 커밋·태그 시점의 정의 (버전 비교용)
 
-level은 MVO 단계다. 1이면 개념만, 2이면 관계까지, 3이면 매핑까지 읽는다.
+level은 MVO 단계다. 1이면 개념만, 2이면 관계까지, 3이면 매핑까지, 4이면 지표와 규칙까지 읽는다.
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from ontology_core.model import ConceptFile, Manifest, MappingFile, Ontology, RelationshipFile
+from ontology_core.model import ConceptFile, Manifest, MappingFile, MetricFile, Ontology, RelationshipFile, RuleFile
 
 CORE = Path(__file__).resolve().parent
 ROOT = CORE.parent
@@ -28,6 +28,14 @@ class OntologyError(Exception):
 def map_key(k: str) -> str:
     """매핑의 소유 부서를 owners에 적을 때 쓰는 이름. 개념 ID와 겹치지 않게 한다."""
     return f"{k} (매핑)"
+
+
+def metric_key(k: str) -> str:
+    return f"{k} (지표)"
+
+
+def rule_key(k: str) -> str:
+    return f"{k} (규칙)"
 
 
 def _files_worktree(sub: str) -> dict[str, str]:
@@ -87,7 +95,18 @@ def load(level: int = 2, ref: str | None = None) -> Ontology:
                         raise OntologyError(f"{path}: {k}의 매핑이 다른 파일에도 있습니다")
                     maps[kind][k] = m
                     owners[map_key(k)] = f.owner
+    metrics, rules = {}, {}
+    if level >= 4:
+        for sub, model, attr, store, key in (("metrics", MetricFile, "metrics", metrics, metric_key),
+                                             ("rules", RuleFile, "rules", rules, rule_key)):
+            for path, text in files(sub).items():
+                f = _parse(path, text, model)
+                for x in getattr(f, attr):
+                    if x.id in store:
+                        raise OntologyError(f"{path}: {x.id}가 다른 파일에도 있습니다")
+                    store[x.id], owners[key(x.id)] = x, f.owner
     try:
-        return Ontology(manifest=manifest, concepts=concepts, relationships=relationships, owners=owners, **maps)
+        return Ontology(manifest=manifest, concepts=concepts, relationships=relationships, owners=owners, **maps,
+                        metrics=metrics, rules=rules)
     except ValidationError as e:
         raise OntologyError(str(e)) from None

@@ -1,4 +1,8 @@
-"""경량 Ontology Core 정의 파일과 검사기의 회귀 테스트 (29장, 30장 매핑). DB와 LLM 없이 돈다.
+"""경량 Ontology Core 정의 파일과 검사기의 회귀 테스트 (29장, 30장 매핑, 31장 지표·규칙). DB와 LLM 없이 돈다.
+
+데이터 위에서 하는 검사(보고서 대조, 규칙 경계값 예제)는 DB가 필요해 CLI로 돌린다:
+    python -m ontology_core.metric --reconcile
+    python -m ontology_core.rule --test
 
     python -m pytest tests/test_ontology_core.py
 """
@@ -8,6 +12,8 @@ from pydantic import ValidationError
 from ontology_core.diff import bump_level, diff
 from ontology_core.loader import CORE, load
 from ontology_core.model import Concept, ConceptMapping, Manifest, Ontology, Relationship, RelationshipMapping
+from ontology_core.metric import MetricError, compute
+from ontology_core.rule import build
 from ontology_core.semantic import compile_views, view_name
 from ontology_core.validate import SCHEMAS, schema_text
 
@@ -108,3 +114,59 @@ def test_mapping_change_levels():
     got = {(lv, what.split()[0]) for lv, _, what in diff(old, new)}
     assert ("MAJOR", "열") in got        # 내보내던 열 y 삭제
     assert ("MAJOR", "column:") in got   # 관계 열 이름 변경 → 뷰를 조회하던 SQL이 깨진다
+
+
+# ---------- 31장: 지표와 규칙 ----------
+
+def test_metric_picks_version_by_period():
+    o = load(level=4)
+    assert compute(o, "공식 불량률", "2026-11", run=False).version.version == "2.0"
+    assert compute(o, "OfficialDefectRate", "2026-08", run=False).version.version == "1.0"
+    with pytest.raises(MetricError, match="개정일 2026-09-01"):
+        compute(o, "OfficialDefectRate", "2026-08-15~2026-09-15", run=False)
+    old = compute(o, "OfficialDefectRate", "2026-11", version="1.0", run=False)
+    assert old.notes and "비교용" in old.notes[0]
+
+
+def test_metric_dimension_follows_relationship_path():
+    sql = compute(load(level=4), "ProductionQuantity", "2026-11", by="factory", run=False).sql
+    assert "LEFT JOIN sem.factory j3 ON j3.factory_code = j2.factory_code" in sql
+    assert "started_at >= DATE '2026-11-01' AND started_at < DATE '2026-12-01'" in sql
+
+
+def test_overlapping_versions_are_rejected():
+    from ontology_core.model import RuleFile
+    v = {"effective_from": "2026-01-01", "source": "t"}
+    rule = {"id": "R-99", "name": "t", "statement": "테스트용 규칙 문장입니다.", "kind": "constraint",
+            "checks": [{"applies_to": "Ax", "require": "x > {n}", "message": "t"}]}
+    with pytest.raises(ValidationError, match="겹칩니다"):
+        RuleFile(owner="t", rules=[{**rule, "versions": [{**v, "version": "1", "params": {"n": 1}},
+                                                         {**v, "version": "2", "params": {"n": 2}}]}])
+    with pytest.raises(ValidationError, match="값이 없는"):
+        RuleFile(owner="t", rules=[{**rule, "versions": [{**v, "version": "1"}]}])
+
+
+def test_exception_replaces_main_rule_condition():
+    from datetime import datetime
+    o = load(level=4)
+    q = build(o, "MaintenanceOrder", "SELECT * FROM sem.maintenance_order", datetime(2026, 11, 30))
+    main = [sql for rid, ver, *_, sql in q if rid == "R-04" and ver == "2.0"][0]
+    exc = [sql for rid, ver, *_, sql in q if rid == "R-06" and "3000000" in sql][0]
+    assert "NOT (" in main and "(line_stopped)" in main      # 긴급 정비는 R-04로 판정하지 않는다
+    assert "interval '24 hours'" in exc and "cost_krw >= 3000000" in exc  # R-04의 when 안에서만 예외를 본다
+
+
+def test_rule_change_levels():
+    from datetime import date
+    old = load(level=4)
+    r = old.rules["R-04"]
+    v2 = r.versions[0].model_copy(update={"params": {"threshold_krw": 2000000}})
+    new = old.model_copy(update={"rules": {**old.rules, "R-04": r.model_copy(update={"versions": [v2, *r.versions[1:]]})}})
+    assert ("MAJOR", "R-04 (규칙) 버전 2.0") in {(lv, key) for lv, key, _ in diff(old, new)}
+    v3 = r.versions[0].model_copy(update={"version": "3.0", "effective_from": date(2027, 1, 1)})
+    v2_closed = r.versions[0].model_copy(update={"effective_to": date(2026, 12, 31)})
+    new2 = old.model_copy(update={"rules": {**old.rules, "R-04": r.model_copy(update={"versions": [v3, v2_closed, *r.versions[1:]]})}})
+    got = {(lv, key) for lv, key, _ in diff(old, new2)}
+    assert ("MINOR", "R-04 (규칙) 버전 3.0") in got        # 규정 개정: 새 버전을 더하고
+    assert ("MINOR", "R-04 (규칙) 버전 2.0") in got        # 현재 버전을 닫는다
+    assert not any(lv == "MAJOR" for lv, _, _ in diff(old, new2))

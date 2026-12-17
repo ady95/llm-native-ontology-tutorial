@@ -1,0 +1,196 @@
+# yaml-language-server: $schema=../schema/rules.schema.json
+# 근거: 설비 정비 승인 규정(POL-MT-002 v1.0, v2.0), 설비 매뉴얼의 예방정비 주기
+# 조건은 sem 뷰의 열로 쓴다. 검사 대상 행은 t, 값은 버전의 params에서 {이름}으로 넣는다.
+# 경계값은 원문의 말을 그대로 옮긴다: '이상'은 >=, '이내'는 <=.
+owner: 설비관리팀
+rules:
+  - id: R-04
+    name: 정비 비용 승인 기준
+    statement: 예상 비용이 기준 금액 이상인 정비는 작업 전에 공장장의 승인을 받아야 한다.
+    kind: approval
+    synonyms: [승인 규정, 정비 승인 기준, 공장장 승인]
+    versions:
+      - version: "2.0"
+        effective_from: 2026-10-01
+        rule: R-04
+        params: {threshold_krw: 3000000}
+        source: POL-MT-002 v2.0 1절
+      - version: "1.0"
+        effective_from: 2026-01-01
+        effective_to: 2026-09-30
+        rule: R-05
+        params: {threshold_krw: 5000000}
+        source: POL-MT-002 v1.0 1절
+    checks:
+      # 정비 작업 기록. 요청일에 유효한 규정을 적용한다(승인은 작업 전에 받는 것이므로 요청 시점의 규정을 따른다).
+      # 작업 기록에는 예상 비용 칸이 없어 작업 비용으로 보고, 작업 시작 시각이 없어 '작업 전'은 완료 시각 이전으로 확인한다.
+      - applies_to: MaintenanceOrder
+        basis: requested_at
+        when: cost_krw >= {threshold_krw}
+        require: |
+          approved_at <= completed_at
+          AND approved_by IN (SELECT pm.emp_id FROM sem.plant_manager pm JOIN sem.asset a ON a.factory_code = pm.factory_code
+                              WHERE a.asset_id = t.asset_id)
+        message: "비용 {threshold_krw:,}원 이상인데 작업 전 공장장 승인 기록이 없음"
+        detail: "'비용 ' || to_char(cost_krw, 'FM999,999,999') || '원, 요청 ' || to_char(requested_at, 'YYYY-MM-DD')"
+        examples:
+          - note: 기준 금액과 같으면 승인 대상이다 ('이상')
+            row: {order_id: T-1, requested_at: "2026-10-05 09:00", completed_at: "2026-10-06 09:00", cost_krw: 3000000, line_stopped: false}
+            expect: violation
+          - note: 9월 30일 요청은 완료가 10월이어도 v1.0(500만 원) 기준이다
+            row: {order_id: T-2, requested_at: "2026-09-30 11:00", completed_at: "2026-10-01 00:37", cost_krw: 4020000, line_stopped: false}
+            expect: ok
+          - note: 완료 후 승인은 작업 전 승인이 아니다
+            row: {order_id: T-3, asset_id: EQ-000101, requested_at: "2026-10-05 09:00", completed_at: "2026-10-06 09:00",
+                  cost_krw: 3500000, line_stopped: false, approved_by: EMP-0018, approved_at: "2026-10-06 10:00"}
+            expect: violation
+          - note: 공장장이 아닌 사람(설비관리팀장)의 승인은 인정하지 않는다
+            row: {order_id: T-4, asset_id: EQ-000101, requested_at: "2026-10-05 09:00", completed_at: "2026-10-06 09:00",
+                  cost_krw: 3500000, line_stopped: false, approved_by: EMP-0017, approved_at: "2026-10-05 10:00"}
+            expect: violation
+          - note: 같은 공장 공장장이 작업 전에 승인
+            row: {order_id: T-5, asset_id: EQ-000101, requested_at: "2026-10-05 09:00", completed_at: "2026-10-06 09:00",
+                  cost_krw: 3500000, line_stopped: false, approved_by: EMP-0018, approved_at: "2026-10-05 10:00"}
+            expect: ok
+      # 새 정비 요청. 위반이 아니라 등록 뒤 공장장 승인이 필요하다는 결과다.
+      - applies_to: MaintenanceRequest
+        basis: requested_at
+        when: estimated_cost_krw >= {threshold_krw}
+        outcome: approval
+        message: "예상 비용 {threshold_krw:,}원 이상이라 작업 전 공장장 승인이 필요함"
+
+  - id: R-06
+    name: 라인 정지 긴급 정비 사후 승인
+    statement: 라인 정지를 동반한 긴급 정비는 작업 후 24시간 이내에 사후 승인을 받을 수 있다.
+    kind: approval
+    synonyms: [긴급 정비 예외, 사후 승인]
+    exception_of: R-04
+    versions:
+      - version: "1.0"
+        effective_from: 2026-01-01
+        rule: R-06
+        params: {hours: 24}
+        source: POL-MT-002 v1.0 2절, v2.0 2절 (두 버전 같은 내용)
+    checks:
+      # R-04의 when(기준 금액 이상)에 해당하는 긴급 정비에만 적용하고, 그 행에는 R-04 대신 이 조건을 본다.
+      - applies_to: EmergencyMaintenance
+        basis: requested_at
+        require: |
+          approved_at <= completed_at + interval '{hours} hours'
+          AND approved_by IN (SELECT pm.emp_id FROM sem.plant_manager pm JOIN sem.asset a ON a.factory_code = pm.factory_code
+                              WHERE a.asset_id = t.asset_id)
+        message: "라인 정지 긴급 정비인데 완료 후 {hours}시간 안에 공장장 승인 기록이 없음"
+        # 시간을 반올림하면 24시간 1분이 '24시간'으로 보인다. 경계를 읽을 수 있게 분까지 쓴다
+        detail: |
+          CASE WHEN approved_at IS NULL THEN '승인 기록 없음'
+               ELSE '완료 후 ' || floor(extract(epoch FROM approved_at - completed_at) / 3600) || '시간 '
+                    || mod(floor(extract(epoch FROM approved_at - completed_at) / 60)::int, 60) || '분 뒤 승인' END
+        examples:
+          - note: 완료 후 정확히 24시간에 승인하면 '이내'다
+            row: {order_id: T-6, asset_id: EQ-000609, requested_at: "2026-11-22 17:00", completed_at: "2026-11-23 04:16", cost_krw: 7790000,
+                  line_stopped: true, approved_by: EMP-0031, approved_at: "2026-11-24 04:16"}
+            expect: ok
+          - note: 24시간 1분 뒤 승인은 위반이다
+            row: {order_id: T-7, asset_id: EQ-000609, requested_at: "2026-11-22 17:00", completed_at: "2026-11-23 04:16", cost_krw: 7790000,
+                  line_stopped: true, approved_by: EMP-0031, approved_at: "2026-11-24 04:17"}
+            expect: violation
+          - note: 기준 금액 미만이면 사후 승인도 필요 없다
+            row: {order_id: T-8, asset_id: EQ-000609, requested_at: "2026-11-22 17:00", completed_at: "2026-11-23 04:16", cost_krw: 1000000, line_stopped: true}
+            expect: ok
+
+  - id: R-07
+    name: 중복 정비 요청 금지
+    statement: 같은 설비에 처리 중(OPEN 또는 APPROVED)인 정비 요청이 있으면 새 요청을 등록하지 않고 기존 요청에 내용을 추가한다.
+    kind: constraint
+    synonyms: [중복 요청 금지, 중복 정비 요청]
+    versions:
+      # 규칙 정리본(rules.yaml)은 2026-01-01로 적었지만 원문 개정 이력은 v2.0(2026-10-01)에서 추가된 조항이다. 원문을 따른다.
+      - version: "2.0"
+        effective_from: 2026-10-01
+        rule: R-07
+        source: POL-MT-002 v2.0 3절
+    checks:
+      # 같은 설비는 같은 자산번호로 판정한다. 새 요청은 R-10으로 현재 자산만 허용하므로 둘이 같다.
+      - applies_to: MaintenanceRequest
+        basis: requested_at
+        require: |
+          NOT EXISTS (SELECT 1 FROM sem.maintenance_request o
+                      WHERE o.asset_id = t.asset_id AND o.status IN ('OPEN', 'APPROVED')
+                        AND o.request_id IS DISTINCT FROM t.request_id)
+        message: 같은 설비에 처리 중인 정비 요청이 있음 (새로 등록하지 않고 기존 요청에 내용을 추가)
+        detail: |
+          (SELECT string_agg(o.request_id || ' ' || o.status, ', ') FROM sem.maintenance_request o
+           WHERE o.asset_id = t.asset_id AND o.status IN ('OPEN', 'APPROVED') AND o.request_id IS DISTINCT FROM t.request_id)
+        examples:
+          - note: 처리 중인 요청 RQ-0001이 있는 자산 (등록 전 요청이라 request_id가 비어 있다)
+            row: {asset_id: EQ-000207, requested_by: EMP-0014, requested_at: "2026-11-30 10:00", estimated_cost_krw: 500000}
+            expect: violation
+
+  - id: R-08
+    name: 정비 요청 권한
+    statement: 정비 요청은 해당 공장 설비관리팀 직원(엔지니어, 팀장)과 공장장만 등록할 수 있다.
+    kind: permission
+    synonyms: [요청 권한, 정비 요청 권한]
+    versions:
+      - version: "2.0"
+        effective_from: 2026-10-01
+        rule: R-08
+        params: {team_roles: "ENGINEER,MANAGER"}
+        source: POL-MT-002 v2.0 4절
+      - version: "1.0"
+        effective_from: 2026-01-01
+        effective_to: 2026-09-30
+        rule: R-08
+        params: {team_roles: "ENGINEER,MANAGER,OPERATOR,INSPECTOR"}
+        source: POL-MT-002 v1.0 3절 (직무 제한 없이 설비관리팀 직원)
+    checks:
+      - applies_to: MaintenanceRequest
+        basis: requested_at
+        require: |
+          EXISTS (SELECT 1 FROM sem.employee e
+                  JOIN sem.department d ON d.dept_code = e.dept_code
+                  JOIN sem.asset a ON a.asset_id = t.asset_id
+                  WHERE e.emp_id = t.requested_by AND d.factory_code = a.factory_code
+                    AND (e.role = 'PLANT_MANAGER'
+                         OR (d.dept_name = '설비관리팀' AND e.role = ANY (string_to_array('{team_roles}', ',')))))
+        message: 요청자가 설비가 있는 공장의 설비관리팀 직원({team_roles})이나 공장장이 아님
+        detail: |
+          (SELECT '요청자 ' || e.emp_id || ' ' || e.role || ' ' || coalesce(d.factory_code, '본사') || ' ' || d.dept_name
+                  || ', 설비 공장 ' || a.factory_code
+           FROM sem.employee e JOIN sem.department d ON d.dept_code = e.dept_code, sem.asset a
+           WHERE e.emp_id = t.requested_by AND a.asset_id = t.asset_id)
+        examples:
+          - note: 구미공장 엔지니어가 평택공장 설비에 요청
+            row: {asset_id: EQ-000412, requested_by: EMP-0027, requested_at: "2026-11-30 10:00", estimated_cost_krw: 1200000}
+            expect: violation
+          - note: 평택공장 엔지니어가 평택공장 설비에 요청
+            row: {asset_id: EQ-000412, requested_by: EMP-0014, requested_at: "2026-11-30 10:00", estimated_cost_krw: 1200000}
+            expect: ok
+
+  - id: R-09
+    name: 예방정비 주기
+    statement: 마지막 예방정비(PM) 완료 후 90일이 지난 설비는 예방정비 대상이다.
+    kind: threshold
+    synonyms: [예방정비 주기, PM 주기, 예방정비 대상]
+    versions:
+      - version: "1.0"
+        effective_from: 2026-01-01
+        rule: R-09
+        params: {cycle_days: 90}
+        source: 설비 매뉴얼 (설비 유형 공통 90일 주기 예방정비)
+    checks:
+      # 상태를 보는 규칙이라 기준일(as_of)로 판정한다. 교체된 설비는 과거 자산의 정비 이력도 본다.
+      - applies_to: Equipment
+        require: |
+          EXISTS (SELECT 1 FROM sem.preventive_maintenance o
+                  WHERE (o.asset_id = t.current_asset_id
+                         OR o.asset_id IN (SELECT p.asset_id FROM sem.equipment_past_asset p WHERE p.equipment_id = t.equipment_id))
+                    AND o.completed_at <= {as_of} AND o.completed_at > {as_of} - interval '{cycle_days} days')
+        outcome: due
+        message: 마지막 예방정비 완료 후 {cycle_days}일이 지남
+        detail: |
+          (SELECT '현재 자산 ' || t.current_asset_id || ', 마지막 예방정비 ' || coalesce(to_char(max(o.completed_at), 'YYYY-MM-DD'), '기록 없음')
+           FROM sem.preventive_maintenance o
+           WHERE (o.asset_id = t.current_asset_id
+                  OR o.asset_id IN (SELECT p.asset_id FROM sem.equipment_past_asset p WHERE p.equipment_id = t.equipment_id))
+             AND o.completed_at <= {as_of})

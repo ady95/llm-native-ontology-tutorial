@@ -1,5 +1,5 @@
 # AI Manufacturing Corp. 경량 온톨로지 정의 (MVO)
 # 버전 규칙(29-3): 개념·관계를 지우거나 ID·방향·개수를 바꾸면 MAJOR, 더하면 MINOR, 설명만 고치면 PATCH
 name: ai-manufacturing-mvo
-version: 0.3.0
-description: MVO-1 개념, MVO-2 관계, MVO-3 매핑 정의
+version: 0.4.0
+description: MVO-1 개념, MVO-2 관계, MVO-3 매핑, MVO-4 지표·규칙 정의

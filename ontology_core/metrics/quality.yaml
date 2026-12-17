@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../schema/metrics.schema.json
+# 근거: 설비 불량률 산정 기준(POL-QA-001 v1.0, v2.0), 품질 월간 보고서(RPT-QA-2026xx)
+# 산식은 sem 뷰 위에서 계산한다(python -m ontology_core.metric). 기간에 따라 규정 버전을 자동으로 고른다.
+owner: 품질관리부
+metrics:
+  - id: OfficialDefectRate
+    name: 공식 불량률
+    concept: OfficialDefectRate
+    definition: 품질관리부 산정 기준으로 계산한 설비 불량률. 경영 보고와 설비 평가에 쓰는 유일한 불량률이다.
+    synonyms: [공식 설비 불량률, 품질 불량률, official defect rate]
+    unit: percent
+    period: inspected_at
+    period_basis: 검사 시각 기준. 산정 기준의 '해당 기간 검사 건수'는 검사 기록의 날짜로 세며, 품질 월간 보고서의 검사 건수가 이 기준의 집계와 같다(reconcile 항목으로 대조).
+    dimensions:
+      equipment: [inspection_of_lot, lot_produced_by]
+      line: [inspection_of_lot, lot_produced_by, equipment_on_line]
+      factory: [inspection_of_lot, lot_produced_by, equipment_on_line, line_in_factory]
+    ranking: {by: equipment, min_denominator: 5, rule: R-03}
+    versions:
+      - version: "2.0"
+        effective_from: 2026-09-01
+        rule: R-01
+        over: InitialInspection
+        where: is_valid
+        numerator: COUNT(*) FILTER (WHERE result = 'FAIL')
+        denominator: COUNT(*)
+        source: POL-QA-001 v2.0 2절 (재검사·무효 검사 제외)
+      - version: "1.0"
+        effective_from: 2026-01-01
+        effective_to: 2026-08-31
+        rule: R-02
+        over: Inspection
+        numerator: COUNT(*) FILTER (WHERE result = 'FAIL')
+        denominator: COUNT(*)
+        source: POL-QA-001 v1.0 2절 (재검사 포함)
+    reconcile:
+      - name: 2026년 10월 품질 월간 보고 (RPT-QA-202610, 기준 v2.0)
+        period: 2026-10
+        by: factory
+        values: {F100: 6.4, F200: 11.3, F300: 10.4}
+        counts: {F100: 282, F200: 221, F300: 231}
+      - name: 2026년 10월 품질 월간 보고 상위 설비
+        period: 2026-10
+        by: equipment
+        values: {E-204: 50.0, E-502: 44.4, E-802: 37.5}
+        counts: {E-204: 6, E-502: 9, E-802: 8}
+      - name: 2026년 8월 품질 월간 보고 (RPT-QA-202608, 기준 v1.0)
+        period: 2026-08
+        by: factory
+        values: {F100: 9.6, F200: 9.2, F300: 8.7}
+        counts: {F100: 293, F200: 273, F300: 241}

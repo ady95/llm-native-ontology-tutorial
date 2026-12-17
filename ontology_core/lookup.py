@@ -5,10 +5,11 @@
     print(lookup(load(level=2), "정비 이력"))
 
 매핑까지 읽은 정의(level 3)면 개념과 관계마다 데이터 위치(sem 뷰·열)와 식별자 규칙을 함께 적는다.
+지표·규칙까지 읽은 정의(level 4)면 지표 산식·버전과 규칙 조건·경계값·예외도 찾아 적는다.
 """
 from __future__ import annotations
 
-from ontology_core.model import Concept, Ontology, normalize
+from ontology_core.model import Concept, Metric, Ontology, Rule, normalize
 
 MAX_HITS = 4
 
@@ -44,7 +45,7 @@ def render(onto: Ontology, c: Concept) -> str:
     for d in c.not_to_confuse:
         lines.append(f"헷갈리기 쉬운 개념 {_label(onto, d.concept)}: {d.difference}")
     rels = [r for r in onto.relationships.values() if c.id in (r.source, r.target)]
-    if onto.concept_maps:
+    if onto.concept_maps and not any(m.concept == c.id for m in onto.metrics.values()):
         lines.append(_where_concept(onto, c.id))
     if rels:
         lines.append("관계:")
@@ -53,7 +54,69 @@ def render(onto: Ontology, c: Concept) -> str:
                          f"{r.name}: {r.definition}")
             if r.id in onto.relationship_maps:
                 lines.append(f"  데이터: {_where_relationship(onto, r.id)}")
+    for m in onto.metrics.values():
+        if m.concept == c.id:
+            lines.append(f"공식 지표: {m.name}({m.id}) — 계산은 compute_metric")
+    for r in onto.rules.values():
+        if any(onto.is_a(c.id, chk.applies_to) or onto.is_a(chk.applies_to, c.id) for chk in r.checks):
+            lines.append(f"적용 규칙: {r.id} {r.name} — 판정은 check_rules")
     lines.append(f"근거: {c.source}")
+    return "\n".join(lines)
+
+
+def _match(term: str, labels: list[str]) -> int:
+    """0 정확히 일치, 1 부분 일치, 2 없음."""
+    key, labels = normalize(term), [normalize(x) for x in labels]
+    if key in labels:
+        return 0
+    return 1 if any(len(x) >= 2 and (x in key or key in x) for x in labels) else 2
+
+
+def find_defs(onto: Ontology, term: str) -> list[Metric | Rule]:
+    hits = [(_match(term, [m.id, m.name, *m.synonyms]), m) for m in onto.metrics.values()]
+    hits += [(_match(term, [r.id, r.name, *r.synonyms]), r) for r in onto.rules.values()]
+    return [x for score, x in sorted(hits, key=lambda h: h[0]) if score < 2][:MAX_HITS]
+
+
+def render_metric(onto: Ontology, m: Metric) -> str:
+    from ontology_core.semantic import SCHEMA, view_name
+    lines = [f"## 지표 {m.name} ({m.id})", f"정의: {m.definition}"]
+    if m.synonyms:
+        lines.append(f"동의어: {', '.join(m.synonyms)}")
+    for v in m.versions:
+        until = f"~{v.effective_to}" if v.effective_to else "~ (현재 유효)"
+        lines.append(f"- 버전 {v.version} {v.effective_from}{until}" + (f" [{v.rule}]" if v.rule else "")
+                     + f": {v.numerator}" + (f" / {v.denominator}" if v.denominator else "")
+                     + f", 대상 {SCHEMA}.{view_name(v.over)}" + (f" 중 {v.where}" if v.where else "") + f" (근거 {v.source})")
+    lines.append(f"기간 기준: {m.period} — {m.period_basis}")
+    lines.append(f"나눌 수 있는 차원: {', '.join(m.dimensions)}")
+    if m.ranking:
+        lines.append(f"순위: {m.ranking.by}별 순위는 분모 {m.ranking.min_denominator} 미만을 뺀다 ({m.ranking.rule})")
+    lines.append("계산: compute_metric (기간에 맞는 버전을 자동으로 고른다)")
+    return "\n".join(lines)
+
+
+def render_rule(onto: Ontology, r: Rule) -> str:
+    lines = [f"## 규칙 {r.id} {r.name} ({r.kind})", f"규정: {r.statement}"]
+    if r.exception_of:
+        lines.append(f"예외: {r.exception_of}의 예외다. {r.exception_of}이(가) 적용되는 행 중 이 규칙의 대상에는 이 조건을 대신 본다")
+    for x in onto.rules.values():
+        if x.exception_of == r.id:
+            lines.append(f"이 규칙의 예외: {x.id} {x.name}")
+    for v in r.versions:
+        until = f"~{v.effective_to}" if v.effective_to else "~ (현재 유효)"
+        params = ", ".join(f"{k}={val}" for k, val in v.params.items())
+        lines.append(f"- 버전 {v.version} {v.effective_from}{until}" + (f" [{v.rule}]" if v.rule and v.rule != r.id else "")
+                     + (f": {params}" if params else "") + f" (근거 {v.source})")
+    for chk in r.checks:
+        c = onto.concepts[chk.applies_to]
+        basis = f"{chk.basis}의 날짜로 버전 선택" if chk.basis else "기준일로 판정"
+        lines.append(f"- 대상 {c.name}({chk.applies_to}), {basis}, 결과 '{chk.outcome}': {chk.message}")
+        if chk.when:
+            lines.append(f"  적용 조건: {' '.join(chk.when.split())}")
+        if chk.require:
+            lines.append(f"  지켜야 할 조건: {' '.join(chk.require.split())}")
+    lines.append("판정: check_rules")
     return "\n".join(lines)
 
 
@@ -78,13 +141,21 @@ def _where_relationship(onto: Ontology, rid: str) -> str:
 
 def index(onto: Ontology) -> str:
     names = ", ".join(f"{c.name}({c.id})" for c in onto.concepts.values())
-    return f"정의된 개념 {len(onto.concepts)}개: {names}"
+    out = f"정의된 개념 {len(onto.concepts)}개: {names}"
+    if onto.metrics:
+        out += "\n정의된 지표: " + ", ".join(f"{m.name}({m.id})" for m in onto.metrics.values())
+    if onto.rules:
+        out += "\n정의된 규칙: " + ", ".join(f"{r.id} {r.name}" for r in onto.rules.values())
+    return out
 
 
 def lookup(onto: Ontology, term: str) -> str:
     term = term.strip()
     hits = find(onto, term) if term else []
-    if not hits:
+    defs = find_defs(onto, term) if term else []
+    if not hits and not defs:
         head = f"'{term}'에 해당하는 개념이 없습니다.\n" if term else ""
         return head + index(onto)
-    return "\n\n".join(render(onto, c) for c in hits)
+    out = [render(onto, c) for c in hits]
+    out += [render_metric(onto, d) if isinstance(d, Metric) else render_rule(onto, d) for d in defs]
+    return "\n\n".join(out)

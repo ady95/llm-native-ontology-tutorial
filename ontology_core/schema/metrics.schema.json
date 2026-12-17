@@ -1,0 +1,299 @@
+{
+  "$defs": {
+    "Metric": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Z][A-Za-z0-9]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "definition": {
+          "minLength": 10,
+          "title": "Definition",
+          "type": "string"
+        },
+        "concept": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "같은 뜻의 개념 ID (MVO-1)",
+          "title": "Concept"
+        },
+        "synonyms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Synonyms",
+          "type": "array"
+        },
+        "unit": {
+          "enum": [
+            "percent",
+            "count",
+            "quantity"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "period": {
+          "description": "기간을 거를 시각 열",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Period",
+          "type": "string"
+        },
+        "period_basis": {
+          "description": "그 열을 고른 이유와 근거",
+          "minLength": 10,
+          "title": "Period Basis",
+          "type": "string"
+        },
+        "dimensions": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "차원 이름 → 관계 경로 (N:1 관계 ID 목록)",
+          "title": "Dimensions",
+          "type": "object"
+        },
+        "ranking": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ranking"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "versions": {
+          "items": {
+            "$ref": "#/$defs/MetricVersion"
+          },
+          "minItems": 1,
+          "title": "Versions",
+          "type": "array"
+        },
+        "reconcile": {
+          "items": {
+            "$ref": "#/$defs/Reconcile"
+          },
+          "title": "Reconcile",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "definition",
+        "unit",
+        "period",
+        "period_basis",
+        "dimensions",
+        "versions"
+      ],
+      "title": "Metric",
+      "type": "object"
+    },
+    "MetricVersion": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "description": "규정 문서의 버전 (예: 2.0)",
+          "title": "Version",
+          "type": "string"
+        },
+        "effective_from": {
+          "format": "date",
+          "title": "Effective From",
+          "type": "string"
+        },
+        "effective_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "마지막 유효일. 비우면 현재 유효",
+          "title": "Effective To"
+        },
+        "rule": {
+          "anyOf": [
+            {
+              "pattern": "^R-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "규칙 정리본(rules.yaml)의 ID",
+          "title": "Rule"
+        },
+        "source": {
+          "description": "근거 문서와 조항",
+          "title": "Source",
+          "type": "string"
+        },
+        "over": {
+          "description": "집계할 행의 개념 ID (sem 뷰)",
+          "title": "Over",
+          "type": "string"
+        },
+        "where": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "집계에 넣을 행의 조건 (SQL)",
+          "title": "Where"
+        },
+        "numerator": {
+          "description": "분자 또는 값을 내는 집계식 (SQL, 예: SUM(qty_produced))",
+          "title": "Numerator",
+          "type": "string"
+        },
+        "denominator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "분모 집계식. 비율 지표에만 적는다",
+          "title": "Denominator"
+        }
+      },
+      "required": [
+        "version",
+        "effective_from",
+        "source",
+        "over",
+        "numerator"
+      ],
+      "title": "MetricVersion",
+      "type": "object"
+    },
+    "Ranking": {
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "description": "순위를 매기는 차원",
+          "title": "By",
+          "type": "string"
+        },
+        "min_denominator": {
+          "description": "순위에 넣을 최소 분모",
+          "minimum": 1,
+          "title": "Min Denominator",
+          "type": "integer"
+        },
+        "rule": {
+          "pattern": "^R-\\d{2}$",
+          "title": "Rule",
+          "type": "string"
+        }
+      },
+      "required": [
+        "by",
+        "min_denominator",
+        "rule"
+      ],
+      "title": "Ranking",
+      "type": "object"
+    },
+    "Reconcile": {
+      "additionalProperties": false,
+      "description": "공식 보고서 수치와 대조한다. 정의가 회사가 실제로 쓰는 계산과 같은지 확인하는 근거다.",
+      "properties": {
+        "name": {
+          "description": "대조할 문서 (예: 2026년 10월 생산 실적 보고)",
+          "title": "Name",
+          "type": "string"
+        },
+        "period": {
+          "pattern": "^\\d{4}-\\d{2}$",
+          "title": "Period",
+          "type": "string"
+        },
+        "by": {
+          "title": "By",
+          "type": "string"
+        },
+        "values": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "차원 값 → 보고서 수치 (비율은 % 값)",
+          "minProperties": 1,
+          "title": "Values",
+          "type": "object"
+        },
+        "counts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "차원 값 → 보고서의 분모 (검사 건수 등)",
+          "title": "Counts",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "period",
+        "by",
+        "values"
+      ],
+      "title": "Reconcile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "owner": {
+      "title": "Owner",
+      "type": "string"
+    },
+    "metrics": {
+      "items": {
+        "$ref": "#/$defs/Metric"
+      },
+      "title": "Metrics",
+      "type": "array"
+    }
+  },
+  "required": [
+    "owner",
+    "metrics"
+  ],
+  "title": "MetricFile",
+  "type": "object"
+}

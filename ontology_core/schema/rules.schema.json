@@ -1,0 +1,316 @@
+{
+  "$defs": {
+    "Example": {
+      "additionalProperties": false,
+      "description": "경계값 예제. 가짜 행 하나를 만들어 규칙을 실제 DB에서 돌려 본다 (python -m ontology_core.rule --test).",
+      "properties": {
+        "note": {
+          "title": "Note",
+          "type": "string"
+        },
+        "row": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Row",
+          "type": "object"
+        },
+        "expect": {
+          "enum": [
+            "ok",
+            "violation",
+            "approval",
+            "due"
+          ],
+          "title": "Expect",
+          "type": "string"
+        }
+      },
+      "required": [
+        "note",
+        "row",
+        "expect"
+      ],
+      "title": "Example",
+      "type": "object"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^R-\\d{2}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "statement": {
+          "description": "규정 문장",
+          "minLength": 10,
+          "title": "Statement",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "approval",
+            "constraint",
+            "permission",
+            "threshold",
+            "identity"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "synonyms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Synonyms",
+          "type": "array"
+        },
+        "exception_of": {
+          "anyOf": [
+            {
+              "pattern": "^R-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "이 규칙이 예외로 대신하는 규칙. 그 규칙의 when에 해당하는 행에만 적용된다",
+          "title": "Exception Of"
+        },
+        "versions": {
+          "items": {
+            "$ref": "#/$defs/RuleVersion"
+          },
+          "minItems": 1,
+          "title": "Versions",
+          "type": "array"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/RuleCheck"
+          },
+          "minItems": 1,
+          "title": "Checks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "statement",
+        "kind",
+        "versions",
+        "checks"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "RuleCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "applies_to": {
+          "description": "규칙을 적용할 개념 ID (sem 뷰). YAML에서 on은 참·거짓으로 읽혀 쓰지 않는다",
+          "title": "Applies To",
+          "type": "string"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "규정 버전을 고를 날짜 열. 비우면 기준일(as_of)로 고른다",
+          "title": "Basis"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "규칙이 적용되는 행의 조건 (SQL)",
+          "title": "When"
+        },
+        "require": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "지켜야 하는 조건 (SQL). 거짓이면 결과(outcome)가 된다",
+          "title": "Require"
+        },
+        "outcome": {
+          "default": "violation",
+          "description": "violation 위반, approval 승인 필요(위반 아님), due 조치 대상",
+          "enum": [
+            "violation",
+            "approval",
+            "due"
+          ],
+          "title": "Outcome",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "결과마다 함께 보여 줄 값 (SQL 식)",
+          "title": "Detail"
+        },
+        "examples": {
+          "items": {
+            "$ref": "#/$defs/Example"
+          },
+          "title": "Examples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "applies_to",
+        "message"
+      ],
+      "title": "RuleCheck",
+      "type": "object"
+    },
+    "RuleVersion": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "description": "규정 문서의 버전 (예: 2.0)",
+          "title": "Version",
+          "type": "string"
+        },
+        "effective_from": {
+          "format": "date",
+          "title": "Effective From",
+          "type": "string"
+        },
+        "effective_to": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "마지막 유효일. 비우면 현재 유효",
+          "title": "Effective To"
+        },
+        "rule": {
+          "anyOf": [
+            {
+              "pattern": "^R-\\d{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "규칙 정리본(rules.yaml)의 ID",
+          "title": "Rule"
+        },
+        "source": {
+          "description": "근거 문서와 조항",
+          "title": "Source",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "description": "조건에 {이름}으로 넣는 값",
+          "title": "Params",
+          "type": "object"
+        }
+      },
+      "required": [
+        "version",
+        "effective_from",
+        "source"
+      ],
+      "title": "RuleVersion",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "owner": {
+      "title": "Owner",
+      "type": "string"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Rules",
+      "type": "array"
+    }
+  },
+  "required": [
+    "owner",
+    "rules"
+  ],
+  "title": "RuleFile",
+  "type": "object"
+}

@@ -6,11 +6,15 @@ YAML 정의 파일의 형식을 Pydantic으로 정한다. 같은 모델에서 JS
     MVO-1 개념(Concept)        concepts/*.yaml
     MVO-2 관계(Relationship)   relationships/*.yaml
     MVO-3 매핑(Mapping)        mappings/*.yaml  개념·관계를 테이블·컬럼에 연결 (30장)
+    MVO-4 지표(Metric)         metrics/*.yaml   공식 지표의 산식, 집계 기간 기준, 규정 버전 (31장)
+          규칙(Rule)           rules/*.yaml     업무 규칙의 조건, 경계값, 예외, 규정 버전 (31장)
 
 파일 하나는 소유 부서 하나가 관리한다(owner). 리뷰 요청은 owner에게 간다.
 """
 from __future__ import annotations
 
+import re
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -105,6 +109,140 @@ class RelationshipMapping(Strict):
         return self
 
 
+# ---------- MVO-4 지표와 규칙 (31장) ----------
+
+RULE_ID = r"^R-\d{2}$"
+
+
+class Version(Strict):
+    """규정 버전 하나. 유효 기간이 겹치지 않아야 하고, 기간에 따라 자동으로 고른다."""
+    version: str = Field(description="규정 문서의 버전 (예: 2.0)")
+    effective_from: date
+    effective_to: date | None = Field(default=None, description="마지막 유효일. 비우면 현재 유효")
+    rule: str | None = Field(default=None, pattern=RULE_ID, description="규칙 정리본(rules.yaml)의 ID")
+    source: str = Field(description="근거 문서와 조항")
+
+    def covers(self, d: date) -> bool:
+        return self.effective_from <= d and (self.effective_to is None or d <= self.effective_to)
+
+
+def _check_versions(owner: str, versions: list) -> None:
+    ordered = sorted(versions, key=lambda v: v.effective_from)
+    for a, b in zip(ordered, ordered[1:]):
+        if a.effective_to is None or a.effective_to >= b.effective_from:
+            raise ValueError(f"{owner}: 버전 {a.version}과 {b.version}의 유효 기간이 겹칩니다")
+    if len({v.version for v in versions}) != len(versions):
+        raise ValueError(f"{owner}: 같은 버전이 두 번 있습니다")
+
+
+class MetricVersion(Version):
+    over: str = Field(description="집계할 행의 개념 ID (sem 뷰)")
+    where: str | None = Field(default=None, description="집계에 넣을 행의 조건 (SQL)")
+    numerator: str = Field(description="분자 또는 값을 내는 집계식 (SQL, 예: SUM(qty_produced))")
+    denominator: str | None = Field(default=None, description="분모 집계식. 비율 지표에만 적는다")
+
+
+class Reconcile(Strict):
+    """공식 보고서 수치와 대조한다. 정의가 회사가 실제로 쓰는 계산과 같은지 확인하는 근거다."""
+    name: str = Field(description="대조할 문서 (예: 2026년 10월 생산 실적 보고)")
+    period: str = Field(pattern=r"^\d{4}-\d{2}$")
+    by: str
+    values: dict[str, float] = Field(min_length=1, description="차원 값 → 보고서 수치 (비율은 % 값)")
+    counts: dict[str, int] = Field(default_factory=dict, description="차원 값 → 보고서의 분모 (검사 건수 등)")
+
+
+class Ranking(Strict):
+    by: str = Field(description="순위를 매기는 차원")
+    min_denominator: int = Field(ge=1, description="순위에 넣을 최소 분모")
+    rule: str = Field(pattern=RULE_ID)
+
+
+class Metric(Strict):
+    id: str = Field(pattern=r"^[A-Z][A-Za-z0-9]+$")
+    name: str
+    definition: str = Field(min_length=10)
+    concept: str | None = Field(default=None, description="같은 뜻의 개념 ID (MVO-1)")
+    synonyms: list[str] = Field(default_factory=list)
+    unit: Literal["percent", "count", "quantity"]
+    period: str = Field(pattern=SQL_NAME, description="기간을 거를 시각 열")
+    period_basis: str = Field(min_length=10, description="그 열을 고른 이유와 근거")
+    dimensions: dict[str, list[str]] = Field(description="차원 이름 → 관계 경로 (N:1 관계 ID 목록)")
+    ranking: Ranking | None = None
+    versions: list[MetricVersion] = Field(min_length=1)
+    reconcile: list[Reconcile] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def versions_do_not_overlap(self):
+        _check_versions(self.id, self.versions)
+        if self.unit == "percent" and not all(v.denominator for v in self.versions):
+            raise ValueError(f"{self.id}: 비율 지표는 버전마다 denominator가 있어야 합니다")
+        return self
+
+
+class RuleVersion(Version):
+    params: dict[str, int | float | str] = Field(default_factory=dict, description="조건에 {이름}으로 넣는 값")
+
+
+class Example(Strict):
+    """경계값 예제. 가짜 행 하나를 만들어 규칙을 실제 DB에서 돌려 본다 (python -m ontology_core.rule --test)."""
+    note: str
+    row: dict[str, int | float | str | bool | None]
+    expect: Literal["ok", "violation", "approval", "due"]
+
+
+class RuleCheck(Strict):
+    applies_to: str = Field(description="규칙을 적용할 개념 ID (sem 뷰). YAML에서 on은 참·거짓으로 읽혀 쓰지 않는다")
+    basis: str | None = Field(default=None, pattern=SQL_NAME,
+                              description="규정 버전을 고를 날짜 열. 비우면 기준일(as_of)로 고른다")
+    when: str | None = Field(default=None, description="규칙이 적용되는 행의 조건 (SQL)")
+    require: str | None = Field(default=None, description="지켜야 하는 조건 (SQL). 거짓이면 결과(outcome)가 된다")
+    outcome: Literal["violation", "approval", "due"] = Field(
+        default="violation", description="violation 위반, approval 승인 필요(위반 아님), due 조치 대상")
+    message: str
+    detail: str | None = Field(default=None, description="결과마다 함께 보여 줄 값 (SQL 식)")
+    examples: list[Example] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def needs_condition(self):
+        if self.outcome == "approval" and self.require:
+            raise ValueError(f"{self.applies_to}: 승인 필요(approval)는 when만 적습니다")
+        if self.outcome != "approval" and not self.require:
+            raise ValueError(f"{self.applies_to}: require가 있어야 합니다")
+        return self
+
+
+class Rule(Strict):
+    id: str = Field(pattern=RULE_ID)
+    name: str
+    statement: str = Field(min_length=10, description="규정 문장")
+    kind: Literal["approval", "constraint", "permission", "threshold", "identity"]
+    synonyms: list[str] = Field(default_factory=list)
+    exception_of: str | None = Field(default=None, pattern=RULE_ID,
+                                     description="이 규칙이 예외로 대신하는 규칙. 그 규칙의 when에 해당하는 행에만 적용된다")
+    versions: list[RuleVersion] = Field(min_length=1)
+    checks: list[RuleCheck] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def params_are_defined(self):
+        _check_versions(self.id, self.versions)
+        for chk in self.checks:
+            used = set(re.findall(r"\{(\w+)(?::[^}]*)?\}", f"{chk.when or ''} {chk.require or ''} {chk.message}")) - {"as_of"}
+            for v in self.versions:
+                if used - set(v.params):
+                    raise ValueError(f"{self.id} 버전 {v.version}: 값이 없는 {sorted(used - set(v.params))}")
+        return self
+
+
+class MetricFile(Strict):
+    owner: str
+    metrics: list[Metric]
+
+
+class RuleFile(Strict):
+    owner: str
+    rules: list[Rule]
+
+
 class MappingFile(Strict):
     owner: str
     code_maps: list[CodeMap] = Field(default_factory=list)
@@ -137,6 +275,8 @@ class Ontology(Strict):
     code_maps: dict[str, CodeMap] = Field(default_factory=dict)
     concept_maps: dict[str, ConceptMapping] = Field(default_factory=dict)
     relationship_maps: dict[str, RelationshipMapping] = Field(default_factory=dict)
+    metrics: dict[str, Metric] = Field(default_factory=dict)
+    rules: dict[str, Rule] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def check_references(self):
@@ -170,6 +310,7 @@ class Ontology(Strict):
                 chain.append(cur)
                 cur = self.concepts[cur].parent if cur in self.concepts else None
         errors += self._check_mappings()
+        errors += self._check_metrics_and_rules()
         if errors:
             raise ValueError("\n".join(errors))
         return self
@@ -199,6 +340,57 @@ class Ontology(Strict):
             if m.fk and r.source in self.concept_maps and not self.base_table(r.source):
                 errors.append(f"매핑 {r.id}: fk를 찾을 원천 테이블이 없습니다")
         return errors
+
+    def _check_metrics_and_rules(self) -> list[str]:
+        errors = []
+        for m in self.metrics.values():
+            if m.concept and m.concept not in self.concepts:
+                errors.append(f"지표 {m.id}: 개념 {m.concept}이(가) 없습니다")
+            if m.ranking and m.ranking.by not in m.dimensions:
+                errors.append(f"지표 {m.id}: 순위 차원 {m.ranking.by}이(가) 없습니다")
+            if m.ranking and m.ranking.rule in self.rules:
+                errors.append(f"지표 {m.id}: 순위 규칙 {m.ranking.rule}은 규칙 파일이 아니라 지표에 둡니다")
+            for v in m.versions:
+                if v.over not in self.concept_maps:
+                    errors.append(f"지표 {m.id} {v.version}: 집계 개념 {v.over}의 매핑이 없습니다")
+                    continue
+                for dim, path in m.dimensions.items():
+                    errors += [f"지표 {m.id} 차원 {dim}: {e}" for e in self._path_errors(v.over, path)]
+            for rc in m.reconcile:
+                if rc.by not in m.dimensions:
+                    errors.append(f"지표 {m.id}: 대조 '{rc.name}'의 차원 {rc.by}이(가) 없습니다")
+        for r in self.rules.values():
+            if r.exception_of and r.exception_of not in self.rules:
+                errors.append(f"규칙 {r.id}: 예외 대상 {r.exception_of}이(가) 없습니다")
+            for chk in r.checks:
+                if chk.applies_to not in self.concept_maps:
+                    errors.append(f"규칙 {r.id}: 개념 {chk.applies_to}의 매핑이 없습니다")
+                if r.exception_of in self.rules:
+                    main = [x.applies_to for x in self.rules[r.exception_of].checks]
+                    if not any(self.is_a(chk.applies_to, x) for x in main):
+                        errors.append(f"규칙 {r.id}: {chk.applies_to}은(는) 예외 대상 {r.exception_of}의 적용 개념 {main}에 속하지 않습니다")
+        return errors
+
+    def _path_errors(self, start: str, path: list[str]) -> list[str]:
+        """관계 경로가 start 개념에서 N:1 관계로 이어지는지 본다."""
+        errors, cur = [], start
+        for rid in path:
+            r, m = self.relationships.get(rid), self.relationship_maps.get(rid)
+            if not r or not m:
+                return [f"관계 {rid}의 정의나 매핑이 없습니다"]
+            if not m.column:
+                errors.append(f"관계 {rid}는 N:1·1:1이 아니라 경로에 쓸 수 없습니다")
+            if not self.is_a(cur, r.source):
+                errors.append(f"관계 {rid}는 {r.source}에서 출발하는데 경로의 현재 개념은 {cur}입니다")
+            cur = r.target
+        return errors
+
+    def is_a(self, cid: str, ancestor: str) -> bool:
+        while cid:
+            if cid == ancestor:
+                return True
+            cid = self.concepts[cid].parent if cid in self.concepts else None
+        return False
 
     def base_table(self, cid: str) -> ConceptMapping | None:
         """개념의 원천 테이블 매핑. 하위 개념은 상위 개념을 따라 올라간다."""

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../schema/metrics.schema.json
+# 근거: 생산 용어집(GLS-PRD-001 v1.2), 생산 월간 보고서(RPT-PRD-2026xx)
+owner: 생산기술부
+metrics:
+  - id: ProductionQuantity
+    name: 생산 수량
+    definition: 기간 안에 시작한 LOT의 완성 수량 합계. 생산 실적 보고의 공장별 생산 수량이 이 값이다.
+    synonyms: [생산량, 총 생산 수량, 생산 실적]
+    unit: quantity
+    period: started_at
+    period_basis: LOT 시작 시각 기준. 용어집은 기간 기준을 정하지 않지만, 생산 월간 보고서 다섯 달(2026-06~10)의 공장별 생산 수량이 시작 시각 기준 합계와 모두 같고 종료 시각 기준과는 다르다(reconcile 항목으로 대조).
+    dimensions:
+      equipment: [lot_produced_by]
+      line: [lot_produced_by, equipment_on_line]
+      factory: [lot_produced_by, equipment_on_line, line_in_factory]
+      product: [lot_of_product]
+    versions:
+      - version: "1.2"
+        effective_from: 2026-01-01
+        over: Lot
+        numerator: SUM(qty_produced)
+        source: GLS-PRD-001 v1.2 (생산 수량은 LOT의 완성 수량), RPT-PRD-202606~202610
+    reconcile:
+      - name: 2026년 10월 생산 실적 보고 (RPT-PRD-202610)
+        period: 2026-10
+        by: factory
+        values: {F100: 333750, F200: 251980, F300: 260620}
+      - name: 2026년 6월 생산 실적 보고 (RPT-PRD-202606)
+        period: 2026-06
+        by: factory
+        values: {F100: 334630, F200: 243790}
+
+  - id: FieldDefectRate
+    name: 현장 불량률
+    concept: FieldDefectRate
+    definition: 생산 현장이 교대조 종료 시 집계한 불량 수량을 생산 수량으로 나눈 값. 공정 관리용 참고 지표이며 공식 불량률이 아니다.
+    synonyms: [현장 집계 불량률, 생산 불량률]
+    unit: percent
+    period: started_at
+    period_basis: 생산 수량과 같은 LOT 시작 시각 기준. 생산 월간 보고서의 '불량률 상위 설비(현장 집계 기준)'가 이 기준의 값과 같다(reconcile 항목으로 대조).
+    dimensions:
+      equipment: [lot_produced_by]
+      line: [lot_produced_by, equipment_on_line]
+      factory: [lot_produced_by, equipment_on_line, line_in_factory]
+    versions:
+      - version: "1.2"
+        effective_from: 2026-01-01
+        over: Lot
+        numerator: SUM(qty_defect_reported)
+        denominator: SUM(qty_produced)
+        source: GLS-PRD-001 v1.2 (불량률 = 현장 집계 불량 수량 / 생산 수량)
+    reconcile:
+      - name: 2026년 10월 생산 실적 보고 불량률 상위 설비
+        period: 2026-10
+        by: equipment
+        values: {E-306: 4.4, E-704: 4.4, E-206: 4.1}

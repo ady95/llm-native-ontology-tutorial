@@ -11,10 +11,10 @@ import sys
 from collections import Counter
 
 from ontology_core.loader import CORE, OntologyError, load
-from ontology_core.model import ConceptFile, MappingFile, RelationshipFile
+from ontology_core.model import ConceptFile, MappingFile, MetricFile, RelationshipFile, RuleFile
 
 SCHEMAS = {"concepts.schema.json": ConceptFile, "relationships.schema.json": RelationshipFile,
-           "mappings.schema.json": MappingFile}
+           "mappings.schema.json": MappingFile, "metrics.schema.json": MetricFile, "rules.schema.json": RuleFile}
 
 
 def schema_text(model) -> str:
@@ -31,7 +31,7 @@ def main() -> int:
             print(f"생성: ontology_core/schema/{name}")
         return 0
     try:
-        onto = load(level=3)
+        onto = load(level=4)
     except OntologyError as e:
         print(f"검증 실패\n{e}")
         return 1
@@ -44,6 +44,10 @@ def main() -> int:
           f"구분 설명 {sum(len(c.not_to_confuse) for c in onto.concepts.values())}개")
     print(f"  매핑: 개념 {len(onto.concept_maps)}개, 관계 {len(onto.relationship_maps)}개, "
           f"코드 대응표 {len(onto.code_maps)}개 (매핑 없는 개념 {len(onto.concepts) - len(onto.concept_maps)}개)")
+    print(f"  지표 {len(onto.metrics)}개(버전 {sum(len(m.versions) for m in onto.metrics.values())}개, "
+          f"보고서 대조 {sum(len(m.reconcile) for m in onto.metrics.values())}건), "
+          f"규칙 {len(onto.rules)}개(버전 {sum(len(r.versions) for r in onto.rules.values())}개, "
+          f"경계값 예제 {sum(len(c.examples) for r in onto.rules.values() for c in r.checks)}개)")
     stale = [n for n, m in SCHEMAS.items() if (CORE / "schema" / n).read_text(encoding="utf-8") != schema_text(m)]
     if stale:
         print(f"JSON Schema가 모델과 다릅니다: {stale} (--export-schema로 다시 만드세요)")
