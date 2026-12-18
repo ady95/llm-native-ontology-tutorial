@@ -1,0 +1,2676 @@
+{
+  "ontology": {
+    "apiName": "manufacturing",
+    "displayName": "제조 온톨로지 (튜토리얼)",
+    "description": "MVO-1 개념, MVO-2 관계, MVO-3 매핑, MVO-4 지표·규칙, MVO-5 행동 정의",
+    "rid": "ri.tutorial.main.ontology.manufacturing",
+    "defaultBranchOntologyVersion": "5782caa9-acf5-5a5f-8056-b0c7d92abb27"
+  },
+  "objectTypes": {
+    "Asset": {
+      "objectType": {
+        "apiName": "Asset",
+        "displayName": "자산",
+        "pluralDisplayName": "자산",
+        "description": "ERP에 등록된 설비 자산. 정비와 자산 관리 업무는 자산을 기준으로 한다. 사용 중(ACTIVE)과 폐기(RETIRED) 상태가 있다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "asset_id",
+        "titleProperty": "asset_name",
+        "properties": {
+          "asset_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Asset.asset_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "asset_name": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Asset.asset_name",
+            "status": {
+              "type": "active"
+            }
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Asset.status",
+            "status": {
+              "type": "active"
+            }
+          },
+          "acquired_on": {
+            "dataType": {
+              "type": "date"
+            },
+            "rid": "ri.tutorial.main.property.Asset.acquired_on",
+            "status": {
+              "type": "active"
+            }
+          },
+          "cost_center": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Asset.cost_center",
+            "status": {
+              "type": "active"
+            }
+          },
+          "remark": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Asset.remark",
+            "status": {
+              "type": "active"
+            }
+          },
+          "replaced_by": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Asset.replaced_by",
+            "status": {
+              "type": "active"
+            }
+          },
+          "factory_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Asset.factory_code",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Asset",
+        "aliases": [
+          "asset",
+          "설비 자산",
+          "ERP 자산",
+          "자산번호"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "orderOnAssetInverse",
+          "displayName": "자산의 정비 이력",
+          "status": "ACTIVE",
+          "objectTypeApiName": "MaintenanceOrder",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.order_on_asset"
+        },
+        {
+          "apiName": "requestOnAssetInverse",
+          "displayName": "자산의 정비 요청",
+          "status": "ACTIVE",
+          "objectTypeApiName": "MaintenanceRequest",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.request_on_asset"
+        },
+        {
+          "apiName": "equipmentCurrentAssetInverse",
+          "displayName": "자산이 현재 놓인 설비",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Equipment",
+          "cardinality": "ONE",
+          "linkTypeRid": "ri.tutorial.main.link-type.equipment_current_asset"
+        },
+        {
+          "apiName": "equipmentPastAssetInverse",
+          "displayName": "자산이 예전에 놓였던 설비",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Equipment",
+          "cardinality": "ONE",
+          "linkTypeRid": "ri.tutorial.main.link-type.equipment_past_asset"
+        },
+        {
+          "apiName": "assetReplacedBy",
+          "displayName": "자산은 새 자산으로 교체된다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Asset",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "replaced_by",
+          "linkTypeRid": "ri.tutorial.main.link-type.asset_replaced_by"
+        },
+        {
+          "apiName": "assetReplacedByInverse",
+          "displayName": "교체 전 자산",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Asset",
+          "cardinality": "ONE",
+          "linkTypeRid": "ri.tutorial.main.link-type.asset_replaced_by"
+        },
+        {
+          "apiName": "assetInFactory",
+          "displayName": "자산은 공장에 있다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Factory",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "factory_code",
+          "linkTypeRid": "ri.tutorial.main.link-type.asset_in_factory"
+        },
+        {
+          "apiName": "assetHasComponent",
+          "displayName": "자산은 부품으로 구성된다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Component",
+          "cardinality": "MANY",
+          "foreignKeyPropertyApiName": null,
+          "linkTypeRid": "ri.tutorial.main.link-type.asset_has_component"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "Component": {
+      "objectType": {
+        "apiName": "Component",
+        "displayName": "부품",
+        "pluralDisplayName": "부품",
+        "description": "설비 자산을 구성하는 교체 가능한 부품. 설비 매뉴얼의 구성 부품 표에도 기록된다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "part_no",
+        "titleProperty": "part_name",
+        "properties": {
+          "part_no": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Component.part_no",
+            "status": {
+              "type": "active"
+            }
+          },
+          "part_name": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Component.part_name",
+            "status": {
+              "type": "active"
+            }
+          },
+          "spec": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Component.spec",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Component",
+        "aliases": [
+          "component",
+          "구성 부품",
+          "부품번호",
+          "part"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "assetHasComponentInverse",
+          "displayName": "부품이 쓰인 자산",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Asset",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.asset_has_component"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "MaintenanceOrder": {
+      "objectType": {
+        "apiName": "MaintenanceOrder",
+        "displayName": "정비 작업",
+        "pluralDisplayName": "정비 작업",
+        "description": "설비 자산에 실제로 수행한 정비. 비용, 정지 시간, 승인 기록을 남긴다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "order_id",
+        "titleProperty": "order_id",
+        "properties": {
+          "order_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.order_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "order_type": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.order_type",
+            "status": {
+              "type": "active"
+            }
+          },
+          "line_stopped": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.line_stopped",
+            "status": {
+              "type": "active"
+            }
+          },
+          "requested_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.requested_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "completed_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.completed_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "downtime_min": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.downtime_min",
+            "status": {
+              "type": "active"
+            }
+          },
+          "cost_krw": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.cost_krw",
+            "status": {
+              "type": "active"
+            }
+          },
+          "approved_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.approved_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.status",
+            "status": {
+              "type": "active"
+            }
+          },
+          "note": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.note",
+            "status": {
+              "type": "active"
+            }
+          },
+          "asset_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.asset_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "requested_by": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.requested_by",
+            "status": {
+              "type": "active"
+            }
+          },
+          "approved_by": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceOrder.approved_by",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.MaintenanceOrder",
+        "aliases": [
+          "정비",
+          "정비 이력",
+          "정비 기록",
+          "보전 작업",
+          "work order",
+          "maintenance"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "orderOnAsset",
+          "displayName": "정비 작업은 자산에 한다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Asset",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "asset_id",
+          "linkTypeRid": "ri.tutorial.main.link-type.order_on_asset"
+        },
+        {
+          "apiName": "orderRequestedBy",
+          "displayName": "정비 작업은 직원이 요청한다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Employee",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "requested_by",
+          "linkTypeRid": "ri.tutorial.main.link-type.order_requested_by"
+        },
+        {
+          "apiName": "orderApprovedBy",
+          "displayName": "정비 작업은 공장장이 승인한다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "PlantManager",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "approved_by",
+          "linkTypeRid": "ri.tutorial.main.link-type.order_approved_by"
+        },
+        {
+          "apiName": "approvalOfOrderInverse",
+          "displayName": "정비 작업의 승인",
+          "status": "ACTIVE",
+          "objectTypeApiName": "MaintenanceApproval",
+          "cardinality": "ONE",
+          "linkTypeRid": "ri.tutorial.main.link-type.approval_of_order"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "PreventiveMaintenance": {
+      "objectType": {
+        "apiName": "PreventiveMaintenance",
+        "displayName": "예방정비",
+        "pluralDisplayName": "예방정비",
+        "description": "고장 전에 정해진 주기로 하는 정비. 설비 매뉴얼의 정기 점검이 여기에 해당한다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "order_id",
+        "titleProperty": "order_id",
+        "properties": {
+          "order_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.order_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "order_type": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.order_type",
+            "status": {
+              "type": "active"
+            }
+          },
+          "line_stopped": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.line_stopped",
+            "status": {
+              "type": "active"
+            }
+          },
+          "requested_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.requested_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "completed_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.completed_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "downtime_min": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.downtime_min",
+            "status": {
+              "type": "active"
+            }
+          },
+          "cost_krw": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.cost_krw",
+            "status": {
+              "type": "active"
+            }
+          },
+          "approved_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.approved_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.status",
+            "status": {
+              "type": "active"
+            }
+          },
+          "note": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.note",
+            "status": {
+              "type": "active"
+            }
+          },
+          "asset_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.asset_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "requested_by": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.requested_by",
+            "status": {
+              "type": "active"
+            }
+          },
+          "approved_by": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.PreventiveMaintenance.approved_by",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.PreventiveMaintenance",
+        "aliases": [
+          "PM",
+          "예방 정비",
+          "정기 점검",
+          "정기점검"
+        ]
+      },
+      "linkTypes": [],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "CorrectiveMaintenance": {
+      "objectType": {
+        "apiName": "CorrectiveMaintenance",
+        "displayName": "사후정비",
+        "pluralDisplayName": "사후정비",
+        "description": "고장이나 이상이 생긴 뒤에 하는 정비.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "order_id",
+        "titleProperty": "order_id",
+        "properties": {
+          "order_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.order_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "order_type": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.order_type",
+            "status": {
+              "type": "active"
+            }
+          },
+          "line_stopped": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.line_stopped",
+            "status": {
+              "type": "active"
+            }
+          },
+          "requested_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.requested_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "completed_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.completed_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "downtime_min": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.downtime_min",
+            "status": {
+              "type": "active"
+            }
+          },
+          "cost_krw": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.cost_krw",
+            "status": {
+              "type": "active"
+            }
+          },
+          "approved_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.approved_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.status",
+            "status": {
+              "type": "active"
+            }
+          },
+          "note": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.note",
+            "status": {
+              "type": "active"
+            }
+          },
+          "asset_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.asset_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "requested_by": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.requested_by",
+            "status": {
+              "type": "active"
+            }
+          },
+          "approved_by": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.CorrectiveMaintenance.approved_by",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.CorrectiveMaintenance",
+        "aliases": [
+          "CM",
+          "사후 정비",
+          "고장 정비",
+          "수리"
+        ]
+      },
+      "linkTypes": [],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "EmergencyMaintenance": {
+      "objectType": {
+        "apiName": "EmergencyMaintenance",
+        "displayName": "긴급 정비",
+        "pluralDisplayName": "긴급 정비",
+        "description": "라인 정지를 동반한 긴급한 정비. 승인 절차에 예외가 있다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "order_id",
+        "titleProperty": "order_id",
+        "properties": {
+          "order_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.order_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "order_type": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.order_type",
+            "status": {
+              "type": "active"
+            }
+          },
+          "line_stopped": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.line_stopped",
+            "status": {
+              "type": "active"
+            }
+          },
+          "requested_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.requested_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "completed_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.completed_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "downtime_min": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.downtime_min",
+            "status": {
+              "type": "active"
+            }
+          },
+          "cost_krw": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.cost_krw",
+            "status": {
+              "type": "active"
+            }
+          },
+          "approved_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.approved_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.status",
+            "status": {
+              "type": "active"
+            }
+          },
+          "note": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.note",
+            "status": {
+              "type": "active"
+            }
+          },
+          "asset_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.asset_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "requested_by": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.requested_by",
+            "status": {
+              "type": "active"
+            }
+          },
+          "approved_by": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.EmergencyMaintenance.approved_by",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.EmergencyMaintenance",
+        "aliases": [
+          "긴급정비",
+          "라인 정지 정비"
+        ]
+      },
+      "linkTypes": [],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "MaintenanceRequest": {
+      "objectType": {
+        "apiName": "MaintenanceRequest",
+        "displayName": "정비 요청",
+        "pluralDisplayName": "정비 요청",
+        "description": "설비 자산에 대한 정비를 신청한 기록. 처리 중(OPEN, APPROVED)과 종료(REJECTED, DONE) 상태가 있다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "request_id",
+        "titleProperty": "request_id",
+        "properties": {
+          "request_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceRequest.request_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "requested_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceRequest.requested_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "reason": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceRequest.reason",
+            "status": {
+              "type": "active"
+            }
+          },
+          "estimated_cost_krw": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceRequest.estimated_cost_krw",
+            "status": {
+              "type": "active"
+            }
+          },
+          "status": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceRequest.status",
+            "status": {
+              "type": "active"
+            }
+          },
+          "asset_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceRequest.asset_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "requested_by": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceRequest.requested_by",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.MaintenanceRequest",
+        "aliases": [
+          "정비요청",
+          "정비 신청",
+          "maintenance request",
+          "요청"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "requestOnAsset",
+          "displayName": "정비 요청은 자산에 대한 것이다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Asset",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "asset_id",
+          "linkTypeRid": "ri.tutorial.main.link-type.request_on_asset"
+        },
+        {
+          "apiName": "requestBy",
+          "displayName": "정비 요청은 직원이 등록한다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Employee",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "requested_by",
+          "linkTypeRid": "ri.tutorial.main.link-type.request_by"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "MaintenanceApproval": {
+      "objectType": {
+        "apiName": "MaintenanceApproval",
+        "displayName": "정비 승인",
+        "pluralDisplayName": "정비 승인",
+        "description": "일정 비용 이상의 정비를 공장장이 허가하는 일. 작업 전 승인이 원칙이고 긴급 정비는 사후 승인할 수 있다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "order_id",
+        "titleProperty": "order_id",
+        "properties": {
+          "order_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceApproval.order_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "approved_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceApproval.approved_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "approved_order_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.MaintenanceApproval.approved_order_id",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.MaintenanceApproval",
+        "aliases": [
+          "승인",
+          "사후 승인",
+          "approval"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "approvalOfOrder",
+          "displayName": "정비 승인은 정비 작업에 대한 것이다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "MaintenanceOrder",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "approved_order_id",
+          "linkTypeRid": "ri.tutorial.main.link-type.approval_of_order"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "Department": {
+      "objectType": {
+        "apiName": "Department",
+        "displayName": "부서",
+        "pluralDisplayName": "부서",
+        "description": "직원이 소속된 조직 단위. 공장 소속 부서(생산팀, 품질팀, 설비관리팀, 공장장실)와 본사 부서가 있다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "dept_code",
+        "titleProperty": "dept_name",
+        "properties": {
+          "dept_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Department.dept_code",
+            "status": {
+              "type": "active"
+            }
+          },
+          "dept_name": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Department.dept_name",
+            "status": {
+              "type": "active"
+            }
+          },
+          "factory_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Department.factory_code",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Department",
+        "aliases": [
+          "팀",
+          "조직",
+          "department"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "employeeInDepartmentInverse",
+          "displayName": "부서의 직원",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Employee",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.employee_in_department"
+        },
+        {
+          "apiName": "departmentInFactory",
+          "displayName": "부서는 공장에 있다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Factory",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "factory_code",
+          "linkTypeRid": "ri.tutorial.main.link-type.department_in_factory"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "Employee": {
+      "objectType": {
+        "apiName": "Employee",
+        "displayName": "직원",
+        "pluralDisplayName": "직원",
+        "description": "회사에 소속된 사람. 작업자, 엔지니어, 검사원, 팀장, 공장장 등의 역할을 가진다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "emp_id",
+        "titleProperty": "emp_id",
+        "properties": {
+          "emp_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Employee.emp_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "role": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Employee.role",
+            "status": {
+              "type": "active"
+            }
+          },
+          "dept_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Employee.dept_code",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Employee",
+        "aliases": [
+          "사원",
+          "담당자",
+          "요청자",
+          "검사자",
+          "employee"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "requestByInverse",
+          "displayName": "직원이 등록한 정비 요청",
+          "status": "ACTIVE",
+          "objectTypeApiName": "MaintenanceRequest",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.request_by"
+        },
+        {
+          "apiName": "orderRequestedByInverse",
+          "displayName": "직원이 요청한 정비 작업",
+          "status": "ACTIVE",
+          "objectTypeApiName": "MaintenanceOrder",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.order_requested_by"
+        },
+        {
+          "apiName": "employeeInDepartment",
+          "displayName": "직원은 부서에 소속된다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Department",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "dept_code",
+          "linkTypeRid": "ri.tutorial.main.link-type.employee_in_department"
+        },
+        {
+          "apiName": "inspectedByInverse",
+          "displayName": "직원이 한 검사",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Inspection",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.inspected_by"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "PlantManager": {
+      "objectType": {
+        "apiName": "PlantManager",
+        "displayName": "공장장",
+        "pluralDisplayName": "공장장",
+        "description": "공장을 책임지는 직원. 정비 승인 권한을 가진다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "emp_id",
+        "titleProperty": "emp_id",
+        "properties": {
+          "emp_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.PlantManager.emp_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "role": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.PlantManager.role",
+            "status": {
+              "type": "active"
+            }
+          },
+          "dept_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.PlantManager.dept_code",
+            "status": {
+              "type": "active"
+            }
+          },
+          "factory_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.PlantManager.factory_code",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.PlantManager",
+        "aliases": [
+          "plant manager",
+          "승인권자"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "orderApprovedByInverse",
+          "displayName": "공장장이 승인한 정비 작업",
+          "status": "ACTIVE",
+          "objectTypeApiName": "MaintenanceOrder",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.order_approved_by"
+        },
+        {
+          "apiName": "plantManagerOf",
+          "displayName": "공장장은 공장을 책임진다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Factory",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "factory_code",
+          "linkTypeRid": "ri.tutorial.main.link-type.plant_manager_of"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "Factory": {
+      "objectType": {
+        "apiName": "Factory",
+        "displayName": "공장",
+        "pluralDisplayName": "공장",
+        "description": "제품을 생산하는 사업장. 평택, 구미, 창원 세 곳이 있다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "factory_code",
+        "titleProperty": "factory_name",
+        "properties": {
+          "factory_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Factory.factory_code",
+            "status": {
+              "type": "active"
+            }
+          },
+          "factory_name": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Factory.factory_name",
+            "status": {
+              "type": "active"
+            }
+          },
+          "region": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Factory.region",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Factory",
+        "aliases": [
+          "plant",
+          "사업장"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "departmentInFactoryInverse",
+          "displayName": "공장의 부서",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Department",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.department_in_factory"
+        },
+        {
+          "apiName": "plantManagerOfInverse",
+          "displayName": "공장의 공장장",
+          "status": "ACTIVE",
+          "objectTypeApiName": "PlantManager",
+          "cardinality": "ONE",
+          "linkTypeRid": "ri.tutorial.main.link-type.plant_manager_of"
+        },
+        {
+          "apiName": "lineInFactoryInverse",
+          "displayName": "공장의 라인",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Line",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.line_in_factory"
+        },
+        {
+          "apiName": "assetInFactoryInverse",
+          "displayName": "공장의 자산",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Asset",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.asset_in_factory"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "Line": {
+      "objectType": {
+        "apiName": "Line",
+        "displayName": "라인",
+        "pluralDisplayName": "라인",
+        "description": "공장 안에서 한 종류의 공정을 연속으로 수행하는 설비 묶음. 생산 라인이라고도 한다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "line_id",
+        "titleProperty": "line_name",
+        "properties": {
+          "line_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Line.line_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "line_name": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Line.line_name",
+            "status": {
+              "type": "active"
+            }
+          },
+          "factory_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Line.factory_code",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Line",
+        "aliases": [
+          "생산라인",
+          "생산 라인",
+          "line"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "lineInFactory",
+          "displayName": "라인은 공장에 있다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Factory",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "factory_code",
+          "linkTypeRid": "ri.tutorial.main.link-type.line_in_factory"
+        },
+        {
+          "apiName": "equipmentOnLineInverse",
+          "displayName": "라인의 설비",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Equipment",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.equipment_on_line"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "Equipment": {
+      "objectType": {
+        "apiName": "Equipment",
+        "displayName": "설비",
+        "pluralDisplayName": "설비",
+        "description": "MES에 등록된 생산 설비. 생산과 품질 업무에서 설비를 가리키는 단위이며, 설비를 교체해도 같은 설비로 본다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "equipment_id",
+        "titleProperty": "equipment_id",
+        "properties": {
+          "equipment_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Equipment.equipment_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "equipment_type": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Equipment.equipment_type",
+            "status": {
+              "type": "active"
+            }
+          },
+          "model": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Equipment.model",
+            "status": {
+              "type": "active"
+            }
+          },
+          "installed_on": {
+            "dataType": {
+              "type": "date"
+            },
+            "rid": "ri.tutorial.main.property.Equipment.installed_on",
+            "status": {
+              "type": "active"
+            }
+          },
+          "line_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Equipment.line_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "current_asset_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Equipment.current_asset_id",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Equipment",
+        "aliases": [
+          "equipment",
+          "기계",
+          "장비",
+          "생산설비",
+          "설비 ID"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "equipmentOnLine",
+          "displayName": "설비는 라인에 설치된다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Line",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "line_id",
+          "linkTypeRid": "ri.tutorial.main.link-type.equipment_on_line"
+        },
+        {
+          "apiName": "lotProducedByInverse",
+          "displayName": "설비의 생산 LOT",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Lot",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.lot_produced_by"
+        },
+        {
+          "apiName": "equipmentCurrentAsset",
+          "displayName": "설비의 현재 자산",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Asset",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "current_asset_id",
+          "linkTypeRid": "ri.tutorial.main.link-type.equipment_current_asset"
+        },
+        {
+          "apiName": "equipmentPastAsset",
+          "displayName": "설비의 과거 자산",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Asset",
+          "cardinality": "MANY",
+          "foreignKeyPropertyApiName": null,
+          "linkTypeRid": "ri.tutorial.main.link-type.equipment_past_asset"
+        },
+        {
+          "apiName": "replacementOfEquipmentInverse",
+          "displayName": "설비의 교체 이력",
+          "status": "ACTIVE",
+          "objectTypeApiName": "EquipmentReplacement",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.replacement_of_equipment"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "EquipmentReplacement": {
+      "objectType": {
+        "apiName": "EquipmentReplacement",
+        "displayName": "설비 교체",
+        "pluralDisplayName": "설비 교체",
+        "description": "노후·고장 등으로 설비의 실물을 새것으로 바꾸는 일. 설비는 유지되고 자산은 새로 발급되며, 교체 내역은 자산 비고와 설비 교체 공지에 기록한다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "asset_id",
+        "titleProperty": "asset_id",
+        "properties": {
+          "asset_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.EquipmentReplacement.asset_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "remark": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.EquipmentReplacement.remark",
+            "status": {
+              "type": "active"
+            }
+          },
+          "equipment_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.EquipmentReplacement.equipment_id",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.EquipmentReplacement",
+        "aliases": [
+          "교체",
+          "replacement",
+          "설비교체"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "replacementOfEquipment",
+          "displayName": "설비 교체는 설비에 일어난다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Equipment",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "equipment_id",
+          "linkTypeRid": "ri.tutorial.main.link-type.replacement_of_equipment"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "Product": {
+      "objectType": {
+        "apiName": "Product",
+        "displayName": "제품",
+        "pluralDisplayName": "제품",
+        "description": "회사가 생산해 판매하는 품목.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "product_code",
+        "titleProperty": "product_name",
+        "properties": {
+          "product_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Product.product_code",
+            "status": {
+              "type": "active"
+            }
+          },
+          "product_name": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Product.product_name",
+            "status": {
+              "type": "active"
+            }
+          },
+          "category": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Product.category",
+            "status": {
+              "type": "active"
+            }
+          },
+          "unit_price": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.Product.unit_price",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Product",
+        "aliases": [
+          "품목",
+          "product",
+          "품번"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "lotOfProductInverse",
+          "displayName": "제품의 LOT",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Lot",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.lot_of_product"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "Lot": {
+      "objectType": {
+        "apiName": "Lot",
+        "displayName": "LOT",
+        "pluralDisplayName": "LOT",
+        "description": "같은 설비에서 같은 제품을 연속 생산한 단위. 생산 실적과 검사를 잇는 기준 단위다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "lot_no",
+        "titleProperty": "lot_no",
+        "properties": {
+          "lot_no": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Lot.lot_no",
+            "status": {
+              "type": "active"
+            }
+          },
+          "shift": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Lot.shift",
+            "status": {
+              "type": "active"
+            }
+          },
+          "started_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.Lot.started_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "ended_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.Lot.ended_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "qty_produced": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.Lot.qty_produced",
+            "status": {
+              "type": "active"
+            }
+          },
+          "qty_defect_reported": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.Lot.qty_defect_reported",
+            "status": {
+              "type": "active"
+            }
+          },
+          "equipment_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Lot.equipment_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "product_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Lot.product_code",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Lot",
+        "aliases": [
+          "로트",
+          "lot",
+          "생산 실적",
+          "생산실적",
+          "생산 이벤트",
+          "LOT 번호"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "lotProducedBy",
+          "displayName": "LOT은 설비에서 생산된다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Equipment",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "equipment_id",
+          "linkTypeRid": "ri.tutorial.main.link-type.lot_produced_by"
+        },
+        {
+          "apiName": "lotOfProduct",
+          "displayName": "LOT은 제품을 생산한다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Product",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "product_code",
+          "linkTypeRid": "ri.tutorial.main.link-type.lot_of_product"
+        },
+        {
+          "apiName": "inspectionOfLotInverse",
+          "displayName": "LOT의 검사",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Inspection",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.inspection_of_lot"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "Inspection": {
+      "objectType": {
+        "apiName": "Inspection",
+        "displayName": "검사",
+        "pluralDisplayName": "검사",
+        "description": "LOT에서 표본을 추출해 합격(PASS)·불합격(FAIL)을 판정하는 활동.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "inspection_id",
+        "titleProperty": "inspection_id",
+        "properties": {
+          "inspection_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Inspection.inspection_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "inspected_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.Inspection.inspected_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "sample_qty": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.Inspection.sample_qty",
+            "status": {
+              "type": "active"
+            }
+          },
+          "result": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Inspection.result",
+            "status": {
+              "type": "active"
+            }
+          },
+          "is_reinspection": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.Inspection.is_reinspection",
+            "status": {
+              "type": "active"
+            }
+          },
+          "is_valid": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.Inspection.is_valid",
+            "status": {
+              "type": "active"
+            }
+          },
+          "invalid_reason": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Inspection.invalid_reason",
+            "status": {
+              "type": "active"
+            }
+          },
+          "lot_no": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Inspection.lot_no",
+            "status": {
+              "type": "active"
+            }
+          },
+          "inspector_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Inspection.inspector_id",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Inspection",
+        "aliases": [
+          "inspection",
+          "품질 검사",
+          "출하 검사"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "inspectionOfLot",
+          "displayName": "검사는 LOT을 대상으로 한다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Lot",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "lot_no",
+          "linkTypeRid": "ri.tutorial.main.link-type.inspection_of_lot"
+        },
+        {
+          "apiName": "reinspectionOfInverse",
+          "displayName": "검사의 재검사",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Reinspection",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.reinspection_of"
+        },
+        {
+          "apiName": "defectFoundInInverse",
+          "displayName": "검사에서 발견한 불량",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Defect",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.defect_found_in"
+        },
+        {
+          "apiName": "inspectedBy",
+          "displayName": "검사는 검사원이 한다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Employee",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "inspector_id",
+          "linkTypeRid": "ri.tutorial.main.link-type.inspected_by"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "InitialInspection": {
+      "objectType": {
+        "apiName": "InitialInspection",
+        "displayName": "최초 검사",
+        "pluralDisplayName": "최초 검사",
+        "description": "한 LOT에 대한 첫 번째 검사.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "inspection_id",
+        "titleProperty": "inspection_id",
+        "properties": {
+          "inspection_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.InitialInspection.inspection_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "inspected_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.InitialInspection.inspected_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "sample_qty": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.InitialInspection.sample_qty",
+            "status": {
+              "type": "active"
+            }
+          },
+          "result": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.InitialInspection.result",
+            "status": {
+              "type": "active"
+            }
+          },
+          "is_reinspection": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.InitialInspection.is_reinspection",
+            "status": {
+              "type": "active"
+            }
+          },
+          "is_valid": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.InitialInspection.is_valid",
+            "status": {
+              "type": "active"
+            }
+          },
+          "invalid_reason": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.InitialInspection.invalid_reason",
+            "status": {
+              "type": "active"
+            }
+          },
+          "lot_no": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.InitialInspection.lot_no",
+            "status": {
+              "type": "active"
+            }
+          },
+          "inspector_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.InitialInspection.inspector_id",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.InitialInspection",
+        "aliases": [
+          "첫 검사",
+          "1차 검사"
+        ]
+      },
+      "linkTypes": [],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "Reinspection": {
+      "objectType": {
+        "apiName": "Reinspection",
+        "displayName": "재검사",
+        "pluralDisplayName": "재검사",
+        "description": "불합격 LOT을 수리·선별한 뒤 다시 검사하는 것. 원래 검사를 가리킨다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "inspection_id",
+        "titleProperty": "inspection_id",
+        "properties": {
+          "inspection_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Reinspection.inspection_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "inspected_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.Reinspection.inspected_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "sample_qty": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.Reinspection.sample_qty",
+            "status": {
+              "type": "active"
+            }
+          },
+          "result": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Reinspection.result",
+            "status": {
+              "type": "active"
+            }
+          },
+          "is_reinspection": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.Reinspection.is_reinspection",
+            "status": {
+              "type": "active"
+            }
+          },
+          "is_valid": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.Reinspection.is_valid",
+            "status": {
+              "type": "active"
+            }
+          },
+          "invalid_reason": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Reinspection.invalid_reason",
+            "status": {
+              "type": "active"
+            }
+          },
+          "lot_no": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Reinspection.lot_no",
+            "status": {
+              "type": "active"
+            }
+          },
+          "inspector_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Reinspection.inspector_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "original_inspection_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Reinspection.original_inspection_id",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Reinspection",
+        "aliases": [
+          "reinspection",
+          "재판정"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "reinspectionOf",
+          "displayName": "재검사는 원래 검사를 다시 한 것이다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Inspection",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "original_inspection_id",
+          "linkTypeRid": "ri.tutorial.main.link-type.reinspection_of"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "InvalidInspection": {
+      "objectType": {
+        "apiName": "InvalidInspection",
+        "displayName": "무효 검사",
+        "pluralDisplayName": "무효 검사",
+        "description": "측정기 교정 만료 등 검사 조건을 충족하지 못해 결과를 인정하지 않는 검사.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "inspection_id",
+        "titleProperty": "inspection_id",
+        "properties": {
+          "inspection_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.InvalidInspection.inspection_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "inspected_at": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "rid": "ri.tutorial.main.property.InvalidInspection.inspected_at",
+            "status": {
+              "type": "active"
+            }
+          },
+          "sample_qty": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.InvalidInspection.sample_qty",
+            "status": {
+              "type": "active"
+            }
+          },
+          "result": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.InvalidInspection.result",
+            "status": {
+              "type": "active"
+            }
+          },
+          "is_reinspection": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.InvalidInspection.is_reinspection",
+            "status": {
+              "type": "active"
+            }
+          },
+          "is_valid": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "rid": "ri.tutorial.main.property.InvalidInspection.is_valid",
+            "status": {
+              "type": "active"
+            }
+          },
+          "invalid_reason": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.InvalidInspection.invalid_reason",
+            "status": {
+              "type": "active"
+            }
+          },
+          "lot_no": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.InvalidInspection.lot_no",
+            "status": {
+              "type": "active"
+            }
+          },
+          "inspector_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.InvalidInspection.inspector_id",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.InvalidInspection",
+        "aliases": [
+          "무효 처리 검사",
+          "invalid inspection"
+        ]
+      },
+      "linkTypes": [],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "Defect": {
+      "objectType": {
+        "apiName": "Defect",
+        "displayName": "불량",
+        "pluralDisplayName": "불량",
+        "description": "검사에서 발견한 결함. 불량 코드와 수량으로 기록한다.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "defect_id",
+        "titleProperty": "defect_id",
+        "properties": {
+          "defect_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Defect.defect_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "defect_qty": {
+            "dataType": {
+              "type": "integer"
+            },
+            "rid": "ri.tutorial.main.property.Defect.defect_qty",
+            "status": {
+              "type": "active"
+            }
+          },
+          "inspection_id": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Defect.inspection_id",
+            "status": {
+              "type": "active"
+            }
+          },
+          "defect_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.Defect.defect_code",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.Defect",
+        "aliases": [
+          "defect",
+          "결함"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "defectFoundIn",
+          "displayName": "불량은 검사에서 발견된다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Inspection",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "inspection_id",
+          "linkTypeRid": "ri.tutorial.main.link-type.defect_found_in"
+        },
+        {
+          "apiName": "defectHasCode",
+          "displayName": "불량은 불량 코드로 분류된다",
+          "status": "ACTIVE",
+          "objectTypeApiName": "DefectCode",
+          "cardinality": "ONE",
+          "foreignKeyPropertyApiName": "defect_code",
+          "linkTypeRid": "ri.tutorial.main.link-type.defect_has_code"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    },
+    "DefectCode": {
+      "objectType": {
+        "apiName": "DefectCode",
+        "displayName": "불량 코드",
+        "pluralDisplayName": "불량 코드",
+        "description": "불량의 종류를 나타내는 코드. D01 치수불량, D02 외관불량, D03 기능불량, D04 용접불량, D05 도장불량, D06 이물질.",
+        "status": "ACTIVE",
+        "icon": {
+          "type": "blueprint",
+          "name": "cube",
+          "color": "#4C90F0"
+        },
+        "primaryKey": "defect_code",
+        "titleProperty": "defect_name",
+        "properties": {
+          "defect_code": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.DefectCode.defect_code",
+            "status": {
+              "type": "active"
+            }
+          },
+          "defect_name": {
+            "dataType": {
+              "type": "string"
+            },
+            "rid": "ri.tutorial.main.property.DefectCode.defect_name",
+            "status": {
+              "type": "active"
+            }
+          }
+        },
+        "rid": "ri.tutorial.main.object-type.DefectCode",
+        "aliases": [
+          "불량 유형",
+          "불량유형",
+          "defect code"
+        ]
+      },
+      "linkTypes": [
+        {
+          "apiName": "defectHasCodeInverse",
+          "displayName": "코드별 불량",
+          "status": "ACTIVE",
+          "objectTypeApiName": "Defect",
+          "cardinality": "MANY",
+          "linkTypeRid": "ri.tutorial.main.link-type.defect_has_code"
+        }
+      ],
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "sharedPropertyTypeMapping": {}
+    }
+  },
+  "actionTypes": {
+    "create-maintenance-request": {
+      "apiName": "create-maintenance-request",
+      "description": "설비 정비를 요청하는 기록을 새로 만든다. 요청자는 실행하는 사람, 요청 시각은 실행 시각으로 기록한다.",
+      "displayName": "정비 요청 등록",
+      "status": "ACTIVE",
+      "parameters": {
+        "asset_id": {
+          "displayName": "asset_id",
+          "description": "정비할 자산의 ERP 자산번호(EQ-xxxxxx). 설비 ID(E-xxx)가 아니다",
+          "dataType": {
+            "type": "object",
+            "objectApiName": "Asset",
+            "objectTypeApiName": "Asset"
+          },
+          "required": true
+        },
+        "reason": {
+          "displayName": "reason",
+          "description": "요청 사유",
+          "dataType": {
+            "type": "string"
+          },
+          "required": true
+        },
+        "estimated_cost_krw": {
+          "displayName": "estimated_cost_krw",
+          "description": "예상 비용(원)",
+          "dataType": {
+            "type": "integer"
+          },
+          "required": true
+        }
+      },
+      "rid": "ri.tutorial.main.action-type.CreateMaintenanceRequest",
+      "operations": [
+        {
+          "type": "createObject",
+          "objectTypeApiName": "MaintenanceRequest"
+        }
+      ],
+      "toolDescription": "정비 요청 등록: 설비 정비를 요청하는 기록을 새로 만든다. 요청자는 실행하는 사람, 요청 시각은 실행 시각으로 기록한다. 실행할 때 규칙을 직접 판정해, 다음 규칙을 어기면 기록하지 않고 이유를 돌려준다: R-10 설비 식별자 기준, R-08 정비 요청 권한, R-07 중복 정비 요청 금지. 다음 규칙은 기록한 뒤 알린다: R-04 정비 비용 승인 기준."
+    }
+  },
+  "actionTypesFullMetadata": {
+    "create-maintenance-request": {
+      "actionType": {
+        "apiName": "create-maintenance-request",
+        "description": "설비 정비를 요청하는 기록을 새로 만든다. 요청자는 실행하는 사람, 요청 시각은 실행 시각으로 기록한다.",
+        "displayName": "정비 요청 등록",
+        "status": "ACTIVE",
+        "parameters": {
+          "asset_id": {
+            "displayName": "asset_id",
+            "description": "정비할 자산의 ERP 자산번호(EQ-xxxxxx). 설비 ID(E-xxx)가 아니다",
+            "dataType": {
+              "type": "object",
+              "objectApiName": "Asset",
+              "objectTypeApiName": "Asset"
+            },
+            "required": true
+          },
+          "reason": {
+            "displayName": "reason",
+            "description": "요청 사유",
+            "dataType": {
+              "type": "string"
+            },
+            "required": true
+          },
+          "estimated_cost_krw": {
+            "displayName": "estimated_cost_krw",
+            "description": "예상 비용(원)",
+            "dataType": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        },
+        "rid": "ri.tutorial.main.action-type.CreateMaintenanceRequest",
+        "operations": [
+          {
+            "type": "createObject",
+            "objectTypeApiName": "MaintenanceRequest"
+          }
+        ],
+        "toolDescription": "정비 요청 등록: 설비 정비를 요청하는 기록을 새로 만든다. 요청자는 실행하는 사람, 요청 시각은 실행 시각으로 기록한다. 실행할 때 규칙을 직접 판정해, 다음 규칙을 어기면 기록하지 않고 이유를 돌려준다: R-10 설비 식별자 기준, R-08 정비 요청 권한, R-07 중복 정비 요청 금지. 다음 규칙은 기록한 뒤 알린다: R-04 정비 비용 승인 기준."
+      },
+      "fullLogicRules": [
+        {
+          "type": "createObject",
+          "objectTypeApiName": "MaintenanceRequest",
+          "propertyArguments": {
+            "asset_id": {
+              "type": "parameterId",
+              "parameterId": "asset_id"
+            },
+            "reason": {
+              "type": "parameterId",
+              "parameterId": "reason"
+            },
+            "estimated_cost_krw": {
+              "type": "parameterId",
+              "parameterId": "estimated_cost_krw"
+            },
+            "requested_by": {
+              "type": "currentUser"
+            },
+            "requested_at": {
+              "type": "currentTime"
+            },
+            "status": {
+              "type": "staticValue",
+              "value": "OPEN"
+            },
+            "request_id": {
+              "type": "uniqueIdentifier"
+            }
+          },
+          "structPropertyArguments": {}
+        }
+      ]
+    }
+  },
+  "queryTypes": {
+    "productionQuantity": {
+      "apiName": "productionQuantity",
+      "description": "생산 수량: 기간 안에 시작한 LOT의 완성 수량 합계. 생산 실적 보고의 공장별 생산 수량이 이 값이다.",
+      "displayName": "생산 수량",
+      "parameters": {
+        "period": {
+          "description": "기간 (예: 2026-11)",
+          "dataType": {
+            "type": "string"
+          },
+          "required": true
+        },
+        "by": {
+          "description": "차원 (equipment, line, factory, product)",
+          "dataType": {
+            "type": "string"
+          },
+          "required": false
+        }
+      },
+      "output": {
+        "type": "double"
+      },
+      "rid": "ri.tutorial.main.query.ProductionQuantity",
+      "version": "1.0.0",
+      "typeReferences": {}
+    },
+    "fieldDefectRate": {
+      "apiName": "fieldDefectRate",
+      "description": "현장 불량률: 생산 현장이 교대조 종료 시 집계한 불량 수량을 생산 수량으로 나눈 값. 공정 관리용 참고 지표이며 공식 불량률이 아니다.",
+      "displayName": "현장 불량률",
+      "parameters": {
+        "period": {
+          "description": "기간 (예: 2026-11)",
+          "dataType": {
+            "type": "string"
+          },
+          "required": true
+        },
+        "by": {
+          "description": "차원 (equipment, line, factory)",
+          "dataType": {
+            "type": "string"
+          },
+          "required": false
+        }
+      },
+      "output": {
+        "type": "double"
+      },
+      "rid": "ri.tutorial.main.query.FieldDefectRate",
+      "version": "1.0.0",
+      "typeReferences": {}
+    },
+    "officialDefectRate": {
+      "apiName": "officialDefectRate",
+      "description": "공식 불량률: 품질관리부 산정 기준으로 계산한 설비 불량률. 경영 보고와 설비 평가에 쓰는 유일한 불량률이다.",
+      "displayName": "공식 불량률",
+      "parameters": {
+        "period": {
+          "description": "기간 (예: 2026-11)",
+          "dataType": {
+            "type": "string"
+          },
+          "required": true
+        },
+        "by": {
+          "description": "차원 (equipment, line, factory)",
+          "dataType": {
+            "type": "string"
+          },
+          "required": false
+        }
+      },
+      "output": {
+        "type": "double"
+      },
+      "rid": "ri.tutorial.main.query.OfficialDefectRate",
+      "version": "2.0.0",
+      "typeReferences": {}
+    }
+  },
+  "interfaceTypes": {},
+  "sharedPropertyTypes": {},
+  "valueTypes": {}
+}

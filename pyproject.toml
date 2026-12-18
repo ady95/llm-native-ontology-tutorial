@@ -15,6 +15,7 @@ dependencies = [
 [project.optional-dependencies]
 agent = ["langgraph>=1.0", "langchain-openai>=1.0"]
 mcp = ["mcp>=1.9", "langchain-mcp-adapters>=0.1"]
+foundry = ["foundry-platform-sdk>=1.118"]   # 33장: 공개 Ontology API 모델 비교용. Foundry에 접속하지 않는다
 rdf = ["rdflib>=7.6", "owlrl>=7.6", "owlready2>=0.51", "pyshacl>=0.40"]
 
 dev = ["pytest>=8"]
