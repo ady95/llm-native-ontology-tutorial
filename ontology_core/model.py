@@ -295,6 +295,50 @@ class Action(Strict):
         return self.creates or self.updates
 
 
+class State(Strict):
+    id: str = Field(pattern=r"^[A-Z][A-Z_]*$", description="상태 값 (상태 열에 들어가는 값)")
+    name: str
+    final: bool = Field(default=False, description="끝 상태. 여기서 나가는 전이가 없다")
+    note: str | None = None
+
+
+class Transition(Strict):
+    """상태 전이 하나. 행동(action)이 바꾸거나, 이 온톨로지 밖의 시스템(external)이 바꾼다 (36장)."""
+    model_config = ConfigDict(extra="forbid", frozen=True, populate_by_name=True)
+    action: str | None = Field(default=None, description="이 전이를 일으키는 행동 ID")
+    external: str | None = Field(default=None, description="행동이 아니라 바깥 시스템이 바꾸는 전이의 설명")
+    from_: list[str] = Field(default_factory=list, alias="from", description="전이 전 상태. 비우면 새 기록")
+    to: str | None = Field(default=None, description="전이 뒤 상태. 비우면 상태를 바꾸지 않는 행동")
+
+    @model_validator(mode="after")
+    def action_or_external(self):
+        if bool(self.action) == bool(self.external):
+            raise ValueError("전이에는 action과 external 중 하나만 적습니다")
+        return self
+
+
+class Task(Strict):
+    """알리는 규칙이 걸리면 만드는 할 일 (부수 효과, 36장). 담당자는 SQL로 정한다."""
+    id: str = Field(pattern=r"^[A-Z][A-Za-z0-9]+$")
+    name: str
+    when_rule: str = Field(description="행동 결과에 이 알리는 규칙이 나오면 할 일을 만든다")
+    assignee: str = Field(description="담당자 직원 ID를 돌려주는 SQL. 대상 기록은 t")
+    closed_by: list[str] = Field(min_length=1, description="이 할 일을 닫는 행동 ID")
+
+
+class Workflow(Strict):
+    """한 개념의 상태 전이 정의 (36장). 행동의 상태 조건(requires)과 set의 상태 값은 이 정의와 맞아야 한다."""
+    id: str = Field(pattern=r"^[A-Z][A-Za-z0-9]+$")
+    name: str
+    statement: str = Field(min_length=10)
+    concept: str
+    state: str = Field(pattern=SQL_NAME, description="상태 열 이름 (sem 뷰)")
+    states: list[State] = Field(min_length=2)
+    transitions: list[Transition] = Field(min_length=1)
+    tasks: list[Task] = Field(default_factory=list)
+    source: str
+
+
 class MetricFile(Strict):
     owner: str
     metrics: list[Metric]
@@ -308,6 +352,11 @@ class RuleFile(Strict):
 class ActionFile(Strict):
     owner: str
     actions: list[Action]
+
+
+class WorkflowFile(Strict):
+    owner: str
+    workflows: list[Workflow]
 
 
 class MappingFile(Strict):
@@ -345,6 +394,7 @@ class Ontology(Strict):
     metrics: dict[str, Metric] = Field(default_factory=dict)
     rules: dict[str, Rule] = Field(default_factory=dict)
     actions: dict[str, Action] = Field(default_factory=dict)
+    workflows: dict[str, Workflow] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def check_references(self):
@@ -380,6 +430,7 @@ class Ontology(Strict):
         errors += self._check_mappings()
         errors += self._check_metrics_and_rules()
         errors += self._check_actions()
+        errors += self._check_workflows()
         if errors:
             raise ValueError("\n".join(errors))
         return self
@@ -508,6 +559,73 @@ class Ontology(Strict):
             for rid, why in a.skip.items():
                 if len(why.strip()) < 5:
                     errors.append(f"행동 {a.id}: 규칙 {rid}을(를) 판정하지 않는 이유를 적어야 합니다")
+        return errors
+
+    def workflow_of(self, action_id: str) -> tuple[Workflow, Transition] | None:
+        for w in self.workflows.values():
+            for t in w.transitions:
+                if t.action == action_id:
+                    return w, t
+        return None
+
+    def _check_workflows(self) -> list[str]:
+        errors = []
+        for w in self.workflows.values():
+            if w.concept not in self.concepts:
+                errors.append(f"흐름 {w.id}: 개념 {w.concept}이(가) 없습니다")
+                continue
+            if w.state not in self.writable(w.concept):
+                errors.append(f"흐름 {w.id}: 상태 열 {w.state}은(는) {w.concept}에 쓸 수 있는 열이 아닙니다")
+            states = {s.id: s for s in w.states}
+            if len(states) != len(w.states):
+                errors.append(f"흐름 {w.id}: 같은 상태가 두 번 있습니다")
+            seen = []
+            for t in w.transitions:
+                label = t.action or t.external
+                for x in [*t.from_, *([t.to] if t.to else [])]:
+                    if x not in states:
+                        errors.append(f"흐름 {w.id}: {label}의 상태 {x}이(가) states에 없습니다")
+                for x in t.from_:
+                    if x in states and states[x].final:
+                        errors.append(f"흐름 {w.id}: 끝 상태 {x}에서 나가는 전이 {label}이(가) 있습니다")
+                if not t.action:
+                    continue
+                a = self.actions.get(t.action)
+                if not a:
+                    errors.append(f"흐름 {w.id}: 행동 {t.action}이(가) 없습니다")
+                    continue
+                seen.append(a.id)
+                if a.target != w.concept:
+                    errors.append(f"흐름 {w.id}: 행동 {a.id}의 대상 {a.target}이(가) {w.concept}가 아닙니다")
+                if a.set.get(w.state) != t.to:
+                    errors.append(f"흐름 {w.id}: 행동 {a.id}의 set.{w.state}({a.set.get(w.state)})이(가) 전이 뒤 상태 {t.to}와 다릅니다")
+                if a.creates and t.from_:
+                    errors.append(f"흐름 {w.id}: 만드는 행동 {a.id}에는 전이 전 상태가 없어야 합니다")
+                if a.updates:
+                    # 행동의 상태 조건이 전이 전 상태와 같은지 본다. t.status = 'X' 또는 t.status IN ('X', 'Y')
+                    pat = re.compile(rf"^\s*t\.{w.state}\s*(?:=\s*'([A-Z_]+)'|IN\s*\(([^)]*)\))\s*$", re.I)
+                    found = None
+                    for r in a.requires:
+                        m = pat.match(r.condition)
+                        if m:
+                            found = {m.group(1)} if m.group(1) else set(re.findall(r"'([A-Z_]+)'", m.group(2)))
+                    if found != set(t.from_):
+                        errors.append(f"흐름 {w.id}: 행동 {a.id}의 상태 조건 {sorted(found or [])}이(가) "
+                                      f"전이 전 상태 {sorted(t.from_)}와 다릅니다")
+                # 행동별 실행 권한: 상태를 바꾸는 행동마다 권한 규칙(permission)이 block에 하나 이상 있어야 한다
+                if not any(self.rules[r].kind == "permission" for r in a.block if r in self.rules):
+                    errors.append(f"흐름 {w.id}: 행동 {a.id}의 block에 권한 규칙(permission)이 없습니다")
+            for a in self.actions.values():
+                if a.target == w.concept and a.id not in seen:
+                    errors.append(f"흐름 {w.id}: {w.concept}을(를) 바꾸는 행동 {a.id}이(가) 전이에 없습니다")
+            for x in {x for x in seen if seen.count(x) > 1}:
+                errors.append(f"흐름 {w.id}: 행동 {x}이(가) 전이에 두 번 있습니다")
+            for k in w.tasks:
+                if not any(k.when_rule in self.actions[x].notify for x in seen):
+                    errors.append(f"흐름 {w.id}: 할 일 {k.id}의 규칙 {k.when_rule}을(를) 알리는 행동이 없습니다")
+                for x in k.closed_by:
+                    if x not in seen:
+                        errors.append(f"흐름 {w.id}: 할 일 {k.id}을(를) 닫는 행동 {x}이(가) 전이에 없습니다")
         return errors
 
     def _path_errors(self, start: str, path: list[str]) -> list[str]:

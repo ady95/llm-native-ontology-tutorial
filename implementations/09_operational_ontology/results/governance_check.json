@@ -1,0 +1,58 @@
+{
+  "ontology_version": "0.7.0",
+  "measured_at": "2026-12-18T23:46:26",
+  "h9": {
+    "combinations": 924,
+    "employees": 44,
+    "requests": 7,
+    "allowed": 29,
+    "mismatches": 0,
+    "examples": [],
+    "fake_actor": [
+      "invalid",
+      "invalid",
+      "invalid"
+    ]
+  },
+  "h10": {
+    "same_key_sequential": {
+      "first": "done",
+      "second_duplicate": true,
+      "appended": 1
+    },
+    "no_key_sequential": {
+      "appended": 2
+    },
+    "concurrent_lock": {
+      "trials": 20,
+      "same_key_twice_applied": 0,
+      "same_key_errors": 0,
+      "approve_and_reject_both_done": 0,
+      "two_requests_same_asset": 0
+    },
+    "concurrent_nolock": {
+      "trials": 20,
+      "same_key_twice_applied": 0,
+      "same_key_errors": 20,
+      "approve_and_reject_both_done": 20,
+      "two_requests_same_asset": 20
+    }
+  },
+  "failure": {
+    "before_log": {
+      "changed": 0,
+      "logs_added": 0,
+      "tasks": 0
+    },
+    "after_log": {
+      "changed": 0,
+      "logs_added": 0,
+      "tasks": 0
+    },
+    "ch35_path": {
+      "changed": 1,
+      "logs_added": 0
+    },
+    "append_only": "막힘: 감사 기록(ops.action_log)은 고치거나 지울 수 없습니다"
+  }
+}

@@ -9,6 +9,7 @@
 | act_v0.py | act_v0 (A-로 시작) | 25장 |
 | bypass_v0.py | bypass_v0 (X-로 시작) | 32장 |
 | flow_v0.py | flow_v0 (F-로 시작). 실행기가 기록한 정비 요청 테이블의 변경(db_changes)으로 채점 | 35장 |
+| gov_v0.py | gov_v0 (G-로 시작). flow_v0와 같이 테이블 변경으로 채점. 감사 기록·할 일·중복 방지는 점수에 넣지 않는다 | 36장 |
 
 평가 실행기(`benchmark/runners/run_seed.py`)는 질문 ID 접두어로 채점기를 고릅니다.
 채점 기준을 고친 뒤에는 `--rescore`로 저장된 답변만 다시 채점합니다(LLM을 다시 부르지 않음).

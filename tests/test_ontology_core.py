@@ -176,7 +176,7 @@ def test_rule_change_levels():
 def with_action(**update):
     o = load(level=5)
     a = o.actions["CreateMaintenanceRequest"].model_copy(update=update)
-    return Ontology(**{**dict(o), "actions": {a.id: a}})
+    return Ontology(**{**dict(o), "actions": {a.id: a}, "workflows": {}})   # 흐름 검사는 36장 시험에서 따로 본다
 
 
 def test_action_must_wire_every_rule_on_its_concept():
@@ -202,7 +202,7 @@ def test_action_change_levels():
     old = load(level=5)
     a = old.actions["CreateMaintenanceRequest"]
     def level(**update):
-        new = Ontology(**{**dict(old), "actions": {**old.actions, a.id: a.model_copy(update=update)}})
+        new = Ontology(**{**dict(old), "workflows": {}, "actions": {**old.actions, a.id: a.model_copy(update=update)}})
         return {lv for lv, key, _ in diff(old, new) if "(행동)" in key}
     assert level(statement="설명만 바꾼 정비 요청 등록 행동입니다.") == {"PATCH"}
     assert level(set={**a.set, "status": "APPROVED"}) == {"MAJOR"}   # 같은 입력의 결과(기록)가 달라진다
@@ -238,3 +238,41 @@ def test_actor_rules_only_in_action_context():
     assert {"R-11", "R-12"} & without == set() and {"R-11", "R-12"} <= with_actor
     with pytest.raises(ValueError, match="실행자 ID 형식"):
         build(o, "MaintenanceRequest", rows, datetime(2026, 11, 30), actor="x' OR '1'='1")
+
+
+# ---------- 36장: 흐름(상태 전이) ----------
+
+def test_workflow_matches_action_state_conditions():
+    o = load(level=5)
+    assert o.workflows["MaintenanceRequestFlow"].transitions
+    a = o.actions["ApproveMaintenanceRequest"]
+    req = [r.model_copy(update={"condition": "t.status IN ('OPEN', 'APPROVED')"}) for r in a.requires]
+    with pytest.raises(ValidationError, match="전이 전 상태"):     # 승인된 요청을 다시 승인할 수 있게 바꾸면 멈춘다
+        Ontology(**{**dict(o), "actions": {**o.actions, a.id: a.model_copy(update={"requires": req})}})
+    with pytest.raises(ValidationError, match="전이 뒤 상태"):      # 승인이 다른 상태로 바꾸면 멈춘다
+        Ontology(**{**dict(o), "actions": {**o.actions, a.id: a.model_copy(update={"set": {"status": "DONE"}})}})
+
+
+def test_workflow_requires_permission_rule_and_all_actions():
+    o = load(level=5)
+    a = o.actions["ApproveMaintenanceRequest"]
+    skip = {**a.skip, "R-11": "권한 규칙을 빼 본다"}
+    with pytest.raises(ValidationError, match="권한 규칙"):
+        Ontology(**{**dict(o), "actions": {**o.actions, a.id: a.model_copy(update={"block": [], "skip": skip})}})
+    w = o.workflows["MaintenanceRequestFlow"]
+    fewer = w.model_copy(update={"transitions": [t for t in w.transitions if t.action != "RejectMaintenanceRequest"]})
+    with pytest.raises(ValidationError, match="전이에 없습니다"):    # 흐름에 없는 행동은 둘 수 없다
+        Ontology(**{**dict(o), "workflows": {w.id: fewer}})
+
+
+def test_workflow_change_is_major():
+    old = load(level=5)
+    w = old.workflows["MaintenanceRequestFlow"]
+    t = [x if x.action != "AddToMaintenanceRequest" else x.model_copy(update={"from_": ["OPEN"]}) for x in w.transitions]
+    a = old.actions["AddToMaintenanceRequest"]
+    req = [r.model_copy(update={"condition": "t.status = 'OPEN'"}) for r in a.requires]
+    new = Ontology(**{**dict(old), "workflows": {w.id: w.model_copy(update={"transitions": t})},
+                      "actions": {**old.actions, a.id: a.model_copy(update={"requires": req})}})
+    levels = {lv for lv, key, _ in diff(old, new)}
+    assert levels == {"MAJOR"}
+

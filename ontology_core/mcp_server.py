@@ -3,6 +3,7 @@ MCP를 지원하는 에이전트라면 어느 프레임워크든 같은 정의�
 
     python -m ontology_core.mcp_server --actor EMP-0014                    # stdio 서버, 프로필 b9 (MCP 클라이언트가 띄운다)
     python -m ontology_core.mcp_server --actor EMP-0014 --profile mvo5     # 32장 MVO-5의 도구만
+    python -m ontology_core.mcp_server --actor EMP-0014 --profile b9-gov   # 36장 거버넌스 실행기로 실행
     python -m ontology_core.mcp_server --actor EMP-0014 --list             # 내보낼 도구와 입력만 출력
 
 프로필은 registry.py를 본다. 에이전트 도구(LangChain)와 MCP 도구가 같은 등록부에서 나오므로 설명과 입력 형식이 같다.
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import uuid
 import json
 import sys
 from datetime import datetime
@@ -30,7 +32,9 @@ from ontology_core.registry import PROFILES, Context, ch32_view, functions
 def build_tools(onto, actor: str, now: datetime, as_of: datetime, profile: str = "b9") -> dict:
     """도구 이름 → (MCP 도구 정의, 처리 함수)."""
     view = ch32_view(onto) if profile == "mvo5" else onto
-    ctx = Context(actor, now, as_of)
+    # b9-gov(36장): 행동을 거버넌스 실행기로 실행한다. 서버 프로세스 하나를 세션 하나로 보고 멱등 키를 만든다
+    ctx = Context(actor, now, as_of, governed=profile == "b9-gov",
+                  session=f"MCP-{uuid.uuid4().hex[:12]}" if profile == "b9-gov" else None)
     tools = {}
     for f in functions(onto, profile):
         tool = types.Tool(name=f.name, description=f.description, inputSchema=f.schema())

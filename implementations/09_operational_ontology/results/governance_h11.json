@@ -1,0 +1,13 @@
+{
+  "ontology_version": "0.7.0",
+  "measured_at": "2026-12-19T00:09:47",
+  "h11": {
+    "rows": 90,
+    "rows_with_logs": 75,
+    "changed_records": 39,
+    "explained": 39,
+    "done_logs_without_change": 0,
+    "fingerprint_mismatch": 0,
+    "problems": []
+  }
+}

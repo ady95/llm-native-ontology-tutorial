@@ -15,6 +15,8 @@
     mvo5      32장 MVO-5의 도구 (정의 조회, 식별자 해석, 지표, 규칙, 정비 요청 등록). 35장 정의는 뺀다
     b9        mvo5 + 객체 API 6개 + 행동마다 도구 하나 (검증만 하는 호출 포함)
     b9-apply  mvo5의 조회 도구 + 객체 API 6개 + 행동 도구 하나(apply_action). 행동 이름을 인자로 받는다
+    b9-gov    b9와 같은 도구. 행동은 거버넌스 실행기(36장)로 실행한다: 한 트랜잭션, 감사 기록, 멱등 키, 할 일.
+              지문에 흐름 정의도 들어간다. 멱등 키는 세션, 행동, 입력으로 만든다
 """
 from __future__ import annotations
 
@@ -32,7 +34,7 @@ from ontology_core.model import Ontology
 
 PART7_RULES = {"R-11", "R-12"}
 PART7_ACTIONS = {"ApproveMaintenanceRequest", "RejectMaintenanceRequest", "AddToMaintenanceRequest"}
-PROFILES = ("mvo5", "b9", "b9-apply")
+PROFILES = ("mvo5", "b9", "b9-apply", "b9-gov")
 
 
 def ch32_view(onto: Ontology) -> Ontology:
@@ -47,6 +49,10 @@ class Context:
     now: datetime
     as_of: datetime
     on_done: Callable[[str, object], None] | None = None   # 행동이 기록했을 때 (채점·감사용)
+    governed: bool = False             # 36장: 거버넌스 실행기로 실행한다
+    session: str | None = None         # 36장: 멱등 키와 감사 기록의 세션
+    request_text: str | None = None    # 36장: 감사 기록에 남길 사람의 요청
+    on_event: Callable[[dict], None] | None = None   # 36장: 거버넌스 실행 결과 (감사 기록 번호, 중복, 할 일)
 
 
 @dataclass
@@ -74,8 +80,9 @@ def _fp(*objs) -> str:
 
 
 def _owners(onto: Ontology, ids: list[str]) -> str:
-    from ontology_core.loader import action_key, map_key, metric_key, rule_key
-    found = {onto.owners.get(f(k)) for k in ids for f in (lambda x: x, metric_key, rule_key, action_key, map_key)}
+    from ontology_core.loader import action_key, map_key, metric_key, rule_key, workflow_key
+    found = {onto.owners.get(f(k)) for k in ids
+             for f in (lambda x: x, metric_key, rule_key, action_key, map_key, workflow_key)}
     return ", ".join(sorted(x for x in found if x)) or "공통"
 
 
@@ -235,8 +242,25 @@ def _obj_linked(onto, a):
                               a.get("limit") or 50))
 
 
+def idem_key(session: str, action_id: str, params: dict) -> str:
+    """같은 세션에서 같은 행동을 같은 입력으로 다시 부르면 같은 키가 된다."""
+    text = json.dumps([session, action_id, params], ensure_ascii=False, sort_keys=True, default=str)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:32]
+
+
 def run_action(onto: Ontology, action_id: str, params: dict, ctx: Context, validate_only: bool = False) -> str:
     from ontology_core.action import execute, render, render_validation
+    if ctx.governed:
+        from ontology_core.governance import run
+        key = idem_key(ctx.session, action_id, params) if ctx.session and not validate_only else None
+        out = run(onto, action_id, params, ctx.actor, ctx.now, key=key, session=ctx.session,
+                  request_text=ctx.request_text, validate_only=validate_only)
+        if out.result and out.result.status == "done" and ctx.on_done:
+            ctx.on_done(action_id, out.result)
+        if ctx.on_event and not validate_only:
+            ctx.on_event({"action": action_id, "status": "duplicate" if out.duplicate else out.result.status,
+                          "log_id": out.log_id, "opened": out.opened, "closed": out.closed})
+        return out.text
     res = execute(onto, action_id, params, ctx.actor, ctx.now, commit=not validate_only)
     if validate_only:
         return render_validation(onto, res)
@@ -324,7 +348,7 @@ def functions(onto: Ontology, profile: str = "b9") -> list[Function]:
                            Field(default=... if p.required else None, description=p.description))
                   for p in act.parameters}
         desc = describe(onto, act)
-        if profile == "b9":
+        if profile in ("b9", "b9-gov"):
             fields["validate_only"] = (bool, Field(default=False, description="참이면 실행하지 않고 조건별 검증 결과만 돌려준다"))
             desc += " validate_only가 참이면 실행하지 않고 조건별 검증 결과만 돌려준다."
         model = create_model(f"{act.id}Input", **fields)
@@ -333,8 +357,9 @@ def functions(onto: Ontology, profile: str = "b9") -> list[Function]:
             a = dict(a)
             v = bool(a.pop("validate_only", False))
             return run_action(o, act.id, {k: x for k, x in a.items() if x is not None}, ctx, v)
-        add(tool_name(act), "행동", desc, model, "실행 결과 글", [act.id, *act.block, *act.notify], handler,
-            act, *rules_of(act))
+        wf = onto.workflow_of(act.id) if profile == "b9-gov" else None
+        add(tool_name(act), "행동", desc, model, "실행 결과 글", [act.id, *act.block, *act.notify] + ([wf[0].id] if wf else []),
+            handler, act, *rules_of(act), *([wf[0]] if wf else []))
     return out
 
 

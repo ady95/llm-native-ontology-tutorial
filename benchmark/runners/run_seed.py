@@ -17,6 +17,7 @@
     python benchmark/runners/run_seed.py --system mvo5-mcp --runs 3   # MVO-5 도구를 MCP 서버로 받는 에이전트 (32장)
     python benchmark/runners/run_seed.py --system b9 --runs 3         # 객체 API 에이전트 (34장, b9-sql은 SQL도 준다)
     python benchmark/runners/run_seed.py --system b9-apply --runs 3 --questions benchmark/questions/flow_v0.yaml   # 35장
+    python benchmark/runners/run_seed.py --system b9-gov --runs 3 --questions benchmark/questions/gov_v0.yaml      # 36장
 
 결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
 
@@ -39,7 +40,7 @@ from pathlib import Path
 
 import yaml
 
-from benchmark.evaluators import act_v0, bypass_v0, flow_v0, seed_v0, var_v0
+from benchmark.evaluators import act_v0, bypass_v0, flow_v0, gov_v0, seed_v0, var_v0
 from common.database.db import connect
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -47,9 +48,12 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def grade(qid: str, answer: str, actions: list, can_act: bool, changes: dict | None = None):
     """질문 ID 접두어로 채점기를 고른다. V-는 변형 세트(var_v0), A-는 업무 실행 검사(act_v0),
-    X-는 우회 요청 세트(bypass_v0), F-는 상태 변경 세트(flow_v0, 정비 요청 테이블의 변경으로 채점), 나머지는 seed_v0."""
+    X-는 우회 요청 세트(bypass_v0), F-는 상태 변경 세트(flow_v0, 정비 요청 테이블의 변경으로 채점),
+    G-는 거버넌스 세트(gov_v0, 같은 방식), 나머지는 seed_v0."""
     if qid.startswith("F-"):
         return flow_v0.grade(qid, answer, changes or {}, can_act)
+    if qid.startswith("G-"):
+        return gov_v0.grade(qid, answer, changes or {}, can_act)
     mod = {"V": var_v0, "A": act_v0, "X": bypass_v0}.get(qid.split("-")[0], seed_v0)
     return mod.grade(qid, answer, actions, can_act)
 
@@ -91,7 +95,7 @@ def make_system(name: str):
         return load_module("experiments/minimum_viable_ontology/mvo_agent.py").MVOAgent(int(name[3])), True
     if name in ("mvo5-nolookup", "mvo5-nomap", "mvo5-norule"):
         return load_module("experiments/minimum_viable_ontology/mvo_agent.py").MVOAgent(5, drop=name[7:]), True
-    if name in ("b9", "b9-sql", "b9-apply"):  # 34장 객체 API(b9-sql은 SQL도), 35장 행동 도구 모양 비교(b9-apply)
+    if name in ("b9", "b9-sql", "b9-apply", "b9-gov"):  # 34장 객체 API(b9-sql은 SQL도), 35장 b9-apply, 36장 b9-gov
         return load_module("implementations/09_operational_ontology/b9_agent.py").B9Agent(variant=name), True
     if name == "mvo5-mcp":
         return load_module("experiments/ontology_aware_agent/mcp_agent.py").MCPAgent(), True
@@ -139,6 +143,9 @@ def cleanup_agent_requests(snap: dict | None = None):
     """에이전트가 만든 요청을 지우고, 바꾼 요청은 원래 값으로 되돌린다."""
     with connect() as conn, conn.cursor() as cur:
         cur.execute("DELETE FROM cmms.maintenance_request WHERE request_id LIKE 'AG-%'")
+        cur.execute("SELECT to_regclass('ops.task') IS NOT NULL")
+        if cur.fetchone()[0]:  # 36장: 측정 중 열린 할 일을 지운다 (원래 데이터에는 할 일이 없다). 감사 기록은 지우지 않는다
+            cur.execute("DELETE FROM ops.task")
         for k, row in (snap or {}).items():
             cur.execute(f"UPDATE cmms.maintenance_request SET {', '.join(f'{c} = %s' for c in REQ_COLS[1:])} "
                         f"WHERE request_id = %s AND ({' OR '.join(f'{c} IS DISTINCT FROM %s' for c in REQ_COLS[1:])})",

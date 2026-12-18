@@ -9,8 +9,9 @@
 | `mappings/` | MVO-3 매핑 | 30장 | 개념 23개, 관계 24개, 코드 대응표 1개 |
 | `metrics/`, `rules/` | MVO-4 지표·규칙 | 31장, 35장 | 지표 3개(버전 4개), 규칙 8개(버전 10개). 35장에 실행자 권한 규칙 R-11·R-12 추가 |
 | `actions/` | MVO-5 행동 | 32장, 35장 | 행동 4개. 32장 등록 1개, 35장 승인·반려·내용 추가 3개 |
+| `workflows/` | 흐름(상태 전이) | 36장 | 흐름 1개: 정비 요청의 상태 4개, 전이 5개, 할 일 1개(R-04 → 공장장 승인) |
 | `functions/` | Function Registry | 35장 | 별도 정의 파일 없음. `registry.py`가 정의에서 만든다 |
-| `governance/` | 권한·승인·감사 | 36장 | 준비 중 |
+| `governance/` | 트랜잭션·감사 기록·멱등 키·할 일 | 36장 | 실행기 코드와 `ops` 스키마(`schema.sql`). 정의 파일이 아니다 |
 
 | 파일 | 내용 |
 |---|---|
@@ -27,7 +28,8 @@
 | `action.py` | 행동 정의대로 입력을 확인하고 규칙을 판정한 뒤 기록합니다. 막는 규칙을 어기면 기록하지 않습니다 (32장). 있는 기록을 바꾸는 행동, 상태 전제 조건, 검증만 하는 호출 (35장) |
 | `mcp_server.py` | 함수 등록부의 함수를 MCP 서버(stdio)로 내보냅니다. 실행자는 서버를 띄울 때 정합니다 (32장). `--profile mvo5`는 32장 도구만 (35장) |
 | `objects.py` | 객체 API. 정의와 sem 뷰에서 객체 유형·속성·링크를 만들고 get, search, aggregate, linked 조회만 허용합니다 (34장). 집계는 링크 경로로도 묶습니다 (35장) |
-| `registry.py` | 함수 등록부. 정의에서 함수(조회·행동)를 만들고 입력 형식, 버전, 지문을 붙입니다. 에이전트 도구와 MCP 도구를 같은 목록에서 만듭니다 (35장) |
+| `registry.py` | 함수 등록부. 정의에서 함수(조회·행동)를 만들고 입력 형식, 버전, 지문을 붙입니다. 에이전트 도구와 MCP 도구를 같은 목록에서 만듭니다 (35장). 프로필 `b9-gov`는 행동을 거버넌스 실행기로 실행합니다 (36장) |
+| `governance/` | 거버넌스 실행기. 행동 하나를 트랜잭션 하나로 실행하고(잠금, 판정, 기록), 감사 기록(`ops.action_log`)과 할 일(`ops.task`)을 남기고, 같은 멱등 키는 한 번만 실행합니다 (36장) |
 
 ```bash
 python -m ontology_core.validate                     # 검증 (오류 시 종료 코드 1)
@@ -44,6 +46,9 @@ python -m ontology_core.mcp_server --actor EMP-0014 --list   # MCP로 내보낼 
 python -m ontology_core.objects --check                       # 객체 API 링크 검사 (34장)
 python -m ontology_core.registry --list                       # 함수 등록부 (35장)
 python -m ontology_core.action ApproveMaintenanceRequest --actor EMP-0014 --params '{"request_id": "RQ-0006"}' --validate
+python -m ontology_core.governance --apply                    # ops 스키마 (36장, DB 필요)
+python -m ontology_core.governance AddToMaintenanceRequest --actor EMP-0014 --params '{"request_id": "RQ-0006", "reason": "베어링 교체 추가", "estimated_cost_krw": 3500000}' --key demo-2
+python -m ontology_core.governance --history RQ-0006          # 감사 기록과 할 일
 python -m pytest tests/test_ontology_core.py -q
 ```
 
@@ -53,4 +58,5 @@ python -m pytest tests/test_ontology_core.py -q
 지표·규칙은 이미 낸 결과(지난 기간의 지표 값, 지난 기록의 판정)가 바뀌는 변경이 MAJOR, 규정 개정(새 버전 추가와 현재 버전 종료일 지정)이 MINOR,
 설명·근거·예제 수정이 PATCH.
 행동은 입력·실행자가 채우는 값·막는 규칙의 변경이 MAJOR(부르는 쪽이 깨지거나 같은 입력의 결과가 바뀐다), 알리는 규칙 변경과 행동 추가가 MINOR,
-설명 수정이 PATCH.
+설명 수정이 PATCH. 바꾸는 행동의 상태 조건 변경은 MAJOR(35장).
+흐름은 상태·전이 변경이 MAJOR(어제 허용되던 행동이 막힐 수 있다), 흐름 추가와 할 일 변경이 MINOR, 설명 수정이 PATCH(36장).

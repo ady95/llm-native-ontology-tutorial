@@ -11,11 +11,11 @@ import sys
 from collections import Counter
 
 from ontology_core.loader import CORE, OntologyError, load
-from ontology_core.model import ActionFile, ConceptFile, MappingFile, MetricFile, RelationshipFile, RuleFile
+from ontology_core.model import ActionFile, ConceptFile, MappingFile, MetricFile, RelationshipFile, RuleFile, WorkflowFile
 
 SCHEMAS = {"concepts.schema.json": ConceptFile, "relationships.schema.json": RelationshipFile,
            "mappings.schema.json": MappingFile, "metrics.schema.json": MetricFile, "rules.schema.json": RuleFile,
-           "actions.schema.json": ActionFile}
+           "actions.schema.json": ActionFile, "workflows.schema.json": WorkflowFile}
 
 
 def schema_text(model) -> str:
@@ -51,6 +51,9 @@ def main() -> int:
           f"경계값 예제 {sum(len(c.examples) for r in onto.rules.values() for c in r.checks)}개)")
     print(f"  행동 {len(onto.actions)}개(막는 규칙 {sum(len(a.block) for a in onto.actions.values())}개, "
           f"알리는 규칙 {sum(len(a.notify) for a in onto.actions.values())}개)")
+    for w in onto.workflows.values():
+        print(f"  흐름 {w.id}: 상태 {len(w.states)}개, 전이 {len(w.transitions)}개"
+              f"(행동 {sum(1 for t in w.transitions if t.action)}개), 할 일 {len(w.tasks)}개")
     stale = [n for n, m in SCHEMAS.items() if (CORE / "schema" / n).read_text(encoding="utf-8") != schema_text(m)]
     if stale:
         print(f"JSON Schema가 모델과 다릅니다: {stale} (--export-schema로 다시 만드세요)")

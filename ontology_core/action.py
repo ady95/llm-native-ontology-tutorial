@@ -14,7 +14,8 @@
     4 판정     만들 기록, 또는 바꾼 뒤의 기록 하나를 규칙 엔진으로 판정한다. 실행자 조건이 있는 규칙도 판정한다
     5 결과     전제나 block 규칙을 어기면 기록하지 않는다. notify 규칙의 결과는 기록하고 알린다
 검증만 하는 호출(commit=False)은 1~4까지 하고 조건별·입력별 결과를 돌려준다 (33-2의 검증 응답 모양).
-판정과 기록은 같은 트랜잭션에서 하지 않는다. 동시에 두 요청이 들어오는 경우는 36장에서 다룬다.
+conn을 주지 않으면 단계마다 따로 연결해 판정과 기록이 다른 트랜잭션이 된다(32·35장).
+36장의 거버넌스 실행기(ontology_core.governance)는 conn 하나로 잠금, 판정, 기록, 감사 기록을 한 트랜잭션에 묶는다.
 """
 from __future__ import annotations
 
@@ -23,6 +24,7 @@ import json
 import re
 import sys
 import uuid
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -48,6 +50,17 @@ class Result:
     before: dict | None = None                            # 바꾸기 전 기록 (바꾸는 행동)
 
 
+@contextmanager
+def use(conn=None):
+    """주어진 연결을 쓰거나, 없으면 새로 연결한다(끝날 때 커밋)."""
+    if conn is not None:
+        yield conn
+        return
+    from common.database.db import connect
+    with connect() as c:
+        yield c
+
+
 def tool_name(a: Action) -> str:
     """CreateMaintenanceRequest → create_maintenance_request"""
     return re.sub(r"(?<!^)(?=[A-Z])", "_", a.id).lower()
@@ -67,14 +80,14 @@ def prepare(onto: Ontology, a: Action, params: dict, actor: str, now: datetime) 
     return record, list(errors.values())
 
 
-def _prepare(onto: Ontology, a: Action, params: dict, actor: str, now: datetime) -> tuple[dict, dict[str, str]]:
-    from common.database.db import connect
+def _prepare(onto: Ontology, a: Action, params: dict, actor: str, now: datetime,
+             conn=None) -> tuple[dict, dict[str, str]]:
     errors, record = {}, {}
     known = {p.name: p for p in a.parameters}
     for k in params:
         if k not in known:
             errors[k] = f"{k}은(는) 이 행동의 입력이 아닙니다 (입력: {', '.join(known)})"
-    with connect() as conn, conn.cursor() as cur:
+    with use(conn) as c, c.cursor() as cur:
         for p in a.parameters:
             v = params.get(p.name)
             if v is None or v == "":
@@ -102,12 +115,11 @@ def _prepare(onto: Ontology, a: Action, params: dict, actor: str, now: datetime)
     return record, errors
 
 
-def _current(onto: Ontology, a: Action, key: str) -> tuple[dict | None, list[str]]:
+def _current(onto: Ontology, a: Action, key: str, conn=None) -> tuple[dict | None, list[str]]:
     """바꾸기 전 기록과 만족하지 않은 전제 조건."""
-    from common.database.db import connect
     kcol = onto.base_table(a.updates).key
     conds = [f"COALESCE(({r.condition}), FALSE)" for r in a.requires] or ["TRUE"]
-    with connect() as conn, conn.cursor() as cur:
+    with use(conn) as c, c.cursor() as cur:
         cur.execute(f"SELECT t.*, {', '.join(conds)} FROM {SCHEMA}.{view_name(a.updates)} t WHERE t.{kcol} = %s", (key,))
         row = cur.fetchone()
         if row is None:
@@ -131,22 +143,23 @@ def _merge(a: Action, before: dict, record: dict, actor: str, now: datetime) -> 
     return after
 
 
-def execute(onto: Ontology, action: str, params: dict, actor: str, now: datetime, commit: bool = True) -> Result:
+def execute(onto: Ontology, action: str, params: dict, actor: str, now: datetime, commit: bool = True,
+            conn=None) -> Result:
     a = find_action(onto, action)
-    record, perrs = _prepare(onto, a, params, actor, now)
+    record, perrs = _prepare(onto, a, params, actor, now, conn)
     if perrs:
         return Result(a.id, "invalid", record, errors=list(perrs.values()), param_errors=perrs)
     before = None
     row = record
     if a.updates:
-        before, unmet = _current(onto, a, str(params[a.key]))
+        before, unmet = _current(onto, a, str(params[a.key]), conn)
         if before is None:  # _prepare가 키를 확인했으므로 동시에 지워진 경우만 여기 온다
             return Result(a.id, "invalid", record, errors=[f"{a.key} {params[a.key]}이(가) 없습니다"])
         record = {k: v for k, v in record.items() if k != a.key}
         row = _merge(a, before, record, actor, now)
         if unmet:
             return Result(a.id, "blocked", record, key=str(params[a.key]), unmet=unmet, before=before)
-    found, checked = evaluate(onto, a.target, now, new=row, actor=actor)
+    found, checked = evaluate(onto, a.target, now, new=row, actor=actor, conn=conn)
     found = [f for f in found if f.rule in a.block + a.notify]
     checked = [c for c in checked if c.split(" ")[0] in a.block + a.notify]
     blocking = [f for f in found if f.rule in a.block and f.outcome == "violation"]
@@ -154,31 +167,27 @@ def execute(onto: Ontology, action: str, params: dict, actor: str, now: datetime
     if blocking:
         return Result(a.id, "blocked", record, key, found, checked=checked, before=before)
     if commit:
-        key = insert(onto, a, record) if a.creates else update(onto, a, key, {k: row[k] for k in record})
+        key = insert(onto, a, record, conn) if a.creates else update(onto, a, key, {k: row[k] for k in record}, conn)
     return Result(a.id, "done" if commit else "allowed", record, key, found, checked=checked, before=before)
 
 
-def insert(onto: Ontology, a: Action, record: dict) -> str:
-    from common.database.db import connect
+def insert(onto: Ontology, a: Action, record: dict, conn=None) -> str:
     m = onto.base_table(a.creates)
     cols = onto.writable(a.creates)
     key = f"{KEY_PREFIX}{uuid.uuid4().hex[:6].upper()}"
     names = [m.key, *(cols[k] for k in record)]
     sql = f"INSERT INTO {m.table} ({', '.join(names)}) VALUES ({', '.join(['%s'] * len(names))})"
-    with connect() as conn, conn.cursor() as cur:
+    with use(conn) as c, c.cursor() as cur:
         cur.execute(sql, (key, *record.values()))
-        conn.commit()
     return key
 
 
-def update(onto: Ontology, a: Action, key: str, changes: dict) -> str:
-    from common.database.db import connect
+def update(onto: Ontology, a: Action, key: str, changes: dict, conn=None) -> str:
     m = onto.base_table(a.updates)
     cols = onto.writable(a.updates)
     sets = ", ".join(f"{cols[k]} = %s" for k in changes)
-    with connect() as conn, conn.cursor() as cur:
+    with use(conn) as c, c.cursor() as cur:
         cur.execute(f"UPDATE {m.table} SET {sets} WHERE {m.key} = %s", (*changes.values(), key))
-        conn.commit()
     return key
 
 
@@ -245,7 +254,8 @@ def render(onto: Ontology, res: Result) -> str:
         shown = {k: v for k, v in res.record.items() if k in ("asset_id", "requested_by", "estimated_cost_krw")}
         lines.append("기록 내용: " + ", ".join(f"{k}={v}" for k, v in shown.items()))
     else:
-        lines.append(f"대상 {res.key}: " + ", ".join(f"{k} {res.before.get(k)} → {v}" if k != "reason" else f"{k}에 덧붙임 '{v}'"
+        label = "바꾸려던 내용" if res.status == "blocked" else "대상"
+        lines.append(f"{label} {res.key}: " + ", ".join(f"{k} {res.before.get(k)} → {v}" if k != "reason" else f"{k}에 덧붙임 '{v}'"
                                                    for k, v in res.record.items()))
     for f in res.findings:
         tag = "막음" if f.rule in a.block and f.outcome == "violation" else "알림"

@@ -158,14 +158,14 @@ def rows_of(target_view: str, new: dict | None) -> tuple[str, tuple]:
 
 def evaluate(onto: Ontology, target: str, as_of: datetime, since: date | None = None, until: date | None = None,
              new: dict | None = None, only: str | None = None,
-             actor: str | None = None) -> tuple[list[Finding], list[str]]:
-    from common.database.db import connect
+             actor: str | None = None, conn=None) -> tuple[list[Finding], list[str]]:
+    from ontology_core.action import use
     if new and new.get("requested_at"):  # 등록 전 기록은 그 날짜에 유효한 버전만 본다
         since = until = date.fromisoformat(str(new["requested_at"])[:10])
     rows_sql, args = rows_of(view_name(target), new)
     queries = build(onto, target, rows_sql, as_of, since, until, only, actor)
     findings, checked = [], []
-    with connect() as conn, conn.cursor() as cur:
+    with use(conn) as c, c.cursor() as cur:
         for rid, ver, outcome, msg, sql in queries:
             cur.execute(sql, args or None)
             for k, detail in cur.fetchall():

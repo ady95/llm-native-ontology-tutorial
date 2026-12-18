@@ -1,0 +1,230 @@
+{
+  "$defs": {
+    "State": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "상태 값 (상태 열에 들어가는 값)",
+          "pattern": "^[A-Z][A-Z_]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "final": {
+          "default": false,
+          "description": "끝 상태. 여기서 나가는 전이가 없다",
+          "title": "Final",
+          "type": "boolean"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "State",
+      "type": "object"
+    },
+    "Task": {
+      "additionalProperties": false,
+      "description": "알리는 규칙이 걸리면 만드는 할 일 (부수 효과, 36장). 담당자는 SQL로 정한다.",
+      "properties": {
+        "id": {
+          "pattern": "^[A-Z][A-Za-z0-9]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "when_rule": {
+          "description": "행동 결과에 이 알리는 규칙이 나오면 할 일을 만든다",
+          "title": "When Rule",
+          "type": "string"
+        },
+        "assignee": {
+          "description": "담당자 직원 ID를 돌려주는 SQL. 대상 기록은 t",
+          "title": "Assignee",
+          "type": "string"
+        },
+        "closed_by": {
+          "description": "이 할 일을 닫는 행동 ID",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Closed By",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "when_rule",
+        "assignee",
+        "closed_by"
+      ],
+      "title": "Task",
+      "type": "object"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "description": "상태 전이 하나. 행동(action)이 바꾸거나, 이 온톨로지 밖의 시스템(external)이 바꾼다 (36장).",
+      "properties": {
+        "action": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "이 전이를 일으키는 행동 ID",
+          "title": "Action"
+        },
+        "external": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "행동이 아니라 바깥 시스템이 바꾸는 전이의 설명",
+          "title": "External"
+        },
+        "from": {
+          "description": "전이 전 상태. 비우면 새 기록",
+          "items": {
+            "type": "string"
+          },
+          "title": "From",
+          "type": "array"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "전이 뒤 상태. 비우면 상태를 바꾸지 않는 행동",
+          "title": "To"
+        }
+      },
+      "title": "Transition",
+      "type": "object"
+    },
+    "Workflow": {
+      "additionalProperties": false,
+      "description": "한 개념의 상태 전이 정의 (36장). 행동의 상태 조건(requires)과 set의 상태 값은 이 정의와 맞아야 한다.",
+      "properties": {
+        "id": {
+          "pattern": "^[A-Z][A-Za-z0-9]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "statement": {
+          "minLength": 10,
+          "title": "Statement",
+          "type": "string"
+        },
+        "concept": {
+          "title": "Concept",
+          "type": "string"
+        },
+        "state": {
+          "description": "상태 열 이름 (sem 뷰)",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "State",
+          "type": "string"
+        },
+        "states": {
+          "items": {
+            "$ref": "#/$defs/State"
+          },
+          "minItems": 2,
+          "title": "States",
+          "type": "array"
+        },
+        "transitions": {
+          "items": {
+            "$ref": "#/$defs/Transition"
+          },
+          "minItems": 1,
+          "title": "Transitions",
+          "type": "array"
+        },
+        "tasks": {
+          "items": {
+            "$ref": "#/$defs/Task"
+          },
+          "title": "Tasks",
+          "type": "array"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "statement",
+        "concept",
+        "state",
+        "states",
+        "transitions",
+        "source"
+      ],
+      "title": "Workflow",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "owner": {
+      "title": "Owner",
+      "type": "string"
+    },
+    "workflows": {
+      "items": {
+        "$ref": "#/$defs/Workflow"
+      },
+      "title": "Workflows",
+      "type": "array"
+    }
+  },
+  "required": [
+    "owner",
+    "workflows"
+  ],
+  "title": "WorkflowFile",
+  "type": "object"
+}

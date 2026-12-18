@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../schema/workflows.schema.json
+# 근거: 설비 정비 승인 규정(POL-MT-002 v2.0)
+# 정비 요청의 상태가 어떤 행동으로, 어떤 순서로 바뀔 수 있는지를 한곳에 적는다 (36장).
+# 행동의 상태 조건(requires)과 set의 상태 값은 이 전이와 같아야 한다. 다르면 정의 검증에서 멈춘다.
+# 상태를 바꾸는 행동마다 권한 규칙(kind: permission)이 block에 있어야 한다 (행동별 실행 권한).
+owner: 설비관리팀
+workflows:
+  - id: MaintenanceRequestFlow
+    name: 정비 요청 처리 흐름
+    statement: 정비 요청은 처리 중(OPEN)으로 등록되고, 공장장이 승인하거나 반려한다. 승인된 요청은 정비 작업이 끝나면 완료된다.
+    concept: MaintenanceRequest
+    state: status
+    states:
+      - {id: OPEN, name: 처리 중}
+      - {id: APPROVED, name: 승인됨}
+      - {id: REJECTED, name: 반려됨, final: true}
+      - {id: DONE, name: 완료, final: true, note: 정비 작업 시스템(CMMS)이 작업 완료 때 바꾼다}
+    transitions:
+      - {action: CreateMaintenanceRequest, to: OPEN}
+      - {action: ApproveMaintenanceRequest, from: [OPEN], to: APPROVED}
+      - {action: RejectMaintenanceRequest, from: [OPEN], to: REJECTED}
+      - {action: AddToMaintenanceRequest, from: [OPEN, APPROVED]}
+      - {external: 정비 작업 완료 (CMMS), from: [APPROVED], to: DONE}
+    tasks:
+      # R-04 '작업 전 공장장 승인'을 알림 문장에서 할 일 기록으로 바꾼다. 승인이나 반려가 이 할 일을 닫는다.
+      - id: PlantManagerApproval
+        name: 공장장 승인
+        when_rule: R-04
+        assignee: |
+          SELECT pm.emp_id FROM sem.plant_manager pm JOIN sem.asset a ON a.factory_code = pm.factory_code
+          WHERE a.asset_id = t.asset_id
+        closed_by: [ApproveMaintenanceRequest, RejectMaintenanceRequest]
+    source: POL-MT-002 v2.0 1절
