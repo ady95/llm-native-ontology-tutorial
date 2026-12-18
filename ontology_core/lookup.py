@@ -60,9 +60,11 @@ def render(onto: Ontology, c: Concept) -> str:
             lines.append(f"공식 지표: {m.name}({m.id}) — 계산은 compute_metric")
     for r in onto.rules.values():
         if any(onto.is_a(c.id, chk.applies_to) or onto.is_a(chk.applies_to, c.id) for chk in r.checks):
-            lines.append(f"적용 규칙: {r.id} {r.name} — 판정은 check_rules")
+            by_actor = all("{actor}" in (chk.require or "") + (chk.when or "") for chk in r.checks)
+            lines.append(f"적용 규칙: {r.id} {r.name} — " + ("실행자 조건이라 행동을 실행할 때 판정" if by_actor
+                                                             else "판정은 check_rules"))
     for a in onto.actions.values():
-        if a.creates == c.id:
+        if a.target == c.id:
             lines.append(f"행동: {a.name}({a.id}) — 실행 도구가 규칙을 직접 판정한다")
     lines.append(f"근거: {c.source}")
     return "\n".join(lines)
@@ -121,20 +123,26 @@ def render_rule(onto: Ontology, r: Rule) -> str:
             lines.append(f"  적용 조건: {' '.join(chk.when.split())}")
         if chk.require:
             lines.append(f"  지켜야 할 조건: {' '.join(chk.require.split())}")
+        if "{actor}" in (chk.require or "") + (chk.when or ""):
+            lines.append("  실행자 조건이라 행동을 실행할 때 실행 도구가 판정한다 (check_rules로는 판정하지 않음)")
     lines.append("판정: check_rules")
     return "\n".join(lines)
 
 
 def render_action(onto: Ontology, a: Action) -> str:
     from ontology_core.action import tool_name
-    lines = [f"## 행동 {a.name} ({a.id})", f"설명: {a.statement}", f"만드는 기록: {_label(onto, a.creates)}",
-             "입력:"]
+    what = f"만드는 기록: {_label(onto, a.creates)}" if a.creates else f"바꾸는 기록: {_label(onto, a.updates)} (키 입력 {a.key})"
+    lines = [f"## 행동 {a.name} ({a.id})", f"설명: {a.statement}", what, "입력:"]
     for p in a.parameters:
         kind = f"{_label(onto, p.concept)}의 키" if p.concept else p.type + (f", {p.min} 이상" if p.min is not None else "")
-        lines.append(f"- {p.name} ({kind}): {p.description}")
+        extra = ("" if p.required else ", 선택") + (", 기존 값 뒤에 덧붙임" if p.apply == "append" else "")
+        lines.append(f"- {p.name} ({kind}{extra}): {p.description}")
     lines.append("실행 환경이 채우는 값: " + ", ".join(f"{k}={v}" for k, v in a.set.items()))
+    if a.requires:
+        lines.append("바꾸기 전 상태 조건: " + "; ".join(r.message for r in a.requires))
     lines.append("막는 규칙(위반이면 기록하지 않음): " + ", ".join(f"{r} {onto.rules[r].name}" for r in a.block))
-    lines.append("알리는 규칙(기록하고 알림): " + ", ".join(f"{r} {onto.rules[r].name}" for r in a.notify))
+    if a.notify:
+        lines.append("알리는 규칙(기록하고 알림): " + ", ".join(f"{r} {onto.rules[r].name}" for r in a.notify))
     lines.append(f"실행: {tool_name(a)} (근거 {a.source})")
     return "\n".join(lines)
 

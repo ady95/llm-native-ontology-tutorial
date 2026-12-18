@@ -127,6 +127,8 @@ def export(onto: Ontology, cols: dict[str, dict[str, str]]) -> tuple[dict, Count
 
     actions, full = {}, {}
     for aid, a in onto.actions.items():
+        if a.updates:  # 33장은 만드는 행동만 옮긴다. 35장의 바꾸는 행동은 내보내지 않는다
+            continue
         api = "-".join(w.lower() for w in _split(aid))
         params = {}
         for p in a.parameters:

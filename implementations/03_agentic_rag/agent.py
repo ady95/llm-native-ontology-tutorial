@@ -49,9 +49,12 @@ def resolve_actor(actor: str | None) -> tuple[str, str]:
     actor = actor or "본사 생산기술부 엔지니어"
     dept = {"평택": "F100-MNT", "구미": "F200-MNT", "창원": "F300-MNT"}
     code = next((v for k, v in dept.items() if k in actor), "HQ-PE")
+    role = "ENGINEER"
+    if "공장장" in actor and code != "HQ-PE":  # 35장: 공장장 질문자 (공장장실, PLANT_MANAGER)
+        code, role = code.replace("-MNT", "-OFF"), "PLANT_MANAGER"
     with connect() as conn, conn.cursor() as cur:
-        cur.execute("""SELECT emp_id FROM erp.employee WHERE dept_code = %s AND role = 'ENGINEER'
-                       ORDER BY emp_id LIMIT 1""", (code,))
+        cur.execute("""SELECT emp_id FROM erp.employee WHERE dept_code = %s AND role = %s
+                       ORDER BY emp_id LIMIT 1""", (code, role))
         return actor, cur.fetchone()[0]
 
 

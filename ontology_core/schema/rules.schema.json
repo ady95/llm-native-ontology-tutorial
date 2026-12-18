@@ -31,6 +31,19 @@
           "title": "Row",
           "type": "object"
         },
+        "actor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "실행자 조건({actor})이 있는 규칙의 실행자 직원 ID",
+          "title": "Actor"
+        },
         "expect": {
           "enum": [
             "ok",

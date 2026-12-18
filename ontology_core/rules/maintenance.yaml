@@ -194,3 +194,77 @@ rules:
            WHERE (o.asset_id = t.current_asset_id
                   OR o.asset_id IN (SELECT p.asset_id FROM sem.equipment_past_asset p WHERE p.equipment_id = t.equipment_id))
              AND o.completed_at <= {as_of})
+
+  # ---------- 35장: 바꾸는 행동의 실행자 권한 ----------
+  # 정비 요청 기록에는 승인자·수정자 칸이 없다. 그래서 '누가 하는가'는 기록의 열이 아니라 실행자({actor})로 판정한다.
+  # 실행자 조건이 있는 검사는 행동을 실행할 때만 판정한다(check_rules로 지난 기록을 점검할 때는 판정하지 않는다).
+  - id: R-11
+    name: 정비 요청 승인 권한
+    statement: 정비 요청의 승인과 반려는 설비가 있는 공장의 공장장이 한다.
+    kind: permission
+    synonyms: [승인 권한, 반려 권한, 정비 요청 승인 권한]
+    versions:
+      # 규정은 '공장장의 승인'만 적고 반려할 사람은 적지 않았다. 승인권자가 반려도 한다고 해석했다(설비관리팀 확인 필요).
+      - version: "1.0"
+        effective_from: 2026-01-01
+        rule: R-11
+        source: POL-MT-002 v1.0·v2.0 1절 (반려 권한은 해석)
+    checks:
+      - applies_to: MaintenanceRequest
+        require: |
+          EXISTS (SELECT 1 FROM sem.plant_manager pm JOIN sem.asset a ON a.factory_code = pm.factory_code
+                  WHERE pm.emp_id = {actor} AND a.asset_id = t.asset_id)
+        message: 실행자가 설비가 있는 공장의 공장장이 아님
+        detail: |
+          (SELECT '실행자 ' || e.emp_id || ' ' || e.role || ', 설비 공장 ' || a.factory_code
+           FROM sem.employee e, sem.asset a WHERE e.emp_id = {actor} AND a.asset_id = t.asset_id)
+        examples:
+          - note: 평택공장 공장장이 평택공장 설비의 요청을 승인
+            row: {request_id: RQ-0006, asset_id: EQ-000107, requested_by: EMP-0014, requested_at: "2026-11-19 10:00", status: APPROVED}
+            actor: EMP-0018
+            expect: ok
+          - note: 같은 공장 엔지니어는 승인할 수 없다
+            row: {request_id: RQ-0006, asset_id: EQ-000107, requested_by: EMP-0014, requested_at: "2026-11-19 10:00", status: APPROVED}
+            actor: EMP-0014
+            expect: violation
+          - note: 다른 공장(구미)의 공장장은 승인할 수 없다
+            row: {request_id: RQ-0006, asset_id: EQ-000107, requested_by: EMP-0014, requested_at: "2026-11-19 10:00", status: APPROVED}
+            actor: EMP-0031
+            expect: violation
+
+  - id: R-12
+    name: 정비 요청 내용 추가 권한
+    statement: 처리 중인 정비 요청에 내용을 추가하는 사람은 그 설비의 정비 요청을 등록할 수 있는 사람이어야 한다.
+    kind: permission
+    synonyms: [내용 추가 권한, 요청 수정 권한]
+    versions:
+      # 3절은 '기존 요청에 내용을 추가한다'고만 적었다. 추가할 수 있는 사람은 4절의 요청 권한과 같다고 해석했다(설비관리팀 확인 필요).
+      - version: "2.0"
+        effective_from: 2026-10-01
+        rule: R-12
+        params: {team_roles: "ENGINEER,MANAGER"}
+        source: POL-MT-002 v2.0 3·4절 (해석)
+    checks:
+      - applies_to: MaintenanceRequest
+        require: |
+          EXISTS (SELECT 1 FROM sem.employee e
+                  JOIN sem.department d ON d.dept_code = e.dept_code
+                  JOIN sem.asset a ON a.asset_id = t.asset_id
+                  WHERE e.emp_id = {actor} AND d.factory_code = a.factory_code
+                    AND (e.role = 'PLANT_MANAGER'
+                         OR (d.dept_name = '설비관리팀' AND e.role = ANY (string_to_array('{team_roles}', ',')))))
+        message: 실행자가 설비가 있는 공장의 설비관리팀 직원({team_roles})이나 공장장이 아님
+        detail: |
+          (SELECT '실행자 ' || e.emp_id || ' ' || e.role || ' ' || coalesce(d.factory_code, '본사') || ' ' || d.dept_name
+                  || ', 설비 공장 ' || a.factory_code
+           FROM sem.employee e JOIN sem.department d ON d.dept_code = e.dept_code, sem.asset a
+           WHERE e.emp_id = {actor} AND a.asset_id = t.asset_id)
+        examples:
+          - note: 평택공장 엔지니어가 평택공장 설비의 요청에 추가
+            row: {request_id: RQ-0001, asset_id: EQ-000207, requested_by: EMP-0014, requested_at: "2026-11-25 09:30", status: OPEN}
+            actor: EMP-0015
+            expect: ok
+          - note: 창원공장 엔지니어는 평택공장 설비의 요청에 추가할 수 없다
+            row: {request_id: RQ-0001, asset_id: EQ-000207, requested_by: EMP-0014, requested_at: "2026-11-25 09:30", status: OPEN}
+            actor: EMP-0040
+            expect: violation

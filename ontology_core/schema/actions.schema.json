@@ -2,7 +2,7 @@
   "$defs": {
     "Action": {
       "additionalProperties": false,
-      "description": "상태를 바꾸는 행동. 실행 도구가 기록하기 직전에 규칙을 판정하고, block 규칙에 걸리면 기록하지 않는다.",
+      "description": "상태를 바꾸는 행동. 실행 도구가 기록하기 직전에 규칙을 판정하고, block 규칙에 걸리면 기록하지 않는다.\n만드는 행동(creates)은 32장, 있는 기록을 바꾸는 행동(updates)은 35장.",
       "properties": {
         "id": {
           "description": "행동 ID. 영문 PascalCase. 도구 이름은 snake_case로 바꾼 것",
@@ -28,9 +28,44 @@
           "type": "array"
         },
         "creates": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
           "description": "새 기록을 만드는 개념 ID. 원천 테이블이 있는 매핑이어야 한다",
-          "title": "Creates",
-          "type": "string"
+          "title": "Creates"
+        },
+        "updates": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "있는 기록을 바꾸는 개념 ID. 입력 key가 그 기록을 가리킨다 (35장)",
+          "title": "Updates"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "바꿀 기록의 키를 받는 입력 이름 (updates일 때)",
+          "title": "Key"
         },
         "parameters": {
           "description": "에이전트(사람)가 주는 입력",
@@ -49,6 +84,14 @@
           "title": "Set",
           "type": "object"
         },
+        "requires": {
+          "description": "바꾸기 전 기록의 전제 조건 (updates일 때)",
+          "items": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "title": "Requires",
+          "type": "array"
+        },
         "block": {
           "description": "위반이면 기록하지 않는 규칙 ID",
           "items": {
@@ -65,6 +108,14 @@
           "title": "Notify",
           "type": "array"
         },
+        "skip": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "대상 개념에 적용되지만 이 행동에서는 판정하지 않는 규칙 ID → 이유 (35장)",
+          "title": "Skip",
+          "type": "object"
+        },
         "source": {
           "title": "Source",
           "type": "string"
@@ -74,7 +125,6 @@
         "id",
         "name",
         "statement",
-        "creates",
         "parameters",
         "source"
       ],
@@ -138,6 +188,22 @@
           "minLength": 5,
           "title": "Description",
           "type": "string"
+        },
+        "required": {
+          "default": true,
+          "description": "반드시 주어야 하는 입력인가 (35장)",
+          "title": "Required",
+          "type": "boolean"
+        },
+        "apply": {
+          "default": "replace",
+          "description": "바꾸는 행동에서 기존 값을 바꿀지(replace), 뒤에 덧붙일지(append) (35장)",
+          "enum": [
+            "replace",
+            "append"
+          ],
+          "title": "Apply",
+          "type": "string"
         }
       },
       "required": [
@@ -145,6 +211,29 @@
         "description"
       ],
       "title": "ActionParam",
+      "type": "object"
+    },
+    "Precondition": {
+      "additionalProperties": false,
+      "description": "바꾸는 행동의 전제 조건. 바꾸기 전 기록(t)이 만족해야 한다. 상태 전이처럼 행동 자체의 조건만 적는다 (35장).",
+      "properties": {
+        "condition": {
+          "description": "바꾸기 전 기록의 조건 (SQL, 대상 행은 t)",
+          "title": "Condition",
+          "type": "string"
+        },
+        "message": {
+          "description": "만족하지 않을 때 돌려줄 이유",
+          "minLength": 5,
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "condition",
+        "message"
+      ],
+      "title": "Precondition",
       "type": "object"
     }
   },

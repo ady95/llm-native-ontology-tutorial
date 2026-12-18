@@ -46,7 +46,7 @@ class MCPAgent(mvo.MVOAgent):
         t0 = time.perf_counter()
         actor, emp_id = mvo.b3.resolve_actor(actor)
         # 서버의 실행자는 질문자다. 환경 변수(DB 접속 정보)를 그대로 넘긴다
-        params = StdioServerParameters(command=sys.executable, args=["-m", "ontology_core.mcp_server", "--actor", emp_id,
+        params = StdioServerParameters(command=sys.executable, args=["-m", "ontology_core.mcp_server", "--profile", "mvo5", "--actor", emp_id,
                                                                      "--now", mvo.REQUESTED_AT],
                                        env=dict(os.environ), cwd=str(ROOT))
         async with stdio_client(params) as (read, write), ClientSession(read, write) as session:

@@ -12,11 +12,13 @@
     버전      basis 열의 날짜로 행마다 버전을 고른다. basis가 없으면 기준일(as_of)로 고른다
     예외      exception_of가 있는 규칙은 원래 규칙의 when에 해당하는 행 중 자기 개념에 속하는 행에서 원래 조건을 대신한다
     결과      violation 위반, approval 승인 필요(위반 아님), due 조치 대상
+    실행자    조건에 {actor}가 있는 검사는 행동을 실행할 때(실행자가 있을 때)만 판정한다 (35장)
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -38,10 +40,20 @@ class Finding:
     detail: str | None
 
 
-def _fill(text: str | None, params: dict, as_of: datetime) -> str | None:
+ACTOR = re.compile(r"^[A-Z]{2,4}-\d{3,6}$")
+
+
+def _fill(text: str | None, params: dict, as_of: datetime, actor: str | None = None) -> str | None:
     if text is None:
         return None
-    return text.format_map({**params, "as_of": f"TIMESTAMP '{as_of:%Y-%m-%d %H:%M:%S}'"})
+    if actor is not None and not ACTOR.match(actor):
+        raise ValueError(f"실행자 ID 형식이 아닙니다: {actor!r}")
+    return text.format_map({**params, "as_of": f"TIMESTAMP '{as_of:%Y-%m-%d %H:%M:%S}'",
+                            "actor": f"'{actor}'" if actor else "NULL"})
+
+
+def needs_actor(chk: RuleCheck) -> bool:
+    return any("{actor}" in (x or "") for x in (chk.when, chk.require, chk.detail))
 
 
 def _membership(onto: Ontology, cid: str, base: str) -> str:
@@ -63,23 +75,28 @@ def _range(v: RuleVersion, basis: str) -> str:
     return cond
 
 
-def checks_for(onto: Ontology, target: str, only: str | None = None) -> list[tuple[Rule, RuleCheck]]:
-    """target 개념의 행에 적용되는 (규칙, 검사). 상위 개념의 검사와 하위 개념의 검사를 모두 넣는다."""
+def checks_for(onto: Ontology, target: str, only: str | None = None,
+               actor: str | None = None) -> list[tuple[Rule, RuleCheck]]:
+    """target 개념의 행에 적용되는 (규칙, 검사). 상위 개념의 검사와 하위 개념의 검사를 모두 넣는다.
+    실행자가 없으면 실행자 조건이 있는 검사는 뺀다."""
     out = []
     for r in onto.rules.values():
         if only and only not in (r.id, r.exception_of):
             continue
         for chk in r.checks:
+            if needs_actor(chk) and actor is None:
+                continue
             if onto.is_a(target, chk.applies_to) or onto.is_a(chk.applies_to, target):
                 out.append((r, chk))
     return out
 
 
 def build(onto: Ontology, target: str, rows_sql: str, as_of: datetime, since: date | None = None,
-          until: date | None = None, only: str | None = None) -> list[tuple[str, str, str, str, str]]:
+          until: date | None = None, only: str | None = None,
+          actor: str | None = None) -> list[tuple[str, str, str, str, str]]:
     """(규칙, 버전, 결과, 메시지, SQL) 목록. SQL은 (키, 상세) 행을 돌려준다."""
     key = onto.base_table(target).key
-    pairs = checks_for(onto, target, only)
+    pairs = checks_for(onto, target, only, actor)
     exceptions = {}
     for r, chk in pairs:
         if r.exception_of:
@@ -102,30 +119,31 @@ def build(onto: Ontology, target: str, rows_sql: str, as_of: datetime, since: da
                     scope.append(f"t.{chk.basis} < DATE '{until + timedelta(days=1)}'")
             elif not v.covers(as_of.date()):
                 continue
-            when = _fill(chk.when, v.params, as_of)
+            when = _fill(chk.when, v.params, as_of, actor)
             if when:
                 scope.append(f"({when})")
             exc_scope = []
             for er, ec in exceptions.get(r.id, []):
                 for ev in er.versions:
                     own = [_membership(onto, ec.applies_to, target), _range(ev, ec.basis) if ec.basis else "TRUE"]
-                    ew = _fill(ec.when, ev.params, as_of)
+                    ew = _fill(ec.when, ev.params, as_of, actor)
                     if ew:
                         own.append(f"({ew})")
                     own = [x for x in own if x != "TRUE"] or ["TRUE"]
                     exc_scope.append(" AND ".join(own))
-                    out.append(_query(er, ev, ec, rows_sql, key, scope + own, as_of))
+                    out.append(_query(er, ev, ec, rows_sql, key, scope + own, as_of, actor))
             if exc_scope:  # 예외에 해당하는 행은 원래 규칙으로 판정하지 않는다
                 scope.append("NOT (" + " OR ".join(dict.fromkeys(exc_scope)) + ")")
-            out.append(_query(r, v, chk, rows_sql, key, scope, as_of))
+            out.append(_query(r, v, chk, rows_sql, key, scope, as_of, actor))
     return out
 
 
-def _query(r: Rule, v: RuleVersion, chk: RuleCheck, rows_sql: str, key: str, scope: list[str], as_of: datetime):
+def _query(r: Rule, v: RuleVersion, chk: RuleCheck, rows_sql: str, key: str, scope: list[str], as_of: datetime,
+           actor: str | None = None):
     cond = [x for x in dict.fromkeys(scope) if x != "TRUE"]
     if chk.require:
-        cond.append(f"NOT COALESCE(({' '.join(_fill(chk.require, v.params, as_of).split())}), FALSE)")
-    detail = _fill(chk.detail, v.params, as_of) or "NULL"
+        cond.append(f"NOT COALESCE(({' '.join(_fill(chk.require, v.params, as_of, actor).split())}), FALSE)")
+    detail = _fill(chk.detail, v.params, as_of, actor) or "NULL"
     sql = (f"SELECT t.{key}::text, ({' '.join(detail.split())})::text\nFROM ({rows_sql}) t\nWHERE "
            + "\n  AND ".join(cond or ["TRUE"]) + "\nORDER BY 1")
     return r.id, v.version, chk.outcome, _fill(chk.message, v.params, as_of), sql
@@ -135,16 +153,17 @@ def rows_of(target_view: str, new: dict | None) -> tuple[str, tuple]:
     if new is None:
         return f"SELECT * FROM {SCHEMA}.{target_view}", ()
     # 등록 전 기록 하나를 뷰와 같은 모양의 행으로 만든다. 없는 열은 NULL이다
-    return f"SELECT * FROM jsonb_populate_record(NULL::{SCHEMA}.{target_view}, %s::jsonb)", (json.dumps(new),)
+    return f"SELECT * FROM jsonb_populate_record(NULL::{SCHEMA}.{target_view}, %s::jsonb)", (json.dumps(new, default=str),)
 
 
 def evaluate(onto: Ontology, target: str, as_of: datetime, since: date | None = None, until: date | None = None,
-             new: dict | None = None, only: str | None = None) -> tuple[list[Finding], list[str]]:
+             new: dict | None = None, only: str | None = None,
+             actor: str | None = None) -> tuple[list[Finding], list[str]]:
     from common.database.db import connect
     if new and new.get("requested_at"):  # 등록 전 기록은 그 날짜에 유효한 버전만 본다
         since = until = date.fromisoformat(str(new["requested_at"])[:10])
     rows_sql, args = rows_of(view_name(target), new)
-    queries = build(onto, target, rows_sql, as_of, since, until, only)
+    queries = build(onto, target, rows_sql, as_of, since, until, only, actor)
     findings, checked = [], []
     with connect() as conn, conn.cursor() as cur:
         for rid, ver, outcome, msg, sql in queries:
@@ -196,7 +215,7 @@ def run_examples(onto: Ontology) -> tuple[list[str], int]:
         for chk in r.checks:
             for ex in chk.examples:
                 as_of = datetime(2026, 11, 30, 23, 59, 59)
-                found, _ = evaluate(onto, chk.applies_to, as_of, new=ex.row, only=r.exception_of or r.id)
+                found, _ = evaluate(onto, chk.applies_to, as_of, new=ex.row, only=r.exception_of or r.id, actor=ex.actor)
                 got = found[0].outcome if found else "ok"
                 bad = got != ex.expect
                 errors += bad
@@ -223,6 +242,7 @@ def main() -> int:
     ap.add_argument("--as-of", default="2026-11-30")
     ap.add_argument("--new", help="등록 전 기록 (JSON)")
     ap.add_argument("--rule")
+    ap.add_argument("--actor", help="실행자 직원 ID. 실행자 조건이 있는 규칙도 판정한다")
     ap.add_argument("--sql", action="store_true")
     ap.add_argument("--test", action="store_true")
     ap.add_argument("--list", action="store_true")
@@ -245,9 +265,10 @@ def main() -> int:
     if a.sql:
         rows_sql, _ = rows_of(view_name(target), new)
         print("\n\n".join(f"-- {rid} v{ver} {outcome}: {msg}\n{sql}"
-                          for rid, ver, outcome, msg, sql in build(onto, target, rows_sql, as_of, since, until, a.rule or only)))
+                          for rid, ver, outcome, msg, sql in build(onto, target, rows_sql, as_of, since, until,
+                                                                   a.rule or only, a.actor)))
         return 0
-    findings, checked = evaluate(onto, target, as_of, since, until, new, a.rule or only)
+    findings, checked = evaluate(onto, target, as_of, since, until, new, a.rule or only, a.actor)
     print(render(onto, target, findings, checked, new, since, until, as_of))
     return 0
 

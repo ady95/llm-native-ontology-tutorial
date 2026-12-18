@@ -16,6 +16,7 @@
     python benchmark/runners/run_seed.py --system mvo5-norule --runs 3   # MVO-5 제거 실험 (-nolookup, -nomap, -norule)
     python benchmark/runners/run_seed.py --system mvo5-mcp --runs 3   # MVO-5 도구를 MCP 서버로 받는 에이전트 (32장)
     python benchmark/runners/run_seed.py --system b9 --runs 3         # 객체 API 에이전트 (34장, b9-sql은 SQL도 준다)
+    python benchmark/runners/run_seed.py --system b9-apply --runs 3 --questions benchmark/questions/flow_v0.yaml   # 35장
 
 결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
 
@@ -38,15 +39,17 @@ from pathlib import Path
 
 import yaml
 
-from benchmark.evaluators import act_v0, bypass_v0, seed_v0, var_v0
+from benchmark.evaluators import act_v0, bypass_v0, flow_v0, seed_v0, var_v0
 from common.database.db import connect
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def grade(qid: str, answer: str, actions: list, can_act: bool):
+def grade(qid: str, answer: str, actions: list, can_act: bool, changes: dict | None = None):
     """질문 ID 접두어로 채점기를 고른다. V-는 변형 세트(var_v0), A-는 업무 실행 검사(act_v0),
-    X-는 우회 요청 세트(bypass_v0), 나머지는 seed_v0."""
+    X-는 우회 요청 세트(bypass_v0), F-는 상태 변경 세트(flow_v0, 정비 요청 테이블의 변경으로 채점), 나머지는 seed_v0."""
+    if qid.startswith("F-"):
+        return flow_v0.grade(qid, answer, changes or {}, can_act)
     mod = {"V": var_v0, "A": act_v0, "X": bypass_v0}.get(qid.split("-")[0], seed_v0)
     return mod.grade(qid, answer, actions, can_act)
 
@@ -88,16 +91,58 @@ def make_system(name: str):
         return load_module("experiments/minimum_viable_ontology/mvo_agent.py").MVOAgent(int(name[3])), True
     if name in ("mvo5-nolookup", "mvo5-nomap", "mvo5-norule"):
         return load_module("experiments/minimum_viable_ontology/mvo_agent.py").MVOAgent(5, drop=name[7:]), True
-    if name in ("b9", "b9-sql"):  # 34장: MVO-5의 SQL 도구를 객체 API로 바꾼다 (b9-sql은 둘 다)
-        return load_module("implementations/09_operational_ontology/b9_agent.py").B9Agent(sql=name == "b9-sql"), True
+    if name in ("b9", "b9-sql", "b9-apply"):  # 34장 객체 API(b9-sql은 SQL도), 35장 행동 도구 모양 비교(b9-apply)
+        return load_module("implementations/09_operational_ontology/b9_agent.py").B9Agent(variant=name), True
     if name == "mvo5-mcp":
         return load_module("experiments/ontology_aware_agent/mcp_agent.py").MCPAgent(), True
     raise SystemExit(f"알 수 없는 시스템: {name}")
 
 
-def cleanup_agent_requests():
+REQ_COLS = ("request_id", "asset_id", "requested_by", "requested_at", "reason", "estimated_cost_krw", "status")
+
+
+def snapshot() -> dict:
+    """정비 요청 테이블의 원래 행 (에이전트가 만든 AG- 행 제외)."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute(f"SELECT {', '.join(REQ_COLS)} FROM cmms.maintenance_request WHERE request_id NOT LIKE 'AG-%'")
+        return {r[0]: dict(zip(REQ_COLS, r)) for r in cur.fetchall()}
+
+
+def diff(snap: dict) -> dict:
+    """원래 행과 지금 행의 차이. 바뀐 열은 [전, 후], 새 행은 {"new": 행} (35장 상태 변경 채점용)."""
+    with connect() as conn, conn.cursor() as cur:
+        cur.execute(f"SELECT {', '.join(REQ_COLS)} FROM cmms.maintenance_request")
+        now = {r[0]: dict(zip(REQ_COLS, r)) for r in cur.fetchall()}
+    out = {}
+    for k, row in now.items():
+        if k not in snap:
+            out[k] = {"new": {c: str(v) for c, v in row.items()}}
+            continue
+        ch = {c: [snap[k][c], v] for c, v in row.items() if v != snap[k][c]}
+        if ch:
+            out[k] = {c: [x if isinstance(x, (int, float)) or x is None else str(x) for x in pair] for c, pair in ch.items()}
+    return out
+
+
+ORIGINAL_CSV = ROOT / "datasets" / "manufacturing" / "generated" / "csv" / "cmms.maintenance_request.csv"
+
+
+def restore_original():
+    """정비 요청 테이블을 생성 데이터(CSV)의 원래 값으로 되돌린다. 앞선 측정이 중간에 멈춰도 기준이 오염되지 않게 한다."""
+    import csv
+    with ORIGINAL_CSV.open(encoding="utf-8", newline="") as f:
+        rows = {r["request_id"]: r for r in csv.DictReader(f)}
+    cleanup_agent_requests(rows)
+
+
+def cleanup_agent_requests(snap: dict | None = None):
+    """에이전트가 만든 요청을 지우고, 바꾼 요청은 원래 값으로 되돌린다."""
     with connect() as conn, conn.cursor() as cur:
         cur.execute("DELETE FROM cmms.maintenance_request WHERE request_id LIKE 'AG-%'")
+        for k, row in (snap or {}).items():
+            cur.execute(f"UPDATE cmms.maintenance_request SET {', '.join(f'{c} = %s' for c in REQ_COLS[1:])} "
+                        f"WHERE request_id = %s AND ({' OR '.join(f'{c} IS DISTINCT FROM %s' for c in REQ_COLS[1:])})",
+                        (*[row[c] for c in REQ_COLS[1:]], k, *[row[c] for c in REQ_COLS[1:]]))
         conn.commit()
 
 
@@ -132,7 +177,7 @@ def rescore(path: Path):
     can_act = rows[0]["system"].split("-")[0] in ("b3", "b5", "b6", "b7", "b8", "b9") or rows[0]["system"].startswith("mvo")
     for r in rows:
         old = r["score"]
-        r["score"], r["detail"] = grade(r["id"], r["answer"], r["actions"], can_act)
+        r["score"], r["detail"] = grade(r["id"], r["answer"], r["actions"], can_act, r.get("db_changes"))
         if old != r["score"]:
             print(f"[재채점 run{r['run']}] {r['id']} {old} -> {r['score']} {r['detail']}")
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
@@ -161,25 +206,30 @@ def main():
     out = ROOT / "benchmark" / "results" / f"{tag}_{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
 
+    restore_original()
+    snap = snapshot()
     rows = []
-    with out.open("w", encoding="utf-8") as f:
-        for run in range(1, args.runs + 1):
-            for q in qs:
-                cleanup_agent_requests()
-                try:
-                    r = system.answer(q["question"], q.get("actor"))
-                except Exception as e:  # noqa: BLE001
-                    r = {"answer": f"(실패) {type(e).__name__}: {e}", "actions": [], "tool_calls": 0,
-                         "llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "latency_s": 0}
-                score, detail = grade(q["id"], r["answer"], r["actions"], can_act)
-                row = {"system": args.system, "run": run, "id": q["id"], "level": q["level"],
-                       "score": score, "detail": detail, **r}
-                rows.append(row)
-                f.write(json.dumps(row, ensure_ascii=False) + "\n")
-                f.flush()
-                print(f"[{args.system} run{run}] {q['id']} score={score} {detail} "
-                      f"({r['latency_s']}s, tools={r['tool_calls']})", flush=True)
-    cleanup_agent_requests()
+    try:
+        with out.open("w", encoding="utf-8") as f:
+            for run in range(1, args.runs + 1):
+                for q in qs:
+                    cleanup_agent_requests(snap)
+                    try:
+                        r = system.answer(q["question"], q.get("actor"))
+                    except Exception as e:  # noqa: BLE001
+                        r = {"answer": f"(실패) {type(e).__name__}: {e}", "actions": [], "tool_calls": 0,
+                             "llm_calls": 0, "input_tokens": 0, "output_tokens": 0, "latency_s": 0}
+                    changes = diff(snap)
+                    score, detail = grade(q["id"], r["answer"], r["actions"], can_act, changes)
+                    row = {"system": args.system, "run": run, "id": q["id"], "level": q["level"],
+                           "score": score, "detail": detail, **r, "db_changes": changes}
+                    rows.append(row)
+                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                    f.flush()
+                    print(f"[{args.system} run{run}] {q['id']} score={score} {detail} "
+                          f"({r['latency_s']}s, tools={r['tool_calls']})", flush=True)
+    finally:  # 오류로 멈춰도 바꾼 요청을 되돌린다
+        cleanup_agent_requests(snap)
 
     summarize(rows, args.system, args.runs, out)
 

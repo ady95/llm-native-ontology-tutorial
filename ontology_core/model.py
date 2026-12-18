@@ -188,6 +188,7 @@ class Example(Strict):
     """경계값 예제. 가짜 행 하나를 만들어 규칙을 실제 DB에서 돌려 본다 (python -m ontology_core.rule --test)."""
     note: str
     row: dict[str, int | float | str | bool | None]
+    actor: str | None = Field(default=None, description="실행자 조건({actor})이 있는 규칙의 실행자 직원 ID")
     expect: Literal["ok", "violation", "approval", "due"]
 
 
@@ -227,7 +228,7 @@ class Rule(Strict):
     def params_are_defined(self):
         _check_versions(self.id, self.versions)
         for chk in self.checks:
-            used = set(re.findall(r"\{(\w+)(?::[^}]*)?\}", f"{chk.when or ''} {chk.require or ''} {chk.message}")) - {"as_of"}
+            used = set(re.findall(r"\{(\w+)(?::[^}]*)?\}", f"{chk.when or ''} {chk.require or ''} {chk.message}")) - {"as_of", "actor"}
             for v in self.versions:
                 if used - set(v.params):
                     raise ValueError(f"{self.id} 버전 {v.version}: 값이 없는 {sorted(used - set(v.params))}")
@@ -242,6 +243,9 @@ class ActionParam(Strict):
     type: Literal["text", "integer"] | None = Field(default=None, description="concept가 없을 때의 값 형식")
     min: int | None = Field(default=None, description="integer의 최솟값")
     description: str = Field(min_length=5, description="에이전트에게 보여 줄 입력 설명")
+    required: bool = Field(default=True, description="반드시 주어야 하는 입력인가 (35장)")
+    apply: Literal["replace", "append"] = Field(
+        default="replace", description="바꾸는 행동에서 기존 값을 바꿀지(replace), 뒤에 덧붙일지(append) (35장)")
 
     @model_validator(mode="after")
     def concept_or_type(self):
@@ -250,19 +254,45 @@ class ActionParam(Strict):
         return self
 
 
+class Precondition(Strict):
+    """바꾸는 행동의 전제 조건. 바꾸기 전 기록(t)이 만족해야 한다. 상태 전이처럼 행동 자체의 조건만 적는다 (35장)."""
+    condition: str = Field(description="바꾸기 전 기록의 조건 (SQL, 대상 행은 t)")
+    message: str = Field(min_length=5, description="만족하지 않을 때 돌려줄 이유")
+
+
 class Action(Strict):
-    """상태를 바꾸는 행동. 실행 도구가 기록하기 직전에 규칙을 판정하고, block 규칙에 걸리면 기록하지 않는다."""
+    """상태를 바꾸는 행동. 실행 도구가 기록하기 직전에 규칙을 판정하고, block 규칙에 걸리면 기록하지 않는다.
+    만드는 행동(creates)은 32장, 있는 기록을 바꾸는 행동(updates)은 35장."""
     id: str = Field(pattern=r"^[A-Z][A-Za-z0-9]+$", description="행동 ID. 영문 PascalCase. 도구 이름은 snake_case로 바꾼 것")
     name: str
     statement: str = Field(min_length=10, description="무엇을 하는 행동인가")
     synonyms: list[str] = Field(default_factory=list)
-    creates: str = Field(description="새 기록을 만드는 개념 ID. 원천 테이블이 있는 매핑이어야 한다")
+    creates: str | None = Field(default=None, description="새 기록을 만드는 개념 ID. 원천 테이블이 있는 매핑이어야 한다")
+    updates: str | None = Field(default=None, description="있는 기록을 바꾸는 개념 ID. 입력 key가 그 기록을 가리킨다 (35장)")
+    key: str | None = Field(default=None, pattern=SQL_NAME, description="바꿀 기록의 키를 받는 입력 이름 (updates일 때)")
     parameters: list[ActionParam] = Field(min_length=1, description="에이전트(사람)가 주는 입력")
     set: dict[str, str] = Field(default_factory=dict,
                                 description="실행 환경이 채우는 값. $actor는 실행자, $now는 실행 시각. 에이전트가 바꿀 수 없다")
+    requires: list[Precondition] = Field(default_factory=list, description="바꾸기 전 기록의 전제 조건 (updates일 때)")
     block: list[str] = Field(default_factory=list, description="위반이면 기록하지 않는 규칙 ID")
     notify: list[str] = Field(default_factory=list, description="기록하고 결과(승인 필요 등)를 알리는 규칙 ID")
+    skip: dict[str, str] = Field(default_factory=dict,
+                                 description="대상 개념에 적용되지만 이 행동에서는 판정하지 않는 규칙 ID → 이유 (35장)")
     source: str
+
+    @model_validator(mode="after")
+    def creates_or_updates(self):
+        if bool(self.creates) == bool(self.updates):
+            raise ValueError(f"{self.id}: creates와 updates 중 하나만 적습니다")
+        if self.updates and not self.key:
+            raise ValueError(f"{self.id}: updates에는 바꿀 기록의 키 입력(key)이 있어야 합니다")
+        if self.creates and (self.key or self.requires):
+            raise ValueError(f"{self.id}: key와 requires는 updates에만 씁니다")
+        return self
+
+    @property
+    def target(self) -> str:
+        return self.creates or self.updates
 
 
 class MetricFile(Strict):
@@ -425,44 +455,59 @@ class Ontology(Strict):
     def _check_actions(self) -> list[str]:
         errors = []
         for a in self.actions.values():
-            cols = self.writable(a.creates)
+            cols = self.writable(a.target)
             if not cols:
-                errors.append(f"행동 {a.id}: {a.creates}은(는) 원천 테이블이 있는 매핑이 아니라 기록할 수 없습니다")
+                errors.append(f"행동 {a.id}: {a.target}은(는) 원천 테이블이 있는 매핑이 아니라 기록할 수 없습니다")
                 continue
-            given = [p.name for p in a.parameters] + list(a.set)
+            params = {p.name: p for p in a.parameters}
+            if a.updates:
+                kp = params.get(a.key)
+                if not kp or kp.concept != a.updates or not kp.required:
+                    errors.append(f"행동 {a.id}: 키 입력 {a.key}은(는) {a.updates}를 가리키는 필수 입력이어야 합니다")
+            given = [n for n in params if n != a.key] + list(a.set)
             for name in given:
                 if name not in cols:
-                    errors.append(f"행동 {a.id}: {name}은(는) {a.creates}에 쓸 수 있는 열이 아닙니다 {sorted(cols)}")
+                    errors.append(f"행동 {a.id}: {name}은(는) {a.target}에 쓸 수 있는 열이 아닙니다 {sorted(cols)}")
             if len(given) != len(set(given)):
                 errors.append(f"행동 {a.id}: 입력과 set에 같은 열이 두 번 있습니다")
-            for rid, r in self.relationships.items():  # 반드시 있어야 하는 관계(required)의 열은 채워야 한다
-                rm = self.relationship_maps.get(rid)
-                if r.source == a.creates and rm and rm.required and rm.column not in given:
-                    errors.append(f"행동 {a.id}: 필수 관계 {rid}의 열 {rm.column}을(를) 채우지 않습니다")
+            for p in a.parameters:
+                if p.apply == "append" and (a.creates or p.type != "text"):
+                    errors.append(f"행동 {a.id}: 입력 {p.name}의 append는 바꾸는 행동의 text 입력에만 씁니다")
+                if a.creates and not p.required:
+                    errors.append(f"행동 {a.id}: 만드는 행동의 입력 {p.name}은(는) 선택 입력일 수 없습니다")
+            if a.creates:
+                for rid, r in self.relationships.items():  # 반드시 있어야 하는 관계(required)의 열은 채워야 한다
+                    rm = self.relationship_maps.get(rid)
+                    if r.source == a.creates and rm and rm.required and rm.column not in given:
+                        errors.append(f"행동 {a.id}: 필수 관계 {rid}의 열 {rm.column}을(를) 채우지 않습니다")
             for p in a.parameters:
                 if p.concept and p.concept not in self.concept_maps:
                     errors.append(f"행동 {a.id}: 입력 {p.name}의 개념 {p.concept}에 매핑이 없습니다")
             for v in a.set.values():
                 if v.startswith("$") and v not in ("$actor", "$now"):
                     errors.append(f"행동 {a.id}: 알 수 없는 값 {v} ($actor, $now만 쓸 수 있다)")
-            # 이 개념에 걸린 규칙은 모두 block이나 notify 중 하나에 있어야 한다.
+            # 이 개념에 걸린 규칙은 모두 block, notify, skip(이유와 함께) 중 하나에 있어야 한다.
             # 규칙을 새로 만들고 행동에 연결하지 않으면 여기서 멈춘다.
             applies = {r.id: [c.outcome for c in r.checks
-                              if self.is_a(a.creates, c.applies_to) or self.is_a(c.applies_to, a.creates)]
+                              if self.is_a(a.target, c.applies_to) or self.is_a(c.applies_to, a.target)]
                        for r in self.rules.values()}
             applies = {k: v for k, v in applies.items() if v}
-            for rid in a.block + a.notify:
+            listed = a.block + a.notify + list(a.skip)
+            for rid in listed:
                 if rid not in self.rules:
                     errors.append(f"행동 {a.id}: 규칙 {rid}이(가) 없습니다")
                 elif rid not in applies:
-                    errors.append(f"행동 {a.id}: 규칙 {rid}은(는) {a.creates}에 적용되지 않습니다")
-            for rid in set(a.block) & set(a.notify):
-                errors.append(f"행동 {a.id}: 규칙 {rid}이(가) block과 notify에 함께 있습니다")
+                    errors.append(f"행동 {a.id}: 규칙 {rid}은(는) {a.target}에 적용되지 않습니다")
+            for rid in {x for x in listed if listed.count(x) > 1}:
+                errors.append(f"행동 {a.id}: 규칙 {rid}이(가) block, notify, skip 중 두 곳 이상에 있습니다")
             for rid, outcomes in applies.items():
-                if rid not in a.block + a.notify:
-                    errors.append(f"행동 {a.id}: 규칙 {rid}이(가) {a.creates}에 적용되는데 block·notify 어디에도 없습니다")
+                if rid not in listed:
+                    errors.append(f"행동 {a.id}: 규칙 {rid}이(가) {a.target}에 적용되는데 block·notify·skip 어디에도 없습니다")
                 elif rid in a.block and "violation" not in outcomes:
                     errors.append(f"행동 {a.id}: 규칙 {rid}은(는) 위반을 내지 않아 block에 둘 수 없습니다")
+            for rid, why in a.skip.items():
+                if len(why.strip()) < 5:
+                    errors.append(f"행동 {a.id}: 규칙 {rid}을(를) 판정하지 않는 이유를 적어야 합니다")
         return errors
 
     def _path_errors(self, start: str, path: list[str]) -> list[str]:

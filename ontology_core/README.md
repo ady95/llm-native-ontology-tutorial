@@ -7,9 +7,10 @@
 | `concepts/` | MVO-1 개념 | 29장 | 28개 |
 | `relationships/` | MVO-2 관계 | 29장 | 24개 |
 | `mappings/` | MVO-3 매핑 | 30장 | 개념 23개, 관계 24개, 코드 대응표 1개 |
-| `metrics/`, `rules/` | MVO-4 지표·규칙 | 31장 | 지표 3개(버전 4개), 규칙 6개(버전 8개) |
-| `actions/` | MVO-5 행동 | 32장 | 행동 1개(막는 규칙 3개, 알리는 규칙 1개) |
-| `functions/`, `governance/` | Function Registry, 권한·승인·감사 | 35~36장 | 준비 중 |
+| `metrics/`, `rules/` | MVO-4 지표·규칙 | 31장, 35장 | 지표 3개(버전 4개), 규칙 8개(버전 10개). 35장에 실행자 권한 규칙 R-11·R-12 추가 |
+| `actions/` | MVO-5 행동 | 32장, 35장 | 행동 4개. 32장 등록 1개, 35장 승인·반려·내용 추가 3개 |
+| `functions/` | Function Registry | 35장 | 별도 정의 파일 없음. `registry.py`가 정의에서 만든다 |
+| `governance/` | 권한·승인·감사 | 36장 | 준비 중 |
 
 | 파일 | 내용 |
 |---|---|
@@ -23,9 +24,10 @@
 | `semantic.py` | 매핑으로 의미 계층(`sem` 스키마 뷰)을 만들고, 데이터 위에서 검사하고, 식별자를 해석합니다 (30장) |
 | `metric.py` | 지표 정의를 sem 뷰 위의 SQL로 바꿔 계산하고, 공식 보고서 수치와 대조합니다 (31장) |
 | `rule.py` | 규칙 정의로 기록과 등록 전 요청을 판정하고, 규칙에 붙은 경계값 예제를 돌립니다 (31장) |
-| `action.py` | 행동 정의대로 입력을 확인하고 규칙을 판정한 뒤 기록합니다. 막는 규칙을 어기면 기록하지 않습니다 (32장) |
-| `mcp_server.py` | 정의 조회·지표·규칙·행동 도구를 MCP 서버(stdio)로 내보냅니다. 실행자는 서버를 띄울 때 정합니다 (32장) |
-| `objects.py` | 객체 API. 정의와 sem 뷰에서 객체 유형·속성·링크를 만들고 get, search, aggregate, linked 조회만 허용합니다 (34장) |
+| `action.py` | 행동 정의대로 입력을 확인하고 규칙을 판정한 뒤 기록합니다. 막는 규칙을 어기면 기록하지 않습니다 (32장). 있는 기록을 바꾸는 행동, 상태 전제 조건, 검증만 하는 호출 (35장) |
+| `mcp_server.py` | 함수 등록부의 함수를 MCP 서버(stdio)로 내보냅니다. 실행자는 서버를 띄울 때 정합니다 (32장). `--profile mvo5`는 32장 도구만 (35장) |
+| `objects.py` | 객체 API. 정의와 sem 뷰에서 객체 유형·속성·링크를 만들고 get, search, aggregate, linked 조회만 허용합니다 (34장). 집계는 링크 경로로도 묶습니다 (35장) |
+| `registry.py` | 함수 등록부. 정의에서 함수(조회·행동)를 만들고 입력 형식, 버전, 지문을 붙입니다. 에이전트 도구와 MCP 도구를 같은 목록에서 만듭니다 (35장) |
 
 ```bash
 python -m ontology_core.validate                     # 검증 (오류 시 종료 코드 1)
@@ -40,6 +42,8 @@ python -m ontology_core.rule --test                  # 규칙 경계값 예제
 python -m ontology_core.action CreateMaintenanceRequest --actor EMP-0027 --params '{"asset_id": "EQ-000412", "reason": "소음", "estimated_cost_krw": 1200000}'
 python -m ontology_core.mcp_server --actor EMP-0014 --list   # MCP로 내보낼 도구
 python -m ontology_core.objects --check                       # 객체 API 링크 검사 (34장)
+python -m ontology_core.registry --list                       # 함수 등록부 (35장)
+python -m ontology_core.action ApproveMaintenanceRequest --actor EMP-0014 --params '{"request_id": "RQ-0006"}' --validate
 python -m pytest tests/test_ontology_core.py -q
 ```
 

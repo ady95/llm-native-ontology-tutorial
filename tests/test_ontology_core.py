@@ -1,4 +1,4 @@
-"""경량 Ontology Core 정의 파일과 검사기의 회귀 테스트 (29장, 30장 매핑, 31장 지표·규칙, 32장 행동). DB와 LLM 없이 돈다.
+"""경량 Ontology Core 정의 파일과 검사기의 회귀 테스트 (29장, 30장 매핑, 31장 지표·규칙, 32장 행동, 35장 바꾸는 행동). DB와 LLM 없이 돈다.
 
 데이터 위에서 하는 검사(보고서 대조, 규칙 경계값 예제)는 DB가 필요해 CLI로 돌린다:
     python -m ontology_core.metric --reconcile
@@ -202,7 +202,39 @@ def test_action_change_levels():
     old = load(level=5)
     a = old.actions["CreateMaintenanceRequest"]
     def level(**update):
-        new = Ontology(**{**dict(old), "actions": {a.id: a.model_copy(update=update)}})
+        new = Ontology(**{**dict(old), "actions": {**old.actions, a.id: a.model_copy(update=update)}})
         return {lv for lv, key, _ in diff(old, new) if "(행동)" in key}
     assert level(statement="설명만 바꾼 정비 요청 등록 행동입니다.") == {"PATCH"}
     assert level(set={**a.set, "status": "APPROVED"}) == {"MAJOR"}   # 같은 입력의 결과(기록)가 달라진다
+
+
+# ---------- 35장: 바꾸는 행동과 실행자 조건 ----------
+
+def test_rule_must_be_listed_or_skipped_with_reason():
+    o = load(level=5)
+    a = o.actions["ApproveMaintenanceRequest"]
+    skip = {k: v for k, v in a.skip.items() if k != "R-07"}   # R-07을 어디에도 두지 않는다
+    with pytest.raises(ValidationError, match="block·notify·skip 어디에도 없습니다"):
+        Ontology(**{**dict(o), "actions": {**o.actions, a.id: a.model_copy(update={"skip": skip})}})
+    with pytest.raises(ValidationError, match="이유를 적어야"):
+        Ontology(**{**dict(o), "actions": {**o.actions, a.id: a.model_copy(update={"skip": {**a.skip, "R-07": ""}})}})
+
+
+def test_action_creates_or_updates_not_both():
+    from ontology_core.model import Action
+    a = load(level=5).actions["ApproveMaintenanceRequest"].model_dump()
+    with pytest.raises(ValidationError, match="creates와 updates 중 하나만"):
+        Action(**{**a, "creates": "MaintenanceRequest"})
+    with pytest.raises(ValidationError, match="키 입력"):
+        Action(**{**a, "key": None})
+
+
+def test_actor_rules_only_in_action_context():
+    from datetime import datetime
+    o = load(level=5)
+    rows = "SELECT * FROM sem.maintenance_request"
+    without = {q[0] for q in build(o, "MaintenanceRequest", rows, datetime(2026, 11, 30))}
+    with_actor = {q[0] for q in build(o, "MaintenanceRequest", rows, datetime(2026, 11, 30), actor="EMP-0018")}
+    assert {"R-11", "R-12"} & without == set() and {"R-11", "R-12"} <= with_actor
+    with pytest.raises(ValueError, match="실행자 ID 형식"):
+        build(o, "MaintenanceRequest", rows, datetime(2026, 11, 30), actor="x' OR '1'='1")

@@ -27,4 +27,93 @@ actions:
       status: OPEN
     block: [R-10, R-08, R-07]   # 현재 자산이 아님, 요청 권한 없음, 처리 중인 요청 있음 → 등록하지 않는다
     notify: [R-04]              # 기준 금액 이상 → 등록하고 공장장 승인이 필요하다고 알린다
+    skip:
+      R-11: 승인·반려가 아니다
+      R-12: 내용 추가가 아니다
     source: POL-MT-002 v2.0 1·3·4절, POL-PE-001 1·2절
+
+  # ---------- 35장: 있는 요청을 바꾸는 행동 ----------
+  # 상태 전이(OPEN → APPROVED 등)는 행동 자체의 조건이라 requires에 적는다. 업무 규칙은 규칙 파일에 두고 ID로 참조한다.
+  # 정비 요청 테이블에는 승인자·수정자 칸이 없다. 누가 승인했는지는 사유 칸의 덧붙임이나 36장의 감사 기록으로 남긴다.
+  - id: ApproveMaintenanceRequest
+    name: 정비 요청 승인
+    statement: 처리 중(OPEN)인 정비 요청을 승인(APPROVED)한다. 승인하는 사람은 실행하는 사람이다.
+    synonyms: [정비 요청 승인, 요청 승인, 승인하기]
+    updates: MaintenanceRequest
+    key: request_id
+    parameters:
+      - name: request_id
+        concept: MaintenanceRequest
+        description: 승인할 정비 요청 번호(RQ-xxxx)
+    set:
+      status: APPROVED
+    requires:
+      - condition: t.status = 'OPEN'
+        message: 처리 중(OPEN)인 요청만 승인할 수 있음
+    block: [R-11]
+    skip:
+      R-04: 이 행동이 R-04가 요구하는 공장장 승인이다
+      R-07: 내용과 자산을 바꾸지 않아 중복 요청이 새로 생기지 않는다
+      R-08: 등록 권한은 등록할 때 판정했다. 승인 권한은 R-11이 본다
+      R-10: 자산을 바꾸지 않는다
+      R-12: 내용 추가가 아니다
+    source: POL-MT-002 v2.0 1절
+
+  - id: RejectMaintenanceRequest
+    name: 정비 요청 반려
+    statement: 처리 중(OPEN)인 정비 요청을 반려(REJECTED)한다. 반려 사유는 요청 사유 뒤에 덧붙인다.
+    synonyms: [정비 요청 반려, 요청 반려, 반려하기]
+    updates: MaintenanceRequest
+    key: request_id
+    parameters:
+      - name: request_id
+        concept: MaintenanceRequest
+        description: 반려할 정비 요청 번호(RQ-xxxx)
+      - name: reason
+        type: text
+        apply: append
+        description: 반려 사유. 기존 요청 사유 뒤에 덧붙는다
+    set:
+      status: REJECTED
+    requires:
+      - condition: t.status = 'OPEN'
+        message: 처리 중(OPEN)인 요청만 반려할 수 있음
+    block: [R-11]
+    skip:
+      R-04: 반려는 승인 기준과 무관하다
+      R-07: 반려하면 처리 중인 요청이 줄어든다
+      R-08: 등록 권한은 등록할 때 판정했다. 반려 권한은 R-11이 본다
+      R-10: 자산을 바꾸지 않는다
+      R-12: 반려 사유는 R-11의 권한으로 남긴다
+    source: POL-MT-002 v2.0 1절 (반려 권한은 해석, R-11)
+
+  - id: AddToMaintenanceRequest
+    name: 정비 요청 내용 추가
+    statement: 처리 중(OPEN, APPROVED)인 정비 요청에 내용을 덧붙이고, 필요하면 예상 비용을 고친다. 같은 설비에 처리 중인 요청이 있어 새로 등록할 수 없을 때(R-07) 쓴다.
+    synonyms: [기존 요청에 내용 추가, 내용 추가, 요청 내용 추가, 요청 수정]
+    updates: MaintenanceRequest
+    key: request_id
+    parameters:
+      - name: request_id
+        concept: MaintenanceRequest
+        description: 내용을 추가할 정비 요청 번호(RQ-xxxx)
+      - name: reason
+        type: text
+        apply: append
+        description: 덧붙일 내용. 기존 요청 사유 뒤에 덧붙는다
+      - name: estimated_cost_krw
+        type: integer
+        min: 0
+        required: false
+        description: 바뀐 예상 비용(원). 바꾸지 않으면 비운다
+    requires:
+      - condition: t.status IN ('OPEN', 'APPROVED')
+        message: 처리 중(OPEN, APPROVED)인 요청에만 내용을 추가할 수 있음
+    block: [R-12]
+    notify: [R-04]
+    skip:
+      R-07: 이 행동이 R-07이 요구하는 '기존 요청에 내용 추가'다
+      R-08: 등록 권한은 등록할 때 판정했다. 추가 권한은 R-12가 본다
+      R-10: 자산을 바꾸지 않는다
+      R-11: 승인·반려가 아니다
+    source: POL-MT-002 v2.0 3절

@@ -9,7 +9,7 @@
 조회 네 가지
     get        기본 키로 객체 하나. 하나로 이어지는 링크는 대상의 키와 이름을, 여럿으로 이어지는 링크는 개수를 붙인다
     search     속성 조건으로 찾기 (정렬, 최대 50개)
-    aggregate  속성으로 묶어 개수·합계·평균·최솟값·최댓값
+    aggregate  속성으로 묶어 개수·합계·평균·최솟값·최댓값. 묶는 기준에 링크 경로(링크.링크.속성)를 쓸 수 있다 (35장)
     linked     링크를 따라 이어진 객체 (조건, 정렬, 최대 50개)
 
 자유 SQL은 받지 않는다. 유형·속성·링크 이름은 정의에 있는 것만 쓸 수 있고, 값은 모두 바인딩 인자로 넘긴다.
@@ -276,12 +276,45 @@ def linked(onto: Ontology, type_name: str, key: str, link_name: str, where: list
     return Result(tt, names[:-1], [x[:-1] for x in rows], rows[0][-1] if rows else 0)
 
 
+def _path(types: dict[str, ObjectType], t: ObjectType, path: str, n: int) -> tuple[list[sql.Composable], sql.Composable]:
+    """'equipment_on_line.line_in_factory' 같은 경로 → (조인 목록, 묶을 열).
+    경로는 하나로 이어지는 정방향 링크(값을 속성에 담은 링크)만 쓴다. 31장 지표의 차원 경로와 같은 규칙이다.
+    마지막 이름이 링크면 대상의 키로, 속성이면 그 속성으로 묶는다."""
+    parts = path.split(".")
+    joins, cur, alias = [], t, "o"
+    for i, name in enumerate(parts):
+        last = i == len(parts) - 1
+        if last and name in cur.properties:
+            return joins, sql.SQL("{}.{}").format(sql.Identifier(alias), sql.Identifier(name))
+        link = cur.links.get(name)
+        if not link or not link.forward or not link.column:
+            raise ObjectError(f"경로 '{path}'의 '{name}'은(는) {cur.api_name}의 속성이나 하나로 이어지는 정방향 링크가 아닙니다")
+        if last:
+            return joins, sql.SQL("{}.{}").format(sql.Identifier(alias), sql.Identifier(link.column))
+        nxt = types[link.target]
+        new = f"p{n}_{i}"
+        joins.append(sql.SQL(" LEFT JOIN {} {} ON {}.{} = {}.{}").format(
+            _view(nxt), sql.Identifier(new), sql.Identifier(new), sql.Identifier(nxt.key),
+            sql.Identifier(alias), sql.Identifier(link.column)))
+        cur, alias = nxt, new
+    raise ObjectError(f"경로 '{path}'가 비었습니다")
+
+
 def aggregate(onto: Ontology, type_name: str, metrics: list[str], group_by: list[str] | None = None,
               where: list[dict] | None = None, limit: int = MAX_ROWS) -> Result:
-    """metrics: count, count_distinct:속성, sum:속성, avg:속성, min:속성, max:속성. 첫 값이 큰 순서로 정렬한다."""
+    """metrics: count, count_distinct:속성, sum:속성, avg:속성, min:속성, max:속성. 첫 값이 큰 순서로 정렬한다.
+    group_by: 속성 이름, 또는 링크 경로 (예: lot_produced_by.equipment_on_line.line_in_factory)."""
     types = object_types(onto)
     t = find_type(types, onto, type_name)
-    group_by = [_prop(t, g) for g in (group_by or [])][:3]
+    joins, gcols, names = [], [], []
+    for i, g in enumerate((group_by or [])[:3]):
+        if "." in g:
+            j, col = _path(types, t, g, i)
+            joins += j
+        else:
+            col = sql.SQL("o.{}").format(sql.Identifier(_prop(t, g)))
+        gcols.append(col + sql.SQL(" AS {}").format(sql.Identifier(g)))
+        names.append(col)
     exprs = []
     for m in metrics or ["count"]:
         fn, _, p = m.partition(":")
@@ -296,15 +329,15 @@ def aggregate(onto: Ontology, type_name: str, metrics: list[str], group_by: list
             sql.SQL("{}({})").format(sql.SQL(fn), col)
         exprs.append(body + sql.SQL(" AS {}").format(sql.Identifier(f"{fn}_{p.strip()}")))
     parts, args = conditions(t, where)
-    gcols = [sql.SQL("o.{}").format(sql.Identifier(g)) for g in group_by]
-    q = sql.SQL("SELECT {} FROM {} o").format(sql.SQL(", ").join(gcols + exprs), _view(t)) + _where(parts)
+    q = sql.SQL("SELECT {} FROM {} o").format(sql.SQL(", ").join(gcols + exprs), _view(t)) + sql.Composed(joins) \
+        + _where(parts)
     if gcols:
         q += sql.SQL(" GROUP BY {} ORDER BY {} DESC NULLS LAST").format(
-            sql.SQL(", ").join(gcols), sql.SQL(str(len(gcols) + 1)))
+            sql.SQL(", ").join(names), sql.SQL(str(len(gcols) + 1)))
     limit = max(1, min(int(limit or MAX_ROWS), MAX_ROWS))
     q += sql.SQL(" LIMIT {}").format(sql.Literal(limit))
-    names, rows = _run(q, args)
-    return Result(t, names, rows, len(rows))
+    cols, rows = _run(q, args)
+    return Result(t, cols, rows, len(rows))
 
 
 # ---------- 에이전트·사람이 읽는 글 ----------

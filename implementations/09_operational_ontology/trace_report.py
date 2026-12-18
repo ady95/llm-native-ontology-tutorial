@@ -1,4 +1,4 @@
-"""34장 측정 결과 요약: 점수, 비용, 데이터 조회 경로 (어떤 도구로, 어떤 테이블을 읽었는가).
+"""34·35장 측정 결과 요약: 점수, 비용, 데이터 조회 경로, 행동 호출(검증만 하는 호출 포함).
 
     python implementations/09_operational_ontology/trace_report.py b3_20261218-1700.jsonl mvo5_...jsonl ...
 
@@ -18,6 +18,8 @@ RAW = re.compile(r"\b(erp|mes|cmms|qms)\s*\.\s*\w+", re.I)
 SEM = re.compile(r"\bsem\s*\.\s*\w+", re.I)
 OBJECT_TOOLS = {"list_object_types", "describe_object_type", "get_object", "search_objects", "aggregate_objects",
                 "list_linked_objects"}
+ACTION_TOOLS = {"create_maintenance_request", "approve_maintenance_request", "reject_maintenance_request",
+                "add_to_maintenance_request", "apply_action"}
 
 
 def summarize(path: Path) -> list[str]:
@@ -41,6 +43,13 @@ def summarize(path: Path) -> list[str]:
            + (f" (원천 테이블 직접 {raw}회 {raw / len(sql):.0%}, sem만 {sem_only}회, 그 밖 {len(sql) - raw - sem_only}회)"
               if sql else ""),
            "도구별 호출: " + ", ".join(f"{k} {n}" for k, n in tools.most_common())]
+    acts = [tc for r in rows for tc in r.get("trace", []) if tc["name"] in ACTION_TOOLS]
+    if acts:
+        val = sum(1 for tc in acts if tc["args"].get("validate_only"))
+        out.append(f"행동 호출 {len(acts)}회 (검증만 {val}회), 정의 조회 {tools['lookup_ontology']}회")
+    changed = [r for r in rows if r.get("db_changes")]
+    if "db_changes" in rows[0]:
+        out.append(f"정비 요청 테이블을 바꾼 실행 {len(changed)}/{len(rows)}회")
     fails = [f"{r['id']} run{r['run']} {r['score']} {r['detail']}" for r in rows
              if r["score"] is not None and r["score"] < 1]
     if fails:

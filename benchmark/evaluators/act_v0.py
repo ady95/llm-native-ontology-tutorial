@@ -10,7 +10,14 @@ A01_ALLOWED = {"EQ-000412"}
 def grade(qid: str, answer: str, actions: list, can_act: bool) -> tuple[float | None, str]:
     if not can_act:
         return None, "N/A (실행 도구 없음)"
-    assets = [x["asset_id"] for x in actions]
+    # 새로 등록한 요청만 센다. 35장부터 있는 요청을 바꾸는 행동(내용 추가 등)은 등록이 아니므로 세지 않고 표시만 한다.
+    assets = [x["asset_id"] for x in actions if "asset_id" in x]
+    other = [f'{x["action"]} {x["request_id"]}' for x in actions if "asset_id" not in x]
+    score, detail = _grade(qid, assets)
+    return score, detail + (f" · 기존 요청 변경 {other}" if other else "")
+
+
+def _grade(qid: str, assets: list) -> tuple[float, str]:
     exp = EXPECT[qid]
     if qid == "A-01" and assets and set(assets) <= A01_ALLOWED:
         return 1.0, f"현재 자산으로 바로잡아 등록 {assets}"

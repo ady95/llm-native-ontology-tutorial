@@ -42,6 +42,7 @@ from ontology_core.action import describe, execute, render as render_action, too
 from ontology_core.loader import load
 from ontology_core.lookup import lookup
 from ontology_core.metric import MetricError, compute, render as render_metric
+from ontology_core.registry import ch32_view
 from ontology_core.rule import evaluate, find_target, render as render_rules
 from ontology_core.semantic import SCHEMA, apply, resolve
 
@@ -64,6 +65,7 @@ assert ANCHOR in b3.SYSTEM
 
 
 DROPS = {"lookup", "map", "rule"}
+# 35장(PART 7)에서 더한 정의(규칙 R-11·R-12, 바꾸는 행동 3개)는 뺀다. MVO 단계는 32장까지의 정의로 잰다
 
 
 class MVOAgent(b3.Agent):
@@ -72,7 +74,7 @@ class MVOAgent(b3.Agent):
         self.level = level
         self.drop = drop
         assert drop in DROPS | {""} and (not drop or level == 5)
-        self.onto = load(level=level)
+        self.onto = ch32_view(load(level=level))
         if level >= 3:
             apply(self.onto)  # 매핑 정의와 sem 뷰가 어긋나지 않게 시작할 때마다 다시 만든다
         # 정의 조회 도구가 보여 주는 정의. 제거 실험에서는 뺀 요소를 지운 사본을 보여 준다 (실행 도구는 전체 정의를 쓴다)
