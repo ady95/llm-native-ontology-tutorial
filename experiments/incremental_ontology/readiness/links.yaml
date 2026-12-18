@@ -1,0 +1,67 @@
+# 연결 선언 (37장). 온톨로지를 만들기 전에 쓰는 가벼운 입력이다.
+# 스키마 주석과 담당자 인터뷰만으로 쓸 수 있는 것만 적는다: "이 열은 저 열을 가리킨다고 들었다".
+# 규칙 문서, 매핑 규칙, 이상 목록은 보지 않는다.
+#
+# links   from 열의 값이 to 열에 있어야 한다. active는 '지금 쓰는 대상'의 조건(선택), reverse는 거꾸로도 센다.
+# groups  같은 묶음의 구성원은 같은 항목을 가진다는 가정. 다수(share 이상)가 가진 항목이 빠진 구성원을 찾는다.
+#         가정이지 규칙이 아니므로 결과는 '의심'이다.
+
+links:
+  - id: equipment_asset
+    name: MES 설비의 ERP 자산번호
+    from: mes.equipment.erp_asset_no
+    key: equipment_id
+    to: erp.asset.asset_id
+    active: status = 'ACTIVE'
+    reverse: true
+  - id: inspection_lot
+    name: QMS 검사의 LOT
+    from: qms.inspection.lot_no
+    key: inspection_id
+    to: mes.production_event.lot_no
+  - id: lot_product
+    name: MES 생산 실적의 제품 코드
+    from: mes.production_event.product_code
+    key: event_id
+    to: erp.product.product_code
+  - id: order_asset
+    name: CMMS 정비 작업의 자산번호
+    from: cmms.maintenance_order.asset_id
+    key: order_id
+    to: erp.asset.asset_id
+  - id: request_asset
+    name: CMMS 정비 요청의 자산번호
+    from: cmms.maintenance_request.asset_id
+    key: request_id
+    to: erp.asset.asset_id
+    active: status = 'ACTIVE'
+  - id: order_requester
+    name: 정비 작업 요청자
+    from: cmms.maintenance_order.requested_by
+    key: order_id
+    to: erp.employee.emp_id
+  - id: order_approver
+    name: 정비 작업 승인자
+    from: cmms.maintenance_order.approved_by
+    key: order_id
+    to: erp.employee.emp_id
+    optional: true
+  - id: inspector
+    name: 검사자
+    from: qms.inspection.inspector_id
+    key: inspection_id
+    to: erp.employee.emp_id
+  - id: line_factory
+    name: MES 라인의 공장 코드
+    from: mes.line.plant_code
+    key: line_id
+    to: erp.factory.factory_code
+
+groups:
+  - id: components_by_type
+    name: 같은 설비 유형은 같은 부품을 쓴다
+    members: SELECT equipment_id AS member, equipment_type AS grp FROM mes.equipment
+    items: |
+      SELECT e.equipment_id AS member, c.part_no AS item
+      FROM mes.equipment e JOIN cmms.equipment_component c ON c.asset_id = e.erp_asset_no
+    share: 0.8

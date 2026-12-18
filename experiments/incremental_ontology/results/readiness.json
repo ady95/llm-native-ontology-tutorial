@@ -1,0 +1,663 @@
+{
+ "as_of": "2026-11-30T23:00:00",
+ "stages": {
+  "S0": {
+   "summary": {
+    "tables": 15,
+    "columns": 80,
+    "column_comments": 0,
+    "foreign_keys": 9,
+    "foreign_keys_across_systems": 0,
+    "columns_with_blanks": [
+     {
+      "column": "cmms.maintenance_order.approved_by",
+      "blank": 374,
+      "rows": 506
+     },
+     {
+      "column": "cmms.maintenance_order.approved_at",
+      "blank": 374,
+      "rows": 506
+     },
+     {
+      "column": "cmms.maintenance_order.note",
+      "blank": 464,
+      "rows": 506
+     },
+     {
+      "column": "erp.asset.remark",
+      "blank": 99,
+      "rows": 101
+     },
+     {
+      "column": "erp.department.factory_code",
+      "blank": 2,
+      "rows": 14
+     },
+     {
+      "column": "mes.equipment.erp_asset_no",
+      "blank": 5,
+      "rows": 100
+     },
+     {
+      "column": "qms.inspection.original_inspection_id",
+      "blank": 4499,
+      "rows": 4724
+     },
+     {
+      "column": "qms.inspection.invalid_reason",
+      "blank": 4634,
+      "rows": 4724
+     }
+    ]
+   },
+   "findings": []
+  },
+  "S1": {
+   "summary": {
+    "links": [
+     {
+      "id": "equipment_asset",
+      "name": "MES 설비의 ERP 자산번호",
+      "rows": 100,
+      "blank": 5,
+      "orphan": 0,
+      "inactive": 1,
+      "distinct_orphan_values": 0,
+      "unreferenced_targets": 6
+     },
+     {
+      "id": "inspection_lot",
+      "name": "QMS 검사의 LOT",
+      "rows": 4724,
+      "blank": 0,
+      "orphan": 0,
+      "inactive": 0,
+      "distinct_orphan_values": 0
+     },
+     {
+      "id": "lot_product",
+      "name": "MES 생산 실적의 제품 코드",
+      "rows": 10072,
+      "blank": 0,
+      "orphan": 0,
+      "inactive": 0,
+      "distinct_orphan_values": 0
+     },
+     {
+      "id": "order_asset",
+      "name": "CMMS 정비 작업의 자산번호",
+      "rows": 506,
+      "blank": 0,
+      "orphan": 0,
+      "inactive": 0,
+      "distinct_orphan_values": 0
+     },
+     {
+      "id": "request_asset",
+      "name": "CMMS 정비 요청의 자산번호",
+      "rows": 7,
+      "blank": 0,
+      "orphan": 0,
+      "inactive": 0,
+      "distinct_orphan_values": 0
+     },
+     {
+      "id": "order_requester",
+      "name": "정비 작업 요청자",
+      "rows": 506,
+      "blank": 0,
+      "orphan": 0,
+      "inactive": 0,
+      "distinct_orphan_values": 0
+     },
+     {
+      "id": "order_approver",
+      "name": "정비 작업 승인자",
+      "rows": 506,
+      "blank": 374,
+      "orphan": 0,
+      "inactive": 0,
+      "distinct_orphan_values": 0
+     },
+     {
+      "id": "inspector",
+      "name": "검사자",
+      "rows": 4724,
+      "blank": 0,
+      "orphan": 0,
+      "inactive": 0,
+      "distinct_orphan_values": 0
+     },
+     {
+      "id": "line_factory",
+      "name": "MES 라인의 공장 코드",
+      "rows": 10,
+      "blank": 0,
+      "orphan": 10,
+      "inactive": 0,
+      "distinct_orphan_values": 3,
+      "code_system_mismatch": [
+       "CW",
+       "GM",
+       "PT"
+      ]
+     }
+    ],
+    "groups": [
+     {
+      "id": "components_by_type",
+      "variant": "declared",
+      "members": 100,
+      "uncovered": 5,
+      "uncovered_members": [
+       "E-409",
+       "E-503",
+       "E-505",
+       "E-706",
+       "E-804"
+      ],
+      "suspects": 4
+     }
+    ]
+   },
+   "findings": [
+    {
+     "check": "equipment_asset:blank",
+     "key": "E-409",
+     "detail": ""
+    },
+    {
+     "check": "equipment_asset:blank",
+     "key": "E-503",
+     "detail": ""
+    },
+    {
+     "check": "equipment_asset:blank",
+     "key": "E-505",
+     "detail": ""
+    },
+    {
+     "check": "equipment_asset:blank",
+     "key": "E-706",
+     "detail": ""
+    },
+    {
+     "check": "equipment_asset:blank",
+     "key": "E-804",
+     "detail": ""
+    },
+    {
+     "check": "equipment_asset:inactive",
+     "key": "E-305",
+     "detail": "EQ-000305"
+    },
+    {
+     "check": "equipment_asset:unreferenced",
+     "key": "EQ-000409",
+     "detail": ""
+    },
+    {
+     "check": "equipment_asset:unreferenced",
+     "key": "EQ-000412",
+     "detail": ""
+    },
+    {
+     "check": "equipment_asset:unreferenced",
+     "key": "EQ-000503",
+     "detail": ""
+    },
+    {
+     "check": "equipment_asset:unreferenced",
+     "key": "EQ-000505",
+     "detail": ""
+    },
+    {
+     "check": "equipment_asset:unreferenced",
+     "key": "EQ-000706",
+     "detail": ""
+    },
+    {
+     "check": "equipment_asset:unreferenced",
+     "key": "EQ-000804",
+     "detail": ""
+    },
+    {
+     "check": "line_factory:code_system",
+     "key": "mes.line.plant_code",
+     "detail": "CW, GM, PT"
+    },
+    {
+     "check": "components_by_type:declared",
+     "key": "E-801",
+     "detail": "SM-200",
+     "group": "CNC가공기",
+     "share": 0.95
+    },
+    {
+     "check": "components_by_type:declared",
+     "key": "E-108",
+     "detail": "RDC-50",
+     "group": "조립로봇",
+     "share": 0.95
+    },
+    {
+     "check": "components_by_type:declared",
+     "key": "E-109",
+     "detail": "LGT-LED",
+     "group": "비전검사기",
+     "share": 0.889
+    },
+    {
+     "check": "components_by_type:declared",
+     "key": "E-610",
+     "detail": "SNS-PRX",
+     "group": "컨베이어",
+     "share": 0.9
+    }
+   ]
+  },
+  "S2": {
+   "summary": [
+    {
+     "variant": "v1 문서만 (500만 원)",
+     "flagged": 3
+    },
+    {
+     "variant": "v2 문서만 (300만 원)",
+     "flagged": 48
+    },
+    {
+     "variant": "버전대로 (ontology_core R-04)",
+     "flagged": 9,
+     "checked": [
+      "R-06 v1.0",
+      "R-04 v2.0",
+      "R-04 v1.0"
+     ]
+    }
+   ],
+   "findings": [
+    {
+     "check": "R-04:v1",
+     "key": "MO-00401",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v1",
+     "key": "MO-00440",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v1",
+     "key": "MO-00448",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00018",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00041",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00056",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00059",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00060",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00063",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00069",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00081",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00094",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00099",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00102",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00104",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00108",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00117",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00119",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00144",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00145",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00147",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00148",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00150",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00153",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00154",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00163",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00166",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00190",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00192",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00211",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00219",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00224",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00225",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00227",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00232",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00236",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00242",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00248",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00259",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00276",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00283",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00284",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00285",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00289",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00296",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00307",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00339",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00350",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00401",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00440",
+     "detail": ""
+    },
+    {
+     "check": "R-04:v2",
+     "key": "MO-00448",
+     "detail": ""
+    },
+    {
+     "check": "R-04:versioned",
+     "key": "MO-00367",
+     "detail": "R-06 v1.0 완료 후 28시간 0분 뒤 승인"
+    },
+    {
+     "check": "R-04:versioned",
+     "key": "MO-00428",
+     "detail": "R-06 v1.0 완료 후 28시간 0분 뒤 승인"
+    },
+    {
+     "check": "R-04:versioned",
+     "key": "MO-00458",
+     "detail": "R-06 v1.0 완료 후 26시간 0분 뒤 승인"
+    },
+    {
+     "check": "R-04:versioned",
+     "key": "MO-00350",
+     "detail": "R-04 v2.0 비용 4,650,000원, 요청 2026-10-04"
+    },
+    {
+     "check": "R-04:versioned",
+     "key": "MO-00401",
+     "detail": "R-04 v2.0 비용 7,780,000원, 요청 2026-10-22"
+    },
+    {
+     "check": "R-04:versioned",
+     "key": "MO-00440",
+     "detail": "R-04 v2.0 비용 7,360,000원, 요청 2026-11-06"
+    },
+    {
+     "check": "R-04:versioned",
+     "key": "MO-00448",
+     "detail": "R-04 v2.0 비용 6,290,000원, 요청 2026-11-10"
+    },
+    {
+     "check": "R-04:versioned",
+     "key": "MO-00155",
+     "detail": "R-06 v1.0 완료 후 28시간 0분 뒤 승인"
+    },
+    {
+     "check": "R-04:versioned",
+     "key": "MO-00299",
+     "detail": "R-06 v1.0 완료 후 26시간 0분 뒤 승인"
+    }
+   ]
+  },
+  "S3": {
+   "summary": {
+    "open_requests": 5
+   },
+   "findings": [
+    {
+     "check": "open_request",
+     "key": "RQ-0001",
+     "detail": "EQ-000207 OPEN"
+    },
+    {
+     "check": "open_request",
+     "key": "RQ-0002",
+     "detail": "EQ-000803 APPROVED"
+    },
+    {
+     "check": "open_request",
+     "key": "RQ-0005",
+     "detail": "EQ-000308 APPROVED"
+    },
+    {
+     "check": "open_request",
+     "key": "RQ-0006",
+     "detail": "EQ-000107 OPEN"
+    },
+    {
+     "check": "open_request",
+     "key": "RQ-0007",
+     "detail": "EQ-000401 APPROVED"
+    }
+   ]
+  },
+  "S1m": {
+   "summary": {
+    "id": "components_by_type",
+    "variant": "mapped",
+    "members": 100,
+    "uncovered": 0,
+    "uncovered_members": [],
+    "suspects": 5
+   },
+   "findings": [
+    {
+     "check": "components_by_type:mapped",
+     "key": "E-801",
+     "detail": "SM-200",
+     "group": "CNC가공기",
+     "share": 0.95
+    },
+    {
+     "check": "components_by_type:mapped",
+     "key": "E-706",
+     "detail": "FLT-AIR",
+     "group": "도장설비",
+     "share": 0.9
+    },
+    {
+     "check": "components_by_type:mapped",
+     "key": "E-108",
+     "detail": "RDC-50",
+     "group": "조립로봇",
+     "share": 0.95
+    },
+    {
+     "check": "components_by_type:mapped",
+     "key": "E-109",
+     "detail": "LGT-LED",
+     "group": "비전검사기",
+     "share": 0.9
+    },
+    {
+     "check": "components_by_type:mapped",
+     "key": "E-610",
+     "detail": "SNS-PRX",
+     "group": "컨베이어",
+     "share": 0.9
+    }
+   ]
+  }
+ }
+}

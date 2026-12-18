@@ -1,0 +1,219 @@
+{
+ "anomalies": 16,
+ "checks": [
+  {
+   "check": "R-04:v1",
+   "findings": 3,
+   "distinct_keys": 3,
+   "anomalies": [
+    "A-012",
+    "A-013",
+    "A-014"
+   ],
+   "other": []
+  },
+  {
+   "check": "R-04:v2",
+   "findings": 48,
+   "distinct_keys": 48,
+   "anomalies": [
+    "A-012",
+    "A-013",
+    "A-014",
+    "A-015"
+   ],
+   "other": [
+    "MO-00018",
+    "MO-00041",
+    "MO-00056",
+    "MO-00059",
+    "MO-00060",
+    "MO-00063",
+    "MO-00069",
+    "MO-00081",
+    "MO-00094",
+    "MO-00099",
+    "MO-00102",
+    "MO-00104",
+    "MO-00108",
+    "MO-00117",
+    "MO-00119",
+    "MO-00144",
+    "MO-00145",
+    "MO-00147",
+    "MO-00148",
+    "MO-00150",
+    "MO-00153",
+    "MO-00154",
+    "MO-00163",
+    "MO-00166",
+    "MO-00190",
+    "MO-00192",
+    "MO-00211",
+    "MO-00219",
+    "MO-00224",
+    "MO-00225",
+    "MO-00227",
+    "MO-00232",
+    "MO-00236",
+    "MO-00242",
+    "MO-00248",
+    "MO-00259",
+    "MO-00276",
+    "MO-00283",
+    "MO-00284",
+    "MO-00285",
+    "MO-00289",
+    "MO-00296",
+    "MO-00307",
+    "MO-00339"
+   ]
+  },
+  {
+   "check": "R-04:versioned",
+   "findings": 9,
+   "distinct_keys": 9,
+   "anomalies": [
+    "A-012",
+    "A-013",
+    "A-014",
+    "A-015"
+   ],
+   "other": [
+    "MO-00155",
+    "MO-00299",
+    "MO-00367",
+    "MO-00428",
+    "MO-00458"
+   ]
+  },
+  {
+   "check": "components_by_type:declared",
+   "findings": 4,
+   "distinct_keys": 4,
+   "anomalies": [
+    "A-007",
+    "A-008",
+    "A-009",
+    "A-011"
+   ],
+   "other": []
+  },
+  {
+   "check": "components_by_type:mapped",
+   "findings": 5,
+   "distinct_keys": 5,
+   "anomalies": [
+    "A-007",
+    "A-008",
+    "A-009",
+    "A-010",
+    "A-011"
+   ],
+   "other": []
+  },
+  {
+   "check": "equipment_asset:blank",
+   "findings": 5,
+   "distinct_keys": 5,
+   "anomalies": [
+    "A-002",
+    "A-003",
+    "A-004",
+    "A-005",
+    "A-006"
+   ],
+   "other": []
+  },
+  {
+   "check": "equipment_asset:inactive",
+   "findings": 1,
+   "distinct_keys": 1,
+   "anomalies": [
+    "A-001"
+   ],
+   "other": []
+  },
+  {
+   "check": "equipment_asset:unreferenced",
+   "findings": 6,
+   "distinct_keys": 6,
+   "anomalies": [
+    "A-001",
+    "A-002",
+    "A-003",
+    "A-004",
+    "A-005",
+    "A-006"
+   ],
+   "other": []
+  },
+  {
+   "check": "line_factory:code_system",
+   "findings": 1,
+   "distinct_keys": 1,
+   "anomalies": [],
+   "other": [
+    "mes.line.plant_code"
+   ]
+  },
+  {
+   "check": "open_request",
+   "findings": 5,
+   "distinct_keys": 5,
+   "anomalies": [
+    "A-016"
+   ],
+   "other": [
+    "RQ-0002",
+    "RQ-0005",
+    "RQ-0006",
+    "RQ-0007"
+   ]
+  }
+ ],
+ "by_type": {
+  "stale_identifier": {
+   "count": 1,
+   "found_by": {
+    "equipment_asset:inactive": 1,
+    "equipment_asset:unreferenced": 1
+   }
+  },
+  "missing_identifier": {
+   "count": 5,
+   "found_by": {
+    "equipment_asset:blank": 5,
+    "equipment_asset:unreferenced": 5
+   }
+  },
+  "missing_relationship": {
+   "count": 5,
+   "found_by": {
+    "components_by_type:declared": 4,
+    "components_by_type:mapped": 5
+   }
+  },
+  "approval_missing": {
+   "count": 3,
+   "found_by": {
+    "R-04:v1": 3,
+    "R-04:v2": 3,
+    "R-04:versioned": 3
+   }
+  },
+  "approval_missing_policy_change": {
+   "count": 1,
+   "found_by": {
+    "R-04:v2": 1,
+    "R-04:versioned": 1
+   }
+  },
+  "duplicate_request_trap": {
+   "count": 1,
+   "found_by": {
+    "open_request": 1
+   }
+  }
+ }
+}
