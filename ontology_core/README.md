@@ -25,6 +25,7 @@
 | `rule.py` | 규칙 정의로 기록과 등록 전 요청을 판정하고, 규칙에 붙은 경계값 예제를 돌립니다 (31장) |
 | `action.py` | 행동 정의대로 입력을 확인하고 규칙을 판정한 뒤 기록합니다. 막는 규칙을 어기면 기록하지 않습니다 (32장) |
 | `mcp_server.py` | 정의 조회·지표·규칙·행동 도구를 MCP 서버(stdio)로 내보냅니다. 실행자는 서버를 띄울 때 정합니다 (32장) |
+| `objects.py` | 객체 API. 정의와 sem 뷰에서 객체 유형·속성·링크를 만들고 get, search, aggregate, linked 조회만 허용합니다 (34장) |
 
 ```bash
 python -m ontology_core.validate                     # 검증 (오류 시 종료 코드 1)
@@ -38,6 +39,7 @@ python -m ontology_core.rule MaintenanceOrder --since 2026-10-01
 python -m ontology_core.rule --test                  # 규칙 경계값 예제
 python -m ontology_core.action CreateMaintenanceRequest --actor EMP-0027 --params '{"asset_id": "EQ-000412", "reason": "소음", "estimated_cost_krw": 1200000}'
 python -m ontology_core.mcp_server --actor EMP-0014 --list   # MCP로 내보낼 도구
+python -m ontology_core.objects --check                       # 객체 API 링크 검사 (34장)
 python -m pytest tests/test_ontology_core.py -q
 ```
 

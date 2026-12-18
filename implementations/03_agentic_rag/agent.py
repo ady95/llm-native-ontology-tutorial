@@ -143,6 +143,7 @@ class Agent:
                 "actions": actions,
                 "tool_calls": sum(isinstance(m, ToolMessage) for m in msgs),
                 "tools_used": [tc["name"] for m in ai for tc in (m.tool_calls or [])],
+                "trace": [{"name": tc["name"], "args": tc["args"]} for m in ai for tc in (m.tool_calls or [])],
                 "llm_calls": len(ai),
                 "input_tokens": sum(u.get("input_tokens", 0) for u in usage),
                 "output_tokens": sum(u.get("output_tokens", 0) for u in usage),
