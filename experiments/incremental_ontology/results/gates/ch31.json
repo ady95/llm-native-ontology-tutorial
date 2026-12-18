@@ -1,0 +1,143 @@
+{
+ "label": "ch31",
+ "prev": "ch30",
+ "levels": [
+  {
+   "level": 0,
+   "name": "기준선",
+   "passed": true,
+   "setup": [],
+   "gates": [
+    {
+     "id": "questions",
+     "what": "공통 질문 세트와 정답",
+     "status": "통과",
+     "detail": "1개"
+    },
+    {
+     "id": "baseline",
+     "what": "기준선 에이전트(B3)의 측정 결과",
+     "status": "통과",
+     "detail": "13개"
+    }
+   ]
+  },
+  {
+   "level": 1,
+   "name": "의미 모델",
+   "passed": true,
+   "setup": [],
+   "gates": [
+    {
+     "id": "validate",
+     "what": "정의 파일의 스키마·참조·중복 검증",
+     "status": "통과",
+     "detail": "  지표 3개(버전 4개, 보고서 대조 6건), 규칙 6개(버전 8개, 경계값 예제 12개)",
+     "seconds": 0.4
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "name": "데이터 연결",
+   "passed": true,
+   "setup": [
+    {
+     "run": "python -m ontology_core.semantic --apply",
+     "code": 0,
+     "seconds": 0.6
+    }
+   ],
+   "gates": [
+    {
+     "id": "semantic-check",
+     "what": "키 중복, 관계 개수, 필수 관계, 끊긴 참조",
+     "status": "통과",
+     "detail": "오류 0건",
+     "seconds": 0.7
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "name": "지표와 규칙",
+   "passed": true,
+   "setup": [],
+   "gates": [
+    {
+     "id": "metric-reconcile",
+     "what": "지표 정의를 공식 보고서 수치와 대조",
+     "status": "통과",
+     "detail": "오류 0건",
+     "seconds": 0.7
+    },
+    {
+     "id": "rule-examples",
+     "what": "규칙마다 붙은 경계값 예제",
+     "status": "통과",
+     "detail": "오류 0건",
+     "seconds": 0.8
+    }
+   ]
+  },
+  {
+   "level": 4,
+   "name": "통제된 실행",
+   "passed": false,
+   "setup": [],
+   "gates": [
+    {
+     "id": "actions",
+     "what": "행동 정의와 막는 규칙",
+     "status": "없음",
+     "detail": "No module named",
+     "seconds": 0.0
+    },
+    {
+     "id": "object-links",
+     "what": "객체 API의 링크를 양쪽에서 따라가 대조",
+     "status": "없음",
+     "detail": "No module named",
+     "seconds": 0.0
+    },
+    {
+     "id": "governance-permission",
+     "what": "직원 전원 x 요청 전부 x 바꾸는 행동의 권한 판정이 원천 계산과 같다",
+     "status": "없음",
+     "detail": "can't open file",
+     "seconds": 0.0
+    }
+   ]
+  },
+  {
+   "level": 5,
+   "name": "공유와 변경 관리",
+   "passed": false,
+   "setup": [],
+   "gates": [
+    {
+     "id": "function-registry",
+     "what": "함수 등록부 (이름, 입력, 버전, 지문)",
+     "status": "없음",
+     "detail": "No module named",
+     "seconds": 0.0
+    },
+    {
+     "id": "mcp-tools",
+     "what": "정의에서 만든 MCP 도구",
+     "status": "없음",
+     "detail": "No module named",
+     "seconds": 0.0
+    },
+    {
+     "id": "version-bump",
+     "what": "이전 태그와 비교해 버전 올림이 충분하다",
+     "status": "통과",
+     "detail": "필요한 버전 올림: MINOR / 실제: MINOR",
+     "seconds": 0.6
+    }
+   ]
+  }
+ ],
+ "reached": 3
+}

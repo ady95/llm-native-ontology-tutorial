@@ -5,6 +5,7 @@
 | 장 | 내용 | 경로 |
 |---|---|---|
 | 37 | 데이터 준비도 진단과 합의 대장 | `readiness/` |
+| 38 | IOE 단계 게이트 | `ioe/` |
 
 ## 37장 — 데이터 준비도 진단과 합의 대장
 
@@ -40,3 +41,23 @@ python experiments/incremental_ontology/readiness/agreement.py --history ch29,ch
 | S3 실행 시점 | 중복 요청 함정 1 (결함이 아니라 상태) | 열린·승인된 요청 4 |
 
 합의 대장: 정의 95개 중 문서 59, 문서+데이터 2, 해석 3, 스키마 25, 설계 가정 6. 해석 3개는 모두 35장(바꾸는 행동)에서 생겼습니다.
+
+## 38장 — IOE 단계 게이트
+
+Level 0~5의 완료 조건을 실행할 수 있는 검사로 적고(`ioe/gates.yaml`), 한 시점의 코드와 정의에서 돌립니다.
+예전 태그는 git worktree로 꺼내 `--root`로 넘깁니다. 게이트 정의는 지금 것을 쓰므로 "지금의 완료 조건으로 본 그때의 상태"입니다.
+
+```bash
+python experiments/incremental_ontology/ioe/gates.py --prev ch36                       # 작업 트리 (PostgreSQL 필요)
+git worktree add --detach ../wt-ch31 ch31
+python experiments/incremental_ontology/ioe/gates.py --root ../wt-ch31 --label ch31 --prev ch30 \
+    --out experiments/incremental_ontology/results/gates/ch31.json
+python -m ontology_core.semantic --apply                                                # 예전 태그를 잰 뒤 sem 스키마 되돌리기
+```
+
+| 태그 | ch23 | ch29 | ch30 | ch31 | ch32 | ch34 | ch35 | ch36 | ch37 |
+|---|---|---|---|---|---|---|---|---|---|
+| 연속으로 완료한 Level | 0 | 1 | 2 | 3 | 3 | 3 | 3 | 5 | 5 |
+| Level 5 게이트 | - | 버전 | 버전 | 버전 | 버전, MCP | 버전, MCP | 모두 | 모두 | 모두 |
+
+ch29의 비교 대상은 `mvo-v0.1.0`입니다. 게이트 전체 실행 시간은 ch37 기준 약 31초(권한 전수 검사 23.5초)입니다.
