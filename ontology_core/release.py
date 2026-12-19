@@ -140,7 +140,8 @@ def check(base: str, approved: set[str], offline: bool = False, deploy: bool = F
             new = load(level=5)
         except OntologyError as e:
             s.status = "실패"
-            s.detail = [x for x in str(e).splitlines() if x.strip()][:8]
+            s.detail = [x.strip().split(" [type=")[0] for x in str(e).splitlines()
+                        if x.strip() and "validation error" not in x and "errors.pydantic.dev" not in x][:8]
         else:
             from ontology_core.validate import SCHEMAS, schema_text
             stale = [n for n, m in SCHEMAS.items() if (CORE / "schema" / n).read_text(encoding="utf-8") != schema_text(m)]
