@@ -2,7 +2,7 @@
 
     python -m ontology_core.release mvo-v0.7.0                                   # 검사만 (sem 뷰는 기준으로 되돌린다)
     python -m ontology_core.release mvo-v0.7.0 --approved-by 설비관리팀,품질관리부 --out report.json
-    python -m ontology_core.release mvo-v0.7.0 --approved-by ... --deploy --tag    # 통과하면 새 뷰를 남기고 태그를 만든다
+    python -m ontology_core.release mvo-v0.7.0 --approved-by ... --deploy --tag    # 통과하면 새 뷰와 원천 스냅숏을 남기고 태그를 만든다
     python -m ontology_core.release mvo-v0.7.0 --offline                          # DB 없이 앞 단계만
 
 단계 (앞 단계가 실패해도 뒤 단계는 가능한 한 돈다. 한 번에 문제를 모두 보기 위해서다)
@@ -299,6 +299,12 @@ def main() -> int:
         Path(args.out).write_text(json.dumps(asdict(rep), ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     if args.note:
         Path(args.note).write_text(note(rep), encoding="utf-8")
+    if rep.releasable and args.deploy and not args.offline:
+        # 배포한 정의와 지금 원천을 함께 기준으로 남긴다. 이후의 원천 변화는 drift가 이 스냅숏과 비교한다
+        from ontology_core.drift import SNAPSHOT, catalog
+        SNAPSHOT.write_text(json.dumps(catalog(load(level=5)), ensure_ascii=False, indent=1) + "\n",
+                            encoding="utf-8", newline="\n")
+        print(f"원천 스냅숏 갱신: {SNAPSHOT.relative_to(ROOT)}")
     if rep.releasable and args.tag:
         subprocess.run(["git", "tag", "-a", f"mvo-v{rep.version}", "-m", f"ontology {rep.version} (기준 {rep.base})"],
                        cwd=ROOT, check=True)

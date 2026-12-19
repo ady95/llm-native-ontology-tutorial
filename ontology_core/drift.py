@@ -101,7 +101,13 @@ def compare(onto: Ontology, snap: dict, now: dict) -> list[Drift]:
                                  owners.get(mk, "?"), mk))
 
     # 2. 형식 변경, 새 열, 새 테이블
-    mapped = {m.table: cid for cid, m in onto.concept_maps.items() if m.table}
+    # 한 테이블을 여러 개념이 쓸 수 있다(정비 작업과 정비 승인). 열을 가장 많이 내보내는 매핑을 고칠 곳으로 본다
+    mapped: dict[str, str] = {}
+    used_by: dict[str, set[str]] = {}
+    for cid, m in sorted(onto.concept_maps.items(), key=lambda x: -len(x[1].columns)):
+        if m.table:
+            mapped.setdefault(m.table, cid)
+            used_by.setdefault(m.table, set()).update({m.key, m.label, *(m.source_column(c) for c in m.columns)})
     for tname, cols in now["tables"].items():
         old = snap["tables"].get(tname)
         if old is None:
@@ -110,7 +116,7 @@ def compare(onto: Ontology, snap: dict, now: dict) -> list[Drift]:
             continue
         cid = mapped.get(tname)
         m = onto.concept_maps.get(cid) if cid else None
-        used = {m.key, m.label, *(m.source_column(c) for c in m.columns)} if m else set()
+        used = used_by.get(tname, set())
         for c, typ in cols.items():
             if c not in old:
                 if m:
@@ -139,10 +145,11 @@ def compare(onto: Ontology, snap: dict, now: dict) -> list[Drift]:
         if not new_vals or not before:
             continue
         code = next((cm for cm in onto.code_maps.values() if before <= set(cm.pairs)), None)
-        if code:
-            out.append(Drift("끊김", "대응표에 없는 코드", col,
-                             f"코드 대응표 {code.id}({code.from_system} → {code.to_system})에 없는 값: {', '.join(new_vals)}",
-                             owners.get(map_key(code.id), "?"), map_key(code.id)))
+        if code:  # 대응표에 이미 넣었으면 해소된 것이다
+            if missing := sorted(set(vals) - set(code.pairs)):
+                out.append(Drift("끊김", "대응표에 없는 코드", col,
+                                 f"코드 대응표 {code.id}({code.from_system} → {code.to_system})에 없는 값: {', '.join(missing)}",
+                                 owners.get(map_key(code.id), "?"), map_key(code.id)))
         elif tname in mapped:
             cid = mapped[tname]
             out.append(Drift("주의", "새 분류 값", col, f"새 값: {', '.join(new_vals)} (행 조건·규칙 조건 확인)",

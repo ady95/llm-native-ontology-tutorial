@@ -138,33 +138,34 @@ def readers(onto: Ontology, views: dict[str, str]) -> dict[str, list[str]]:
     return out
 
 
-def dependents(onto: Ontology, keys: set[str]) -> dict[str, list[str]]:
-    """정의끼리의 참조로 넓힌다: 규칙 → 행동·흐름·지표 순위·예외 규칙, 행동 → 흐름, 개념 → 매핑·하위 개념 매핑."""
+def dependents(onto: Ontology, keys: set[str], how: str = "변경") -> dict[str, list[str]]:
+    """정의끼리의 참조로 넓힌다: 규칙 → 행동·흐름·지표 순위·예외 규칙, 행동 → 흐름, 개념 → 매핑·하위 개념 매핑.
+    how는 이유 문구다: 정의 자체가 바뀌었으면 "변경", 읽는 뷰가 바뀌어 결과만 달라질 수 있으면 "결과 영향"."""
     out = defaultdict(list)
     for cid, c in onto.concepts.items():
         if cid in keys and cid in onto.concept_maps:
-            out[map_key(cid)].append(f"개념 {cid} 변경")
+            out[map_key(cid)].append(f"개념 {cid} {how}")
         if c.parent and c.parent in keys and cid in onto.concept_maps:
-            out[map_key(cid)].append(f"상위 개념 {c.parent} 변경")
+            out[map_key(cid)].append(f"상위 개념 {c.parent} {how}")
     for rid in onto.relationships:
         if rid in keys and rid in onto.relationship_maps:
-            out[map_key(rid)].append(f"관계 {rid} 변경")
+            out[map_key(rid)].append(f"관계 {rid} {how}")
     changed_rules = {k for k in onto.rules if rule_key(k) in keys}
     changed_actions = {k for k in onto.actions if action_key(k) in keys}
     for aid, a in onto.actions.items():
         if used := sorted(changed_rules & set(a.block + a.notify)):
-            out[action_key(aid)].append(f"쓰는 규칙 변경: {', '.join(used)}")
+            out[action_key(aid)].append(f"쓰는 규칙 {how}: {', '.join(used)}")
     for wid, w in onto.workflows.items():
         acts = {t.action for t in w.transitions if t.action} | {x for t in w.tasks for x in t.closed_by}
         rules = {t.when_rule for t in w.tasks}
         if used := sorted((changed_actions & acts) | (changed_rules & rules)):
-            out[workflow_key(wid)].append(f"전이·할 일의 행동·규칙 변경: {', '.join(used)}")
+            out[workflow_key(wid)].append(f"전이·할 일의 행동·규칙 {how}: {', '.join(used)}")
     for mid, m in onto.metrics.items():
         if m.ranking and m.ranking.rule in changed_rules:
-            out[metric_key(mid)].append(f"순위 규칙 {m.ranking.rule} 변경")
+            out[metric_key(mid)].append(f"순위 규칙 {m.ranking.rule} {how}")
     for rid, r in onto.rules.items():
         if r.exception_of in changed_rules:
-            out[rule_key(rid)].append(f"예외 대상 규칙 {r.exception_of} 변경")
+            out[rule_key(rid)].append(f"예외 대상 규칙 {r.exception_of} {how}")
     return out
 
 
@@ -214,7 +215,7 @@ def analyze(old: Ontology, new: Ontology, base: str = "base", head: str = "head"
         for k, why in src.items():
             affected[k] += [w for w in why if w not in affected[k]]
     # 넓힌 결과로 한 번 더: 결과가 바뀌는 규칙을 쓰는 행동·흐름
-    for k, why in dependents(new, set(affected)).items():
+    for k, why in dependents(new, set(affected) - keys, "결과 영향").items():
         affected[k] += [w for w in why if w not in affected[k]]
     owners = {**old.owners, **new.owners}
     reviewers = sorted({owner_of(owners, k) for k in keys})

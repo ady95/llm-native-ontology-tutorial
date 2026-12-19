@@ -190,8 +190,15 @@ def main() -> None:
             undo = [f"UPDATE cmms.maintenance_order SET order_type = 'PM' WHERE order_id = '{r[0][0]}'"]
         row = {"id": sc["id"], "title": sc["title"], "expected": sc.get("expected")}
         try:
-            for s in sc["apply"]:
-                q(s)
+            try:
+                for s in sc["apply"]:
+                    q(s)
+            except Exception as e:  # 원천 DB가 변경을 거부할 수 있다 (뷰가 쓰는 열의 형식 변경 등)
+                row["source_change"] = f"거부: {type(e).__name__}: {str(e).splitlines()[0]}"
+                undo = []
+                print(f"   원천 변경 거부: {row['source_change']}", flush=True)
+                continue
+            row["source_change"] = "적용"
             d = sh([sys.executable, "-m", "ontology_core.drift"], w, env)
             c = sh([sys.executable, "-m", "ontology_core.semantic", "--check"], w, env)
             row["drift"] = {"exit": d.returncode, "report": d.stdout.strip().splitlines()}
@@ -218,14 +225,26 @@ def main() -> None:
                 q(s)
             sh(["git", "checkout", "--", "."], w)
             sh([sys.executable, "-m", "ontology_core.semantic", "--apply"], w, env)
-        rows["scenarios"].append(row)
+            rows["scenarios"].append(row)
+            save(rows, only)
     after = sh([sys.executable, "-m", "ontology_core.drift"], w, env)
     rows["restored"] = {"drift_exit": after.returncode, "drift": after.stdout.strip()}
     print("되돌린 뒤:", after.stdout.strip()[:200])
-    OUT.parent.mkdir(parents=True, exist_ok=True)
+    print("저장:", save(rows, only))
+
+
+def save(rows: dict, only: set[str]) -> Path:
+    """시나리오마다 저장한다. 일부만 다시 돌렸으면 나머지 시나리오는 이전 결과를 남긴다."""
     out = Path(os.getenv("DRIFT_OUT", str(OUT)))
-    out.write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
-    print("저장:", out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    data = dict(rows)
+    if only and out.exists():
+        prev = json.loads(out.read_text(encoding="utf-8"))["scenarios"]
+        order = [s["id"] for s in SCENARIOS]
+        data["scenarios"] = sorted([r for r in prev if r["id"] not in only] + rows["scenarios"],
+                                   key=lambda r: order.index(r["id"]))
+    out.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    return out
 
 
 if __name__ == "__main__":
