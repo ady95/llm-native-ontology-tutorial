@@ -86,8 +86,9 @@ def stage(report: Report, name: str):
     return _S()
 
 
-def run_tests() -> tuple[int, str]:
-    env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8"}
+def run_tests(base: str) -> tuple[int, str]:
+    """코드 테스트는 기준 태그의 정의로 돈다. 테스트 일부가 지금 정의의 값을 기대값으로 쓰기 때문이다 (40-2)."""
+    env = {**os.environ, "PYTHONPATH": str(ROOT), "PYTHONIOENCODING": "utf-8", "ONTOLOGY_TEST_REF": base}
     p = subprocess.run([sys.executable, "-m", "pytest", "tests/test_ontology_core.py", "-q", "-p", "no:cacheprovider"],
                        cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8")
     return p.returncode, p.stdout + p.stderr
@@ -151,7 +152,7 @@ def check(base: str, approved: set[str], offline: bool = False, deploy: bool = F
 
     with stage(rep, "tests") as s:
         if tests:
-            code, out = run_tests()
+            code, out = run_tests(base)
             s.status = "통과" if code == 0 else "실패"
             s.detail = [x for x in out.strip().splitlines() if "passed" in x or "failed" in x or "Error" in x][-3:]
 
@@ -185,9 +186,10 @@ def check(base: str, approved: set[str], offline: bool = False, deploy: bool = F
         from ontology_core import semantic
         before = after = None
         with stage(rep, "snapshot") as s:
-            semantic.apply(old)
+            # 지금 배포된 뷰(= 기준 정의)로 계산한다. 뷰를 다시 만들지 않는다: 원천이 먼저 바뀌었으면
+            # 기준 정의로는 뷰를 만들 수 없지만, 이미 있는 뷰는 계속 동작한다 (39장 C2)
             before = snapshot(old)
-            s.status, s.detail = "통과", [f"기준 정의로 뷰를 만들고 {len(before)}개 값·판정 저장"]
+            s.status, s.detail = "통과", [f"배포된 뷰로 {len(before)}개 값·판정 저장"]
         applied = False
         with stage(rep, "apply") as s:
             n = semantic.apply(new)
@@ -208,10 +210,13 @@ def check(base: str, approved: set[str], offline: bool = False, deploy: bool = F
         with stage(rep, "results") as s:
             if applied and before is not None:
                 after = snapshot(new)
-                rep.changed_results = compare(before, after)
+                broken = sorted(k for k, v in after.items() if v.startswith("오류") and not before.get(k, "").startswith("오류"))
+                rep.changed_results = compare({k: v for k, v in before.items() if k not in broken},
+                                              {k: v for k, v in after.items() if k not in broken})
                 n = sum(len(v) for v in rep.changed_results.values())
-                s.status = "확인 필요" if n else "통과"
-                s.detail = [f"{k}: {len(v)}건 (예: {v[0]})" for k, v in rep.changed_results.items()][:8] \
+                s.status = "실패" if broken else "확인 필요" if n else "통과"
+                s.detail = [f"새 정의로 계산하면 오류: {k} {after[k]}" for k in broken][:4] + \
+                    [f"{k}: {len(v)}건 (예: {v[0]})" for k, v in rep.changed_results.items()][:8] \
                     or [f"{len(after)}개 값·판정 모두 같음"]
         if not (deploy and _ok_so_far(rep)):
             try:

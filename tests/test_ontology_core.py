@@ -6,17 +6,30 @@
     python -m ontology_core.action CreateMaintenanceRequest --actor EMP-0027 --params '{...}'
 
     python -m pytest tests/test_ontology_core.py
+
+정의를 읽는 테스트는 기본으로 작업 트리의 정의를 쓴다. ONTOLOGY_TEST_REF에 태그를 주면 그 시점의 정의를 쓴다.
+릴리스 검사(40장)는 기준 태그로 돌려 코드를 시험하고, 새 정의는 validate와 데이터 위 검사로 본다.
+여기 테스트 일부가 지금 정의의 값(현재 규정 버전 등)을 기대값으로 쓰기 때문이다.
 """
+import os
+
 import pytest
 from pydantic import ValidationError
 
 from ontology_core.diff import bump_level, coverage, diff
-from ontology_core.loader import CORE, load
+from ontology_core.loader import CORE
+from ontology_core.loader import load as _load
 from ontology_core.model import Concept, ConceptMapping, Manifest, Ontology, Relationship, RelationshipMapping
 from ontology_core.metric import MetricError, compute
 from ontology_core.rule import build
 from ontology_core.semantic import compile_views, view_name
 from ontology_core.validate import SCHEMAS, schema_text
+
+REF = os.getenv("ONTOLOGY_TEST_REF") or None
+
+
+def load(level: int = 2, ref: str | None = None):
+    return _load(level=level, ref=ref or REF)
 
 
 def test_definitions_are_valid():
@@ -283,8 +296,9 @@ def test_every_field_is_classified():
 
 
 def test_source_rename_is_minor():
-    old = load(level=5)
-    m = old.concept_maps["MaintenanceOrder"]
-    new = Ontology(**{**dict(old), "concept_maps": {**old.concept_maps,
-                                                      m.concept: m.model_copy(update={"rename": {"cost_krw": "cost_amount"}})}})
+    o = load(level=5)
+    m = o.concept_maps["MaintenanceOrder"].model_copy(update={"rename": {}})
+    old = Ontology(**{**dict(o), "concept_maps": {**o.concept_maps, m.concept: m}})
+    new = Ontology(**{**dict(o), "concept_maps": {**o.concept_maps,
+                                                    m.concept: m.model_copy(update={"rename": {"cost_krw": "cost_amount"}})}})
     assert [lv for lv, _, _ in diff(old, new)] == ["MINOR"]
