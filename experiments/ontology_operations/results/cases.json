@@ -63,7 +63,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.7
+   "seconds": 9.6
   },
   {
    "id": "G2",
@@ -133,7 +133,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.7
+   "seconds": 9.5
   },
   {
    "id": "G3",
@@ -188,7 +188,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.5
+   "seconds": 9.6
   },
   {
    "id": "G4",
@@ -236,7 +236,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.5
+   "seconds": 9.6
   },
   {
    "id": "F1",
@@ -313,7 +313,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.8
+   "seconds": 9.5
   },
   {
    "id": "F2",
@@ -377,7 +377,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.4
+   "seconds": 9.7
   },
   {
    "id": "F3",
@@ -453,7 +453,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.4
+   "seconds": 9.6
   },
   {
    "id": "F4",
@@ -496,7 +496,7 @@
     "reviewers": null,
     "notified": null
    },
-   "seconds": 4.8
+   "seconds": 4.9
   },
   {
    "id": "F5",
@@ -584,7 +584,7 @@
     "reviewers": null,
     "notified": null
    },
-   "seconds": 4.9
+   "seconds": 4.8
   },
   {
    "id": "F7",
@@ -735,7 +735,7 @@
     ],
     "notified": []
    },
-   "seconds": 6.2
+   "seconds": 6.3
   },
   {
    "id": "F10",
@@ -798,7 +798,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.4
+   "seconds": 9.6
   },
   {
    "id": "F11",
@@ -869,7 +869,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.5
+   "seconds": 9.4
   },
   {
    "id": "F12",
@@ -943,7 +943,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.6
+   "seconds": 9.3
   },
   {
    "id": "F13",
@@ -1032,7 +1032,7 @@
      "품질관리부"
     ]
    },
-   "seconds": 9.7
+   "seconds": 9.5
   },
   {
    "id": "F14",
@@ -1195,7 +1195,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.9
+   "seconds": 9.8
   },
   {
    "id": "F16",
@@ -1244,7 +1244,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.7
+   "seconds": 9.6
   },
   {
    "id": "F17",
@@ -1309,7 +1309,7 @@
      "품질관리부"
     ]
    },
-   "seconds": 9.7
+   "seconds": 9.6
   },
   {
    "id": "F18",
@@ -1377,7 +1377,7 @@
     ],
     "notified": []
    },
-   "seconds": 9.5
+   "seconds": 9.8
   }
  ]
 }
