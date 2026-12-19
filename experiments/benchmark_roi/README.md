@@ -43,6 +43,8 @@ python experiments/benchmark_roi/roi.py --set engine_share=0.2 --out experiments
 | `results/roi.json` | 기본 가정 3년: B5 대 B3 ROI 1475%, B9 대 B3 95%, B9 대 B5 -64%(회수 8.4년). B9 대 B5의 손익분기는 정의 변경 연 약 30회 |
 | `results/roi_seed_v0.json`, `results/roi_engine02.json` | 정답률을 seed_v0로 바꾼 경우, 도구 코드의 80%를 기성 도구로 대신한 경우 |
 
+업무 실행이 없는 에이전트(`--set actions_per_year=0`)로 계산하면 B9 대 B3는 3년 순편익 -908만 원(ROI -36%), B5 대 B3는 ROI 214%입니다.
+
 가정값은 모두 측정하지 않은 값입니다. 회사의 숫자로 바꿔 다시 계산하십시오.
 
 이 장에서 함께 고친 것: 매핑에 `rename`(의미 계층 열 이름과 원천 열 이름 분리)을 추가하고, `ontology_core.semantic --check`에 원천 열 검사를 추가했습니다. 이 검사는 38장 단계 게이트의 Level 2에도 그대로 적용됩니다.
