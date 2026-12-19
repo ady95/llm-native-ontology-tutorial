@@ -63,7 +63,8 @@ def compile_views(onto: Ontology) -> list[tuple[str, str]]:
         rels = [onto.relationship_maps[rid] for rid, r in onto.relationships.items()
                 if r.source == cid and rid in onto.relationship_maps and onto.relationship_maps[rid].column]
         if m.table:
-            select = [f"t.{m.key}"] + [f"t.{c}" for c in m.columns]
+            select = [f"t.{m.key}"] + [f"t.{m.source_column(c)}" + (f" AS {c}" if c in m.rename else "")
+                                       for c in m.columns]
             names = [m.key, *m.columns]
             src = f"{m.table} t"
         else:
@@ -147,6 +148,20 @@ def check(onto: Ontology) -> tuple[list[str], int]:
     from common.database.db import connect
     lines, errors = [], 0
     with connect() as conn, conn.cursor() as cur:
+        # 원천 열: sem 뷰는 만들 때의 열을 내부 번호로 기억해서, 원천 열 이름이 바뀌어도 뷰는 계속 동작한다.
+        # 그래서 뷰만 검사하면 다음 --apply 때에야 깨진다. 매핑이 가리키는 원천 열이 지금 있는지 따로 본다 (39장).
+        lines.append("[원천 열]")
+        for cid, m in onto.concept_maps.items():
+            if not m.table:
+                continue
+            schema, table = m.table.split(".")
+            have = {c for (c,) in _all(cur, "SELECT column_name FROM information_schema.columns "
+                                             "WHERE table_schema = %s AND table_name = %s", (schema, table))}
+            need = [m.key, *([m.label] if m.label else []), *(m.source_column(c) for c in m.columns)]
+            if missing := [c for c in need if c not in have]:
+                errors += 1
+                lines.append(f"  오류 {cid} ({m.table}): 원천에 없는 열 {', '.join(missing)}")
+        lines.append(f"  매핑한 원천 테이블 {sum(bool(m.table) for m in onto.concept_maps.values())}개 확인")
         lines.append("[개념]")
         for cid in onto.concept_maps:
             v, key = view_name(cid), onto.base_table(cid).key

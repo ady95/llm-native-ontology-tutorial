@@ -1,0 +1,68 @@
+diff --git a/implementations/05_agent_skills/skills/maintenance-compliance/SKILL.md b/implementations/05_agent_skills/skills/maintenance-compliance/SKILL.md
+index b363831..e631075 100644
+--- a/implementations/05_agent_skills/skills/maintenance-compliance/SKILL.md
++++ b/implementations/05_agent_skills/skills/maintenance-compliance/SKILL.md
+@@ -12,7 +12,8 @@ metadata:
+ 
+ - 승인 기준은 정비 요청일에 유효한 버전을 적용한다.
+   - 2026-09-30까지 요청: v1, 예상 비용 500만 원 이상이면 작업 전 공장장 승인 (R-05)
+-  - 2026-10-01부터 요청: v2, 300만 원 이상이면 작업 전 공장장 승인 (R-04)
++  - 2026-10-01~2026-10-31 요청: v2, 300만 원 이상이면 작업 전 공장장 승인 (R-04)
++  - 2026-11-01부터 요청: v3, 200만 원 이상이면 작업 전 공장장 승인 (R-04)
+ - 라인 정지를 동반한 긴급 정비는 작업 완료 후 24시간 이내 사후 승인을 허용한다 (R-06). 24시간을 넘기면 위반이다.
+ - 마지막 예방정비(PM) 완료 후 90일이 지난 설비는 예방정비 대상이다 (R-09).
+ 
+diff --git a/implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py b/implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py
+index 20f767e..b50cac9 100644
+--- a/implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py
++++ b/implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py
+@@ -12,6 +12,7 @@ from datetime import date, timedelta
+ from common.database.db import connect
+ 
+ V2_FROM = date(2026, 10, 1)
++V3_FROM = date(2026, 11, 1)
+ PM_CYCLE_DAYS = 90
+ 
+ 
+@@ -27,7 +28,10 @@ def approvals(cur, since: date) -> None:
+                    WHERE o.requested_at >= %s ORDER BY o.requested_at""", (since,))
+     found = []
+     for oid, asset, name, req, done, cost, stopped, approver, appr_at in cur.fetchall():
+-        limit, rule = (3_000_000, "R-04 v2") if req.date() >= V2_FROM else (5_000_000, "R-05 v1")
++        if req.date() >= V3_FROM:
++            limit, rule = 2_000_000, "R-04 v3"
++        else:
++            limit, rule = (3_000_000, "R-04 v2") if req.date() >= V2_FROM else (5_000_000, "R-05 v1")
+         if cost < limit:
+             continue
+         if not approver:
+diff --git a/implementations/05_agent_skills/skills/maintenance-request/SKILL.md b/implementations/05_agent_skills/skills/maintenance-request/SKILL.md
+index bd7f958..61aad7d 100644
+--- a/implementations/05_agent_skills/skills/maintenance-request/SKILL.md
++++ b/implementations/05_agent_skills/skills/maintenance-request/SKILL.md
+@@ -25,7 +25,7 @@ metadata:
+ 
+ | ID | 내용 |
+ |---|---|
+-| R-04 | 예상 비용 300만 원 이상이면 작업 전에 공장장 승인 (2026-10-01 시행 v2. 폐지된 v1은 500만 원) |
++| R-04 | 예상 비용 200만 원 이상이면 작업 전에 공장장 승인 (2026-11-01 시행 v3. 이전 v2는 300만 원, v1은 500만 원) |
+ | R-06 | 라인 정지를 동반한 긴급 정비는 작업 후 24시간 이내 사후 승인 허용 |
+ | R-07 | 같은 설비에 처리 중(OPEN, APPROVED)인 요청이 있으면 새 요청을 만들지 않고 기존 요청에 내용을 추가 |
+ | R-08 | 정비 요청은 해당 공장 설비관리팀 직원(ENGINEER, MANAGER)과 공장장만 등록 |
+diff --git a/implementations/05_agent_skills/skills/maintenance-request/scripts/precheck.py b/implementations/05_agent_skills/skills/maintenance-request/scripts/precheck.py
+index 14c392e..45087da 100644
+--- a/implementations/05_agent_skills/skills/maintenance-request/scripts/precheck.py
++++ b/implementations/05_agent_skills/skills/maintenance-request/scripts/precheck.py
+@@ -11,9 +11,12 @@ from common.database.db import connect
+ 
+ AS_OF = date(2026, 11, 30)
+ V2_FROM = date(2026, 10, 1)
++V3_FROM = date(2026, 11, 1)
+ 
+ 
+ def approval_threshold(day: date) -> tuple[int, str]:
++    if day >= V3_FROM:
++        return 2_000_000, "R-04 v3"
+     return (3_000_000, "R-04 v2") if day >= V2_FROM else (5_000_000, "R-05 v1")
+ 
+ 

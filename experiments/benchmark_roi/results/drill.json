@@ -1,0 +1,306 @@
+[
+ {
+  "step": "정답(독립 SQL) 11월 공장별 v3",
+  "truth": {
+   "CW": "9.52% (14/147)",
+   "GM": "6.45% (10/155)",
+   "PT": "14.42% (31/215)"
+  }
+ },
+ {
+  "step": "적용 C1-b5",
+  "files": [
+   "implementations/05_agent_skills/skills/quality-metrics/SKILL.md",
+   "implementations/05_agent_skills/skills/quality-metrics/scripts/defect_rate.py"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "b5.defect_nov",
+  "system": "B5",
+  "note": "Skills 수정 후",
+  "exit": 0,
+  "seconds": 0.2,
+  "summary": "1. F100 평택공장: 14.42% (불합격/검사 건수 31/215) | 2. F300 창원공장: 9.52% (불합격/검사 건수 14/147) | 3. F200 구미공장: 6.45% (불합격/검사 건수 10/155)"
+ },
+ {
+  "step": "적용 C1-ioe",
+  "files": [
+   "ontology_core/metrics/quality.yaml"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "ioe.validate",
+  "system": "IOE",
+  "note": "온톨로지 수정 후",
+  "exit": 0,
+  "seconds": 0.4,
+  "summary": "지표 3개(버전 5개, 보고서 대조 6건), 규칙 8개(버전 10개, 경계값 예제 17개)"
+ },
+ {
+  "step": "ioe.metric_nov",
+  "system": "IOE",
+  "note": "온톨로지 수정 후",
+  "exit": 0,
+  "seconds": 0.5,
+  "summary": "적용 버전: 3.0 (유효 2026-11-01~, 규칙 R-01) 근거: POL-QA-001 v3.0 2절 (재검사·무효 검사·표본 8개 미만 검사 제외) | 1. F100 평택공장: 14.42% (31/215) | 2. F200 구미공장: 6.45% (10/155) | 3. F300 창원공장: 9.52% (14/147)"
+ },
+ {
+  "step": "ioe.reconcile",
+  "system": "IOE",
+  "note": "온톨로지 수정 후",
+  "exit": 0,
+  "seconds": 0.5,
+  "summary": "오류 0건"
+ },
+ {
+  "step": "되돌림 C1-ioe",
+  "files": [
+   "ontology_core/metrics/quality.yaml"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "되돌림 C1-b5",
+  "files": [
+   "implementations/05_agent_skills/skills/quality-metrics/SKILL.md",
+   "implementations/05_agent_skills/skills/quality-metrics/scripts/defect_rate.py"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "원천 변경: cmms.maintenance_order.cost_krw -> cost_amount"
+ },
+ {
+  "step": "ioe.rule_orders",
+  "system": "IOE",
+  "note": "고치기 전",
+  "exit": 0,
+  "seconds": 0.5,
+  "summary": "[위반] 9건"
+ },
+ {
+  "step": "ioe.sem_check",
+  "system": "IOE",
+  "note": "고치기 전",
+  "exit": 1,
+  "seconds": 0.6,
+  "summary": "오류 MaintenanceOrder (cmms.maintenance_order): 원천에 없는 열 cost_krw | 오류 1건"
+ },
+ {
+  "step": "ioe.sem_apply",
+  "system": "IOE",
+  "note": "고치기 전",
+  "exit": 1,
+  "seconds": 0.4,
+  "summary": "psycopg.errors.UndefinedColumn: column t.cost_krw does not exist"
+ },
+ {
+  "step": "ioe.rule_orders",
+  "system": "IOE",
+  "note": "고치기 전",
+  "exit": 0,
+  "seconds": 0.5,
+  "summary": "[위반] 9건"
+ },
+ {
+  "step": "b5.audit",
+  "system": "B5",
+  "note": "고치기 전",
+  "exit": 1,
+  "seconds": 0.2,
+  "summary": "psycopg.errors.UndefinedColumn: column o.cost_krw does not exist"
+ },
+ {
+  "step": "적용 C2-ioe",
+  "files": [
+   "ontology_core/mappings/maintenance.yaml"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "적용 C2-b5",
+  "files": [
+   "implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "ioe.validate",
+  "system": "IOE",
+  "note": "고친 뒤",
+  "exit": 0,
+  "seconds": 0.4,
+  "summary": "지표 3개(버전 4개, 보고서 대조 6건), 규칙 8개(버전 10개, 경계값 예제 17개)"
+ },
+ {
+  "step": "ioe.sem_apply",
+  "system": "IOE",
+  "note": "고친 뒤",
+  "exit": 0,
+  "seconds": 0.4,
+  "summary": "sem 스키마에 뷰 26개를 만들었습니다 (ai-manufacturing-mvo v0.7.0)"
+ },
+ {
+  "step": "ioe.sem_check",
+  "system": "IOE",
+  "note": "고친 뒤",
+  "exit": 0,
+  "seconds": 0.6,
+  "summary": "오류 0건"
+ },
+ {
+  "step": "ioe.rule_orders",
+  "system": "IOE",
+  "note": "고친 뒤",
+  "exit": 0,
+  "seconds": 0.5,
+  "summary": "[위반] 9건"
+ },
+ {
+  "step": "b5.audit",
+  "system": "B5",
+  "note": "고친 뒤",
+  "exit": 0,
+  "seconds": 0.2,
+  "summary": "2026-07-01 이후 요청된 정비 중 승인 규정 위반 9건"
+ },
+ {
+  "step": "되돌림 C2-b5",
+  "files": [
+   "implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "되돌림 C2-ioe",
+  "files": [
+   "ontology_core/mappings/maintenance.yaml"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "ioe.sem_apply",
+  "system": "IOE",
+  "note": "되돌린 뒤",
+  "exit": 0,
+  "seconds": 0.5,
+  "summary": "sem 스키마에 뷰 26개를 만들었습니다 (ai-manufacturing-mvo v0.7.0)"
+ },
+ {
+  "step": "정답(독립 SQL) 7월 이후 위반",
+  "truth": [
+   "MO-00155",
+   "MO-00299",
+   "MO-00350",
+   "MO-00367",
+   "MO-00401",
+   "MO-00428",
+   "MO-00440",
+   "MO-00446",
+   "MO-00448",
+   "MO-00458",
+   "MO-00462",
+   "MO-00474",
+   "MO-00482",
+   "MO-00489"
+  ]
+ },
+ {
+  "step": "적용 C3-b5",
+  "files": [
+   "implementations/05_agent_skills/skills/maintenance-compliance/SKILL.md",
+   "implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py",
+   "implementations/05_agent_skills/skills/maintenance-request/SKILL.md"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "b5.audit",
+  "system": "B5",
+  "note": "Skills 일부만 수정 (precheck.py 빠짐)",
+  "exit": 0,
+  "seconds": 0.3,
+  "summary": "2026-07-01 이후 요청된 정비 중 승인 규정 위반 14건"
+ },
+ {
+  "step": "b5.precheck",
+  "system": "B5",
+  "note": "Skills 일부만 수정 (precheck.py 빠짐)",
+  "exit": 0,
+  "seconds": 0.2,
+  "summary": "- 승인 불필요: 2,500,000원 < 3,000,000원(R-04 v2)"
+ },
+ {
+  "step": "적용 C3-b5",
+  "files": [
+   "implementations/05_agent_skills/skills/maintenance-request/scripts/precheck.py"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "b5.precheck",
+  "system": "B5",
+  "note": "Skills 모두 수정",
+  "exit": 0,
+  "seconds": 0.2,
+  "summary": "- 승인 필요: 2,500,000원 ≥ 2,000,000원(R-04 v3). 작업 전에 공장장 승인을 받아야 합니다"
+ },
+ {
+  "step": "적용 C3-ioe",
+  "files": [
+   "ontology_core/rules/maintenance.yaml"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "ioe.validate",
+  "system": "IOE",
+  "note": "온톨로지 수정 후",
+  "exit": 0,
+  "seconds": 0.3,
+  "summary": "지표 3개(버전 4개, 보고서 대조 6건), 규칙 8개(버전 11개, 경계값 예제 17개)"
+ },
+ {
+  "step": "ioe.rule_orders",
+  "system": "IOE",
+  "note": "온톨로지 수정 후",
+  "exit": 0,
+  "seconds": 0.5,
+  "summary": "[위반] 14건"
+ },
+ {
+  "step": "ioe.rule_new",
+  "system": "IOE",
+  "note": "온톨로지 수정 후",
+  "exit": 0,
+  "seconds": 0.5,
+  "summary": "[승인 필요] 1건"
+ },
+ {
+  "step": "ioe.rule_test",
+  "system": "IOE",
+  "note": "온톨로지 수정 후",
+  "exit": 0,
+  "seconds": 0.8,
+  "summary": "OK   R-04 MaintenanceOrder: 9월 30일 요청은 완료가 10월이어도 v1.0(500만 원) 기준이다 → 해당 없음 | OK   R-04 MaintenanceOrder: 같은 공장 공장장이 작업 전에 승인 → 해당 없음 | OK   R-06 EmergencyMaintenance: 완료 후 정확히 24시간에 승인하면 '이내'다 → 해당 없음 | OK   R-06 EmergencyMaintenance: 기준 금액 미만이면 사후 승인도 필요 없다 → 해당 없음 | OK   R-08 MaintenanceRequest: 평택공장 엔지니어가 평택공장 설비에 요청 → 해당 없음 | OK   R-11 MaintenanceRequest: 평택공장 공장장이 평택공장 설비의 요청을 승인 → 해당 없음 | OK   R-12 MaintenanceRequest: 평택공장 엔지니어가 평택공장 설비의 요청에 추가 → 해당 없음 | 오류 0건"
+ },
+ {
+  "step": "되돌림 C3-ioe",
+  "files": [
+   "ontology_core/rules/maintenance.yaml"
+  ],
+  "exit": 0
+ },
+ {
+  "step": "되돌림 C3-b5",
+  "files": [
+   "implementations/05_agent_skills/skills/maintenance-compliance/SKILL.md",
+   "implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py",
+   "implementations/05_agent_skills/skills/maintenance-request/SKILL.md",
+   "implementations/05_agent_skills/skills/maintenance-request/scripts/precheck.py"
+  ],
+  "exit": 0
+ }
+]

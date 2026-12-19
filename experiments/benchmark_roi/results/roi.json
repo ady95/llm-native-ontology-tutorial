@@ -1,0 +1,502 @@
+{
+ "assumptions": {
+  "horizon_years": 3,
+  "labor_krw_per_hour": 50000,
+  "minutes_per_definition_line": 10,
+  "minutes_per_code_line": 5,
+  "engine_share": 1.0,
+  "questions_per_year": 10000,
+  "error_cost_krw": 25000,
+  "actions_per_year": 1000,
+  "action_trap_share": 0.2,
+  "action_error_cost_krw": 200000,
+  "token_krw_per_1k_input": 3,
+  "token_krw_per_1k_output": 12,
+  "changes_per_year": 12,
+  "hours_per_changed_file": {
+   "definition": 1.0,
+   "code": 2.0
+  },
+  "missed_edit_probability": 0.1,
+  "missed_edit_cost_krw": 1000000
+ },
+ "measured": {
+  "B3": {
+   "accuracy": 0.974,
+   "accuracy_set": "bench_v1",
+   "accuracy_ci95": [
+    0.94,
+    1.0
+   ],
+   "input_tokens": 8263,
+   "output_tokens": 343,
+   "lines": {
+    "definition": 0,
+    "code": 153,
+    "engine": 0
+   },
+   "wrong_action_rate": 0.276,
+   "wrong_action_runs": "29/105",
+   "changes": [
+    {
+     "scenario": "C1",
+     "definition": 0,
+     "code": 0
+    },
+    {
+     "scenario": "C2",
+     "definition": 0,
+     "code": 0
+    },
+    {
+     "scenario": "C3",
+     "definition": 0,
+     "code": 0
+    }
+   ]
+  },
+  "B5": {
+   "accuracy": 1.0,
+   "accuracy_set": "bench_v1",
+   "accuracy_ci95": [
+    1.0,
+    1.0
+   ],
+   "input_tokens": 7270,
+   "output_tokens": 223,
+   "lines": {
+    "definition": 141,
+    "code": 501,
+    "engine": 0
+   },
+   "wrong_action_rate": 0.0,
+   "wrong_action_runs": "0/15",
+   "changes": [
+    {
+     "scenario": "C1",
+     "definition": 1,
+     "code": 1
+    },
+    {
+     "scenario": "C2",
+     "definition": 0,
+     "code": 1
+    },
+    {
+     "scenario": "C3",
+     "definition": 2,
+     "code": 2
+    }
+   ]
+  },
+  "B9": {
+   "accuracy": 1.0,
+   "accuracy_set": "bench_v1",
+   "accuracy_ci95": [
+    1.0,
+    1.0
+   ],
+   "input_tokens": 23833,
+   "output_tokens": 251,
+   "lines": {
+    "definition": 1323,
+    "code": 240,
+    "engine": 3366
+   },
+   "wrong_action_rate": 0.0,
+   "wrong_action_runs": "0/75",
+   "changes": [
+    {
+     "scenario": "C1",
+     "definition": 1,
+     "code": 0
+    },
+    {
+     "scenario": "C2",
+     "definition": 1,
+     "code": 0
+    },
+    {
+     "scenario": "C3",
+     "definition": 1,
+     "code": 0
+    }
+   ]
+  }
+ },
+ "costs": {
+  "B3": {
+   "build": 637500,
+   "yearly": {
+    "errors": 6500000,
+    "actions": 11040000,
+    "tokens": 289050,
+    "change_work": 0,
+    "missed_edits": 0
+   },
+   "yearly_total": 17829050
+  },
+  "B5": {
+   "build": 3262500,
+   "yearly": {
+    "errors": 0,
+    "actions": 0,
+    "tokens": 244860,
+    "change_work": 2200000,
+    "missed_edits": 1600000
+   },
+   "yearly_total": 4044860
+  },
+  "B9": {
+   "build": 26050000,
+   "yearly": {
+    "errors": 0,
+    "actions": 0,
+    "tokens": 745110,
+    "change_work": 600000,
+    "missed_edits": 0
+   },
+   "yearly_total": 1345110
+  }
+ },
+ "roi": [
+  {
+   "system": "B9",
+   "baseline": "B3",
+   "extra_build": 25412500,
+   "yearly_saving": 16483940,
+   "net_benefit": 24039320,
+   "roi_pct": 94.6,
+   "payback_years": 1.54,
+   "breakeven": {
+    "questions_per_year": null,
+    "changes_per_year": 172.3,
+    "horizon_years": 1.5
+   }
+  },
+  {
+   "system": "B9",
+   "baseline": "B5",
+   "extra_build": 22787500,
+   "yearly_saving": 2699750,
+   "net_benefit": -14688250,
+   "roi_pct": -64.5,
+   "payback_years": 8.44,
+   "breakeven": {
+    "questions_per_year": null,
+    "changes_per_year": 30.4,
+    "horizon_years": 8.4
+   }
+  },
+  {
+   "system": "B5",
+   "baseline": "B3",
+   "extra_build": 2625000,
+   "yearly_saving": 13784190,
+   "net_benefit": 38727570,
+   "roi_pct": 1475.3,
+   "payback_years": 0.19,
+   "breakeven": {
+    "questions_per_year": null,
+    "changes_per_year": 52.8,
+    "horizon_years": 0.2
+   }
+  }
+ ],
+ "sensitivity": {
+  "B9-B3": [
+   {
+    "assumption": "actions_per_year",
+    "x0.5": 7479320,
+    "x2": 57159320,
+    "swing": 49680000
+   },
+   {
+    "assumption": "action_trap_share",
+    "x0.5": 7479320,
+    "x2": 57159320,
+    "swing": 49680000
+   },
+   {
+    "assumption": "action_error_cost_krw",
+    "x0.5": 7479320,
+    "x2": 57159320,
+    "swing": 49680000
+   },
+   {
+    "assumption": "labor_krw_per_hour",
+    "x0.5": 37645570,
+    "x2": -3173180,
+    "swing": 40818750
+   },
+   {
+    "assumption": "error_cost_krw",
+    "x0.5": 14289320,
+    "x2": 43539320,
+    "swing": 29250000
+   },
+   {
+    "assumption": "questions_per_year",
+    "x0.5": 14973410,
+    "x2": 42171140,
+    "swing": 27197730
+   },
+   {
+    "assumption": "minutes_per_code_line",
+    "x0.5": 31233070,
+    "x2": 9651820,
+    "swing": 21581250
+   },
+   {
+    "assumption": "minutes_per_definition_line",
+    "x0.5": 29551820,
+    "x2": 13014320,
+    "swing": 16537500
+   },
+   {
+    "assumption": "engine_share",
+    "x0.5": 31051820,
+    "x2": 24039320,
+    "swing": 7012500
+   },
+   {
+    "assumption": "changes_per_year",
+    "x0.5": 24939320,
+    "x2": 22239320,
+    "swing": 2700000
+   },
+   {
+    "assumption": "hours_per_changed_file.definition",
+    "x0.5": 24939320,
+    "x2": 22239320,
+    "swing": 2700000
+   },
+   {
+    "assumption": "token_krw_per_1k_input",
+    "x0.5": 24739970,
+    "x2": 22638020,
+    "swing": 2101950
+   },
+   {
+    "assumption": "token_krw_per_1k_output",
+    "x0.5": 24022760,
+    "x2": 24072440,
+    "swing": 49680
+   },
+   {
+    "assumption": "missed_edit_probability",
+    "x0.5": 24039320,
+    "x2": 24039320,
+    "swing": 0
+   },
+   {
+    "assumption": "missed_edit_cost_krw",
+    "x0.5": 24039320,
+    "x2": 24039320,
+    "swing": 0
+   },
+   {
+    "assumption": "hours_per_changed_file.code",
+    "x0.5": 24039320,
+    "x2": 24039320,
+    "swing": 0
+   }
+  ],
+  "B9-B5": [
+   {
+    "assumption": "labor_krw_per_hour",
+    "x0.5": -5694500,
+    "x2": -32675750,
+    "swing": 26981250
+   },
+   {
+    "assumption": "minutes_per_code_line",
+    "x0.5": -8219500,
+    "x2": -27625750,
+    "swing": 19406250
+   },
+   {
+    "assumption": "minutes_per_definition_line",
+    "x0.5": -9763250,
+    "x2": -24538250,
+    "swing": 14775000
+   },
+   {
+    "assumption": "changes_per_year",
+    "x0.5": -19488250,
+    "x2": -5088250,
+    "swing": 14400000
+   },
+   {
+    "assumption": "missed_edit_probability",
+    "x0.5": -17088250,
+    "x2": -9888250,
+    "swing": 7200000
+   },
+   {
+    "assumption": "missed_edit_cost_krw",
+    "x0.5": -17088250,
+    "x2": -9888250,
+    "swing": 7200000
+   },
+   {
+    "assumption": "hours_per_changed_file.code",
+    "x0.5": -17088250,
+    "x2": -9888250,
+    "swing": 7200000
+   },
+   {
+    "assumption": "engine_share",
+    "x0.5": -7675750,
+    "x2": -14688250,
+    "swing": 7012500
+   },
+   {
+    "assumption": "questions_per_year",
+    "x0.5": -13937875,
+    "x2": -16189000,
+    "swing": 2251125
+   },
+   {
+    "assumption": "token_krw_per_1k_input",
+    "x0.5": -13942915,
+    "x2": -16178920,
+    "swing": 2236005
+   },
+   {
+    "assumption": "token_krw_per_1k_output",
+    "x0.5": -14683210,
+    "x2": -14698330,
+    "swing": 15120
+   },
+   {
+    "assumption": "error_cost_krw",
+    "x0.5": -14688250,
+    "x2": -14688250,
+    "swing": 0
+   },
+   {
+    "assumption": "actions_per_year",
+    "x0.5": -14688250,
+    "x2": -14688250,
+    "swing": 0
+   },
+   {
+    "assumption": "action_trap_share",
+    "x0.5": -14688250,
+    "x2": -14688250,
+    "swing": 0
+   },
+   {
+    "assumption": "action_error_cost_krw",
+    "x0.5": -14688250,
+    "x2": -14688250,
+    "swing": 0
+   },
+   {
+    "assumption": "hours_per_changed_file.definition",
+    "x0.5": -14688250,
+    "x2": -14688250,
+    "swing": 0
+   }
+  ],
+  "B5-B3": [
+   {
+    "assumption": "actions_per_year",
+    "x0.5": 22167570,
+    "x2": 71847570,
+    "swing": 49680000
+   },
+   {
+    "assumption": "action_trap_share",
+    "x0.5": 22167570,
+    "x2": 71847570,
+    "swing": 49680000
+   },
+   {
+    "assumption": "action_error_cost_krw",
+    "x0.5": 22167570,
+    "x2": 71847570,
+    "swing": 49680000
+   },
+   {
+    "assumption": "questions_per_year",
+    "x0.5": 28911285,
+    "x2": 58360140,
+    "swing": 29448855
+   },
+   {
+    "assumption": "error_cost_krw",
+    "x0.5": 28977570,
+    "x2": 58227570,
+    "swing": 29250000
+   },
+   {
+    "assumption": "changes_per_year",
+    "x0.5": 44427570,
+    "x2": 27327570,
+    "swing": 17100000
+   },
+   {
+    "assumption": "labor_krw_per_hour",
+    "x0.5": 43340070,
+    "x2": 29502570,
+    "swing": 13837500
+   },
+   {
+    "assumption": "missed_edit_probability",
+    "x0.5": 41127570,
+    "x2": 33927570,
+    "swing": 7200000
+   },
+   {
+    "assumption": "missed_edit_cost_krw",
+    "x0.5": 41127570,
+    "x2": 33927570,
+    "swing": 7200000
+   },
+   {
+    "assumption": "hours_per_changed_file.code",
+    "x0.5": 41127570,
+    "x2": 33927570,
+    "swing": 7200000
+   },
+   {
+    "assumption": "hours_per_changed_file.definition",
+    "x0.5": 39627570,
+    "x2": 36927570,
+    "swing": 2700000
+   },
+   {
+    "assumption": "minutes_per_code_line",
+    "x0.5": 39452570,
+    "x2": 37277570,
+    "swing": 2175000
+   },
+   {
+    "assumption": "minutes_per_definition_line",
+    "x0.5": 39315070,
+    "x2": 37552570,
+    "swing": 1762500
+   },
+   {
+    "assumption": "token_krw_per_1k_input",
+    "x0.5": 38682885,
+    "x2": 38816940,
+    "swing": 134055
+   },
+   {
+    "assumption": "token_krw_per_1k_output",
+    "x0.5": 38705970,
+    "x2": 38770770,
+    "swing": 64800
+   },
+   {
+    "assumption": "engine_share",
+    "x0.5": 38727570,
+    "x2": 38727570,
+    "swing": 0
+   }
+  ]
+ }
+}

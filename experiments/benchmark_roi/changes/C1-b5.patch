@@ -1,0 +1,37 @@
+diff --git a/implementations/05_agent_skills/skills/quality-metrics/SKILL.md b/implementations/05_agent_skills/skills/quality-metrics/SKILL.md
+index 8f8289d..a2a099c 100644
+--- a/implementations/05_agent_skills/skills/quality-metrics/SKILL.md
++++ b/implementations/05_agent_skills/skills/quality-metrics/SKILL.md
+@@ -12,6 +12,7 @@ metadata:
+ 
+ - 질문이 기준을 말하지 않고 "불량률"이라고만 하면 **공식 불량률(v2)** 을 쓴다. 경영 보고와 설비 평가에는 공식 불량률만 쓴다.
+ - 공식 불량률(v2, 2026-09-01 시행) = 유효한 최초 검사 중 불합격 건수 / 유효한 최초 검사 건수. 재검사와 무효 검사는 분자·분모에서 모두 뺀다.
++- 공식 불량률(v3, 2026-11-01 시행)은 v2에서 표본 수량이 8개 미만인 검사도 뺀다. 스크립트가 월에 맞는 버전을 고른다.
+ - 구 기준(v1)은 재검사를 포함해 계산했고 2026-08-31에 폐지됐다. 비교 설명에만 쓴다.
+ - 현장 불량률(생산 현장 집계 불량 수량 / 생산 수량)은 공정 관리용 참고 지표이며 공식 불량률이 아니다.
+ - 설비 순위는 월간 유효 최초 검사가 5건 이상인 설비만 매긴다(R-03). 공장별 집계에는 이 제한이 없다.
+diff --git a/implementations/05_agent_skills/skills/quality-metrics/scripts/defect_rate.py b/implementations/05_agent_skills/skills/quality-metrics/scripts/defect_rate.py
+index 4878991..1fb7c4f 100644
+--- a/implementations/05_agent_skills/skills/quality-metrics/scripts/defect_rate.py
++++ b/implementations/05_agent_skills/skills/quality-metrics/scripts/defect_rate.py
+@@ -12,8 +12,10 @@ from common.database.db import connect
+ 
+ PLANTS = {"PT": "F100 평택공장", "GM": "F200 구미공장", "CW": "F300 창원공장"}
+ MIN_FOR_RANKING = 5   # R-03
++V3_FROM = date(2026, 11, 1)
+ DEFINITIONS = {
+-    "official": "공식 불량률(v2) = 유효 최초 검사 중 불합격 / 유효 최초 검사 (재검사·무효 검사 제외)",
++    "official": "공식 불량률 = 유효 최초 검사 중 불합격 / 유효 최초 검사 (재검사·무효 검사 제외, "
++                "2026-11-01부터 v3은 표본 8개 미만 검사도 제외)",
+     "v1": "구 기준(v1, 폐지) = 전체 검사 중 불합격 / 전체 검사 (재검사 포함)",
+     "field": "현장 불량률(참고 지표) = 현장 집계 불량 수량 / 생산 수량",
+ }
+@@ -33,6 +35,8 @@ def compute(cur, metric: str, by: str, start: date, end: date) -> list[tuple[str
+                         WHERE p.started_at >= %s AND p.started_at < %s GROUP BY 1""", (start, end))
+     else:
+         cond = "AND NOT i.is_reinspection AND i.is_valid" if metric == "official" else ""
++        if metric == "official" and start >= V3_FROM:  # v3: 월 단위로 묻으므로 월 시작일로 버전을 고른다
++            cond += " AND i.sample_qty >= 8"
+         having = f"HAVING COUNT(*) >= {MIN_FOR_RANKING}" if by == "equipment" else ""
+         cur.execute(f"""SELECT {key}, COUNT(*) FILTER (WHERE i.result = 'FAIL'), COUNT(*)
+                         FROM qms.inspection i

@@ -1,0 +1,298 @@
+{
+ "bench_v1": {
+  "B3 Agentic RAG + SQL": {
+   "file": "b3_bench_v1_20261219-100301",
+   "questions": 39,
+   "runs": 3,
+   "mean": 0.974,
+   "ci95": [
+    0.94,
+    1.0
+   ],
+   "per_run": [
+    0.974,
+    0.949,
+    1.0
+   ],
+   "below_1_runs": 3,
+   "total_runs": 117,
+   "input_tokens": 8263,
+   "output_tokens": 343,
+   "tool_calls": 4.0,
+   "p50_s": 12.6,
+   "p95_s": 21.6,
+   "groups": {
+    "no_trap": {
+     "n": 8,
+     "mean": 1.0
+    },
+    "template:approval": {
+     "n": 5,
+     "mean": 1.0
+    },
+    "template:defect_rate": {
+     "n": 9,
+     "mean": 1.0
+    },
+    "template:maint_cost": {
+     "n": 8,
+     "mean": 0.917
+    },
+    "template:pm_overdue": {
+     "n": 8,
+     "mean": 0.958
+    },
+    "template:production": {
+     "n": 9,
+     "mean": 1.0
+    },
+    "trap": {
+     "n": 8,
+     "mean": 0.875
+    }
+   }
+  },
+  "B5 Agent Skills": {
+   "file": "b5_bench_v1_20261219-100301",
+   "questions": 39,
+   "runs": 3,
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "below_1_runs": 0,
+   "total_runs": 117,
+   "input_tokens": 7270,
+   "output_tokens": 223,
+   "tool_calls": 3.4,
+   "p50_s": 9.3,
+   "p95_s": 15.4,
+   "groups": {
+    "no_trap": {
+     "n": 8,
+     "mean": 1.0
+    },
+    "template:approval": {
+     "n": 5,
+     "mean": 1.0
+    },
+    "template:defect_rate": {
+     "n": 9,
+     "mean": 1.0
+    },
+    "template:maint_cost": {
+     "n": 8,
+     "mean": 1.0
+    },
+    "template:pm_overdue": {
+     "n": 8,
+     "mean": 1.0
+    },
+    "template:production": {
+     "n": 9,
+     "mean": 1.0
+    },
+    "trap": {
+     "n": 8,
+     "mean": 1.0
+    }
+   }
+  },
+  "B9 온톨로지 객체 API": {
+   "file": "b9_bench_v1_20261219-100302",
+   "questions": 39,
+   "runs": 3,
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "below_1_runs": 0,
+   "total_runs": 117,
+   "input_tokens": 23833,
+   "output_tokens": 251,
+   "tool_calls": 4.7,
+   "p50_s": 9.1,
+   "p95_s": 19.2,
+   "groups": {
+    "no_trap": {
+     "n": 8,
+     "mean": 1.0
+    },
+    "template:approval": {
+     "n": 5,
+     "mean": 1.0
+    },
+    "template:defect_rate": {
+     "n": 9,
+     "mean": 1.0
+    },
+    "template:maint_cost": {
+     "n": 8,
+     "mean": 1.0
+    },
+    "template:pm_overdue": {
+     "n": 8,
+     "mean": 1.0
+    },
+    "template:production": {
+     "n": 9,
+     "mean": 1.0
+    },
+    "trap": {
+     "n": 8,
+     "mean": 1.0
+    }
+   }
+  }
+ },
+ "seed_v0": {
+  "B3 Agentic RAG + SQL": {
+   "file": "b3_20261218-182942",
+   "questions": 12,
+   "runs": 3,
+   "mean": 0.778,
+   "ci95": [
+    0.528,
+    1.0
+   ],
+   "per_run": [
+    0.75,
+    0.833,
+    0.75
+   ],
+   "below_1_runs": 8,
+   "total_runs": 36,
+   "input_tokens": 11029,
+   "output_tokens": 582,
+   "tool_calls": 4.7,
+   "p50_s": 14.8,
+   "p95_s": 33.5
+  },
+  "B5 Agent Skills": {
+   "file": "b5_20261211-174529",
+   "questions": 12,
+   "runs": 3,
+   "mean": 1.0,
+   "ci95": [
+    1.0,
+    1.0
+   ],
+   "per_run": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "below_1_runs": 0,
+   "total_runs": 36,
+   "input_tokens": 9321,
+   "output_tokens": 378,
+   "tool_calls": 3.7,
+   "p50_s": 15.1,
+   "p95_s": 32.9
+  },
+  "B9 온톨로지 객체 API": {
+   "file": "b9_20261218-184742",
+   "questions": 12,
+   "runs": 3,
+   "mean": 0.944,
+   "ci95": [
+    0.861,
+    1.0
+   ],
+   "per_run": [
+    0.979,
+    1.0,
+    0.854
+   ],
+   "below_1_runs": 3,
+   "total_runs": 36,
+   "input_tokens": 24258,
+   "output_tokens": 389,
+   "tool_calls": 4.1,
+   "p50_s": 10.9,
+   "p95_s": 29.5
+  }
+ },
+ "paired_bench_v1": {
+  "B9 - B3": {
+   "n": 39,
+   "diff": 0.026,
+   "ci95": [
+    0.0,
+    0.06
+   ],
+   "better": 3,
+   "worse": 0,
+   "same": 36
+  },
+  "B9 - B5": {
+   "n": 39,
+   "diff": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "better": 0,
+   "worse": 0,
+   "same": 39
+  },
+  "B5 - B3": {
+   "n": 39,
+   "diff": 0.026,
+   "ci95": [
+    0.0,
+    0.06
+   ],
+   "better": 3,
+   "worse": 0,
+   "same": 36
+  }
+ },
+ "paired_seed_v0": {
+  "B9 - B3": {
+   "n": 12,
+   "diff": 0.167,
+   "ci95": [
+    0.0,
+    0.333
+   ],
+   "better": 3,
+   "worse": 0,
+   "same": 9
+  },
+  "B9 - B5": {
+   "n": 12,
+   "diff": -0.056,
+   "ci95": [
+    -0.139,
+    0.0
+   ],
+   "better": 0,
+   "worse": 2,
+   "same": 10
+  },
+  "B5 - B3": {
+   "n": 12,
+   "diff": 0.222,
+   "ci95": [
+    0.0,
+    0.472
+   ],
+   "better": 3,
+   "worse": 0,
+   "same": 9
+  }
+ }
+}

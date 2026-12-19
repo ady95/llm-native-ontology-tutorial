@@ -75,6 +75,9 @@ class ConceptMapping(Strict):
     key: str | None = Field(default=None, pattern=SQL_NAME, description="개체를 하나로 가리키는 열")
     label: str | None = Field(default=None, pattern=SQL_NAME, description="사람이 부르는 이름이 든 열")
     columns: list[str] = Field(default_factory=list, description="의미 계층에 내보낼 열. 나머지 열은 숨긴다")
+    rename: dict[str, str] = Field(default_factory=dict,
+                                   description="의미 계층 열 이름 -> 원천 열 이름. 원천 열 이름이 바뀌어도 "
+                                               "규칙·지표가 쓰는 의미 계층 열 이름은 그대로 둔다 (39장)")
     filter: str | None = Field(default=None, description="개체가 되는 행의 조건 (SQL)")
     source: str
 
@@ -84,7 +87,12 @@ class ConceptMapping(Strict):
             raise ValueError(f"{self.concept}: table이 있으면 key도 있어야 합니다")
         if not self.table and not self.filter:
             raise ValueError(f"{self.concept}: table이 없으면 상위 개념을 거를 filter가 있어야 합니다")
+        if extra := sorted(set(self.rename) - set(self.columns)):
+            raise ValueError(f"{self.concept}: rename의 {extra}이(가) columns에 없습니다")
         return self
+
+    def source_column(self, col: str) -> str:
+        return self.rename.get(col, col)
 
 
 class Evidence(Strict):
@@ -496,7 +504,7 @@ class Ontology(Strict):
         m = self.concept_maps.get(cid)
         if not m or not m.table:
             return {}
-        cols = {c: c for c in m.columns}
+        cols = {c: m.source_column(c) for c in m.columns}
         for rid, r in self.relationships.items():
             rm = self.relationship_maps.get(rid)
             if r.source == cid and rm and rm.column and rm.fk:

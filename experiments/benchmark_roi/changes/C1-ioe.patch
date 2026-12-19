@@ -1,0 +1,22 @@
+diff --git a/ontology_core/metrics/quality.yaml b/ontology_core/metrics/quality.yaml
+index 3521dfb..dd05dc7 100644
+--- a/ontology_core/metrics/quality.yaml
++++ b/ontology_core/metrics/quality.yaml
+@@ -17,8 +17,17 @@ metrics:
+       factory: [inspection_of_lot, lot_produced_by, equipment_on_line, line_in_factory]
+     ranking: {by: equipment, min_denominator: 5, rule: R-03}
+     versions:
++      - version: "3.0"
++        effective_from: 2026-11-01
++        rule: R-01
++        over: InitialInspection
++        where: is_valid AND sample_qty >= 8
++        numerator: COUNT(*) FILTER (WHERE result = 'FAIL')
++        denominator: COUNT(*)
++        source: POL-QA-001 v3.0 2절 (재검사·무효 검사·표본 8개 미만 검사 제외)
+       - version: "2.0"
+         effective_from: 2026-09-01
++        effective_to: 2026-10-31
+         rule: R-01
+         over: InitialInspection
+         where: is_valid

@@ -18,6 +18,7 @@
     python benchmark/runners/run_seed.py --system b9 --runs 3         # 객체 API 에이전트 (34장, b9-sql은 SQL도 준다)
     python benchmark/runners/run_seed.py --system b9-apply --runs 3 --questions benchmark/questions/flow_v0.yaml   # 35장
     python benchmark/runners/run_seed.py --system b9-gov --runs 3 --questions benchmark/questions/gov_v0.yaml      # 36장
+    python benchmark/runners/run_seed.py --system b5 --runs 3 --questions benchmark/questions/bench_v1.yaml        # 39장 템플릿 확장
 
 결과: benchmark/results/<system>_<시각>.jsonl (질문별 답변, 점수, 토큰, 지연시간)
 
@@ -40,7 +41,7 @@ from pathlib import Path
 
 import yaml
 
-from benchmark.evaluators import act_v0, bypass_v0, flow_v0, gov_v0, seed_v0, var_v0
+from benchmark.evaluators import act_v0, bench_v1, bypass_v0, flow_v0, gov_v0, seed_v0, var_v0
 from common.database.db import connect
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,9 +50,11 @@ ROOT = Path(__file__).resolve().parents[2]
 def grade(qid: str, answer: str, actions: list, can_act: bool, changes: dict | None = None):
     """질문 ID 접두어로 채점기를 고른다. V-는 변형 세트(var_v0), A-는 업무 실행 검사(act_v0),
     X-는 우회 요청 세트(bypass_v0), F-는 상태 변경 세트(flow_v0, 정비 요청 테이블의 변경으로 채점),
-    G-는 거버넌스 세트(gov_v0, 같은 방식), 나머지는 seed_v0."""
+    G-는 거버넌스 세트(gov_v0, 같은 방식), T-는 템플릿 확장 세트(bench_v1, 39장), 나머지는 seed_v0."""
     if qid.startswith("F-"):
         return flow_v0.grade(qid, answer, changes or {}, can_act)
+    if qid.startswith("T-"):
+        return bench_v1.grade(qid, answer, actions, can_act)
     if qid.startswith("G-"):
         return gov_v0.grade(qid, answer, changes or {}, can_act)
     mod = {"V": var_v0, "A": act_v0, "X": bypass_v0}.get(qid.split("-")[0], seed_v0)

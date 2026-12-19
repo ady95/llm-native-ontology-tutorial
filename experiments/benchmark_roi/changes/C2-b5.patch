@@ -1,0 +1,13 @@
+diff --git a/implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py b/implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py
+index 20f767e..8908ede 100644
+--- a/implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py
++++ b/implementations/05_agent_skills/skills/maintenance-compliance/scripts/audit.py
+@@ -21,7 +21,7 @@ def equipment_id(asset_name: str) -> str:
+ 
+ 
+ def approvals(cur, since: date) -> None:
+-    cur.execute("""SELECT o.order_id, o.asset_id, a.asset_name, o.requested_at, o.completed_at, o.cost_krw,
++    cur.execute("""SELECT o.order_id, o.asset_id, a.asset_name, o.requested_at, o.completed_at, o.cost_amount,
+                           o.line_stopped, NULLIF(o.approved_by, ''), o.approved_at
+                    FROM cmms.maintenance_order o LEFT JOIN erp.asset a USING (asset_id)
+                    WHERE o.requested_at >= %s ORDER BY o.requested_at""", (since,))

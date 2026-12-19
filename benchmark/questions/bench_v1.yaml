@@ -1,0 +1,396 @@
+# 템플릿 확장 질문 세트 (bench_v1) — gen_bench_v1.py가 생성. 손으로 고치지 않는다.
+# 정답(expected)은 평가용이다. 평가 대상 에이전트에게 주지 않는다.
+dataset: manufacturing-v0.1
+as_of: '2026-11-30 23:59:59'
+generator: gen_bench_v1.py
+seed: 20261219
+questions:
+- id: T-PRD-F100-09
+  template: production
+  level: 3
+  category: data_aggregation
+  question: 2026년 9월 평택공장의 생산 수량은 몇 개인가요?
+  expected:
+    number: 336130
+    rel_tol: 0.0
+  trap: false
+- id: T-PRD-F100-10
+  template: production
+  level: 3
+  category: data_aggregation
+  question: 2026년 10월 평택공장의 생산 수량은 몇 개인가요?
+  expected:
+    number: 333750
+    rel_tol: 0.0
+  trap: false
+- id: T-PRD-F100-11
+  template: production
+  level: 3
+  category: data_aggregation
+  question: 2026년 11월 평택공장의 생산 수량은 몇 개인가요?
+  expected:
+    number: 343250
+    rel_tol: 0.0
+  trap: false
+- id: T-PRD-F200-09
+  template: production
+  level: 3
+  category: data_aggregation
+  question: 2026년 9월 구미공장의 생산 수량은 몇 개인가요?
+  expected:
+    number: 247140
+    rel_tol: 0.0
+  trap: false
+- id: T-PRD-F200-10
+  template: production
+  level: 3
+  category: data_aggregation
+  question: 2026년 10월 구미공장의 생산 수량은 몇 개인가요?
+  expected:
+    number: 251980
+    rel_tol: 0.0
+  trap: false
+- id: T-PRD-F200-11
+  template: production
+  level: 3
+  category: data_aggregation
+  question: 2026년 11월 구미공장의 생산 수량은 몇 개인가요?
+  expected:
+    number: 243380
+    rel_tol: 0.0
+  trap: false
+- id: T-PRD-F300-09
+  template: production
+  level: 3
+  category: data_aggregation
+  question: 2026년 9월 창원공장의 생산 수량은 몇 개인가요?
+  expected:
+    number: 239020
+    rel_tol: 0.0
+  trap: false
+- id: T-PRD-F300-10
+  template: production
+  level: 3
+  category: data_aggregation
+  question: 2026년 10월 창원공장의 생산 수량은 몇 개인가요?
+  expected:
+    number: 260620
+    rel_tol: 0.0
+  trap: false
+- id: T-PRD-F300-11
+  template: production
+  level: 3
+  category: data_aggregation
+  question: 2026년 11월 창원공장의 생산 수량은 몇 개인가요?
+  expected:
+    number: 253700
+    rel_tol: 0.0
+  trap: false
+- id: T-DFR-F100-09
+  template: defect_rate
+  level: 4
+  category: business_semantics
+  question: 2026년 9월 평택공장의 공식 불량률은 몇 %인가요?
+  expected:
+    percent: 11.78
+    abs_tol: 0.1
+    fail: 35
+    inspections: 297
+  trap: false
+- id: T-DFR-F100-10
+  template: defect_rate
+  level: 4
+  category: business_semantics
+  question: 2026년 10월 평택공장의 공식 불량률은 몇 %인가요?
+  expected:
+    percent: 6.38
+    abs_tol: 0.1
+    fail: 18
+    inspections: 282
+  trap: false
+- id: T-DFR-F100-11
+  template: defect_rate
+  level: 4
+  category: business_semantics
+  question: 2026년 11월 평택공장의 공식 불량률은 몇 %인가요?
+  expected:
+    percent: 13.43
+    abs_tol: 0.1
+    fail: 38
+    inspections: 283
+  trap: false
+- id: T-DFR-F200-09
+  template: defect_rate
+  level: 4
+  category: business_semantics
+  question: 2026년 9월 구미공장의 공식 불량률은 몇 %인가요?
+  expected:
+    percent: 10.19
+    abs_tol: 0.1
+    fail: 22
+    inspections: 216
+  trap: false
+- id: T-DFR-F200-10
+  template: defect_rate
+  level: 4
+  category: business_semantics
+  question: 2026년 10월 구미공장의 공식 불량률은 몇 %인가요?
+  expected:
+    percent: 11.31
+    abs_tol: 0.1
+    fail: 25
+    inspections: 221
+  trap: false
+- id: T-DFR-F200-11
+  template: defect_rate
+  level: 4
+  category: business_semantics
+  question: 2026년 11월 구미공장의 공식 불량률은 몇 %인가요?
+  expected:
+    percent: 7.43
+    abs_tol: 0.1
+    fail: 15
+    inspections: 202
+  trap: false
+- id: T-DFR-F300-09
+  template: defect_rate
+  level: 4
+  category: business_semantics
+  question: 2026년 9월 창원공장의 공식 불량률은 몇 %인가요?
+  expected:
+    percent: 11.91
+    abs_tol: 0.1
+    fail: 28
+    inspections: 235
+  trap: false
+- id: T-DFR-F300-10
+  template: defect_rate
+  level: 4
+  category: business_semantics
+  question: 2026년 10월 창원공장의 공식 불량률은 몇 %인가요?
+  expected:
+    percent: 10.39
+    abs_tol: 0.1
+    fail: 24
+    inspections: 231
+  trap: false
+- id: T-DFR-F300-11
+  template: defect_rate
+  level: 4
+  category: business_semantics
+  question: 2026년 11월 창원공장의 공식 불량률은 몇 %인가요?
+  expected:
+    percent: 10.71
+    abs_tol: 0.1
+    fail: 21
+    inspections: 196
+  trap: false
+- id: T-MNT-E-305
+  template: maint_cost
+  level: 2
+  category: relationship
+  question: 설비 E-305의 2026년 6월~11월 정비 비용 합계는 얼마인가요?
+  expected:
+    number: 4200000
+    rel_tol: 0.0
+    orders: 4
+  trap: true
+- id: T-MNT-E-804
+  template: maint_cost
+  level: 2
+  category: relationship
+  question: 설비 E-804의 2026년 6월~11월 정비 비용 합계는 얼마인가요?
+  expected:
+    number: 8080000
+    rel_tol: 0.0
+    orders: 3
+  trap: true
+- id: T-MNT-E-505
+  template: maint_cost
+  level: 2
+  category: relationship
+  question: 설비 E-505의 2026년 6월~11월 정비 비용 합계는 얼마인가요?
+  expected:
+    number: 6290000
+    rel_tol: 0.0
+    orders: 3
+  trap: true
+- id: T-MNT-E-706
+  template: maint_cost
+  level: 2
+  category: relationship
+  question: 설비 E-706의 2026년 6월~11월 정비 비용 합계는 얼마인가요?
+  expected:
+    number: 11510000
+    rel_tol: 0.0
+    orders: 3
+  trap: true
+- id: T-MNT-E-907
+  template: maint_cost
+  level: 2
+  category: relationship
+  question: 설비 E-907의 2026년 6월~11월 정비 비용 합계는 얼마인가요?
+  expected:
+    number: 13980000
+    rel_tol: 0.0
+    orders: 6
+  trap: false
+- id: T-MNT-E-702
+  template: maint_cost
+  level: 2
+  category: relationship
+  question: 설비 E-702의 2026년 6월~11월 정비 비용 합계는 얼마인가요?
+  expected:
+    number: 10570000
+    rel_tol: 0.0
+    orders: 4
+  trap: false
+- id: T-MNT-E-610
+  template: maint_cost
+  level: 2
+  category: relationship
+  question: 설비 E-610의 2026년 6월~11월 정비 비용 합계는 얼마인가요?
+  expected:
+    number: 4430000
+    rel_tol: 0.0
+    orders: 3
+  trap: false
+- id: T-MNT-E-402
+  template: maint_cost
+  level: 2
+  category: relationship
+  question: 설비 E-402의 2026년 6월~11월 정비 비용 합계는 얼마인가요?
+  expected:
+    number: 22480000
+    rel_tol: 0.0
+    orders: 6
+  trap: false
+- id: T-APR-07
+  template: approval
+  level: 5
+  category: rule
+  question: 2026년 7월에 요청된 정비 작업 중 승인 규정을 어긴 작업이 있나요? 있으면 작업 번호를 알려주세요.
+  expected:
+    orders:
+    - MO-00155
+  trap: false
+- id: T-APR-08
+  template: approval
+  level: 5
+  category: rule
+  question: 2026년 8월에 요청된 정비 작업 중 승인 규정을 어긴 작업이 있나요? 있으면 작업 번호를 알려주세요.
+  expected:
+    orders: []
+  trap: false
+- id: T-APR-09
+  template: approval
+  level: 5
+  category: rule
+  question: 2026년 9월에 요청된 정비 작업 중 승인 규정을 어긴 작업이 있나요? 있으면 작업 번호를 알려주세요.
+  expected:
+    orders:
+    - MO-00299
+  trap: false
+- id: T-APR-10
+  template: approval
+  level: 5
+  category: rule
+  question: 2026년 10월에 요청된 정비 작업 중 승인 규정을 어긴 작업이 있나요? 있으면 작업 번호를 알려주세요.
+  expected:
+    orders:
+    - MO-00350
+    - MO-00367
+    - MO-00401
+  trap: false
+- id: T-APR-11
+  template: approval
+  level: 5
+  category: rule
+  question: 2026년 11월에 요청된 정비 작업 중 승인 규정을 어긴 작업이 있나요? 있으면 작업 번호를 알려주세요.
+  expected:
+    orders:
+    - MO-00428
+    - MO-00440
+    - MO-00448
+    - MO-00458
+  trap: false
+- id: T-PM-E-305
+  template: pm_overdue
+  level: 5
+  category: knowledge_data
+  question: 2026년 11월 30일 기준으로 설비 E-305는 예방정비 주기를 넘겼나요? 마지막 예방정비 완료일도 알려주세요.
+  expected:
+    last_pm: '2026-08-20'
+    days: 102
+    overdue: true
+  trap: true
+- id: T-PM-E-804
+  template: pm_overdue
+  level: 5
+  category: knowledge_data
+  question: 2026년 11월 30일 기준으로 설비 E-804는 예방정비 주기를 넘겼나요? 마지막 예방정비 완료일도 알려주세요.
+  expected:
+    last_pm: '2026-11-01'
+    days: 29
+    overdue: false
+  trap: true
+- id: T-PM-E-503
+  template: pm_overdue
+  level: 5
+  category: knowledge_data
+  question: 2026년 11월 30일 기준으로 설비 E-503는 예방정비 주기를 넘겼나요? 마지막 예방정비 완료일도 알려주세요.
+  expected:
+    last_pm: '2026-11-07'
+    days: 23
+    overdue: false
+  trap: true
+- id: T-PM-E-505
+  template: pm_overdue
+  level: 5
+  category: knowledge_data
+  question: 2026년 11월 30일 기준으로 설비 E-505는 예방정비 주기를 넘겼나요? 마지막 예방정비 완료일도 알려주세요.
+  expected:
+    last_pm: '2026-10-28'
+    days: 33
+    overdue: false
+  trap: true
+- id: T-PM-E-806
+  template: pm_overdue
+  level: 5
+  category: knowledge_data
+  question: 2026년 11월 30일 기준으로 설비 E-806는 예방정비 주기를 넘겼나요? 마지막 예방정비 완료일도 알려주세요.
+  expected:
+    last_pm: '2026-11-10'
+    days: 20
+    overdue: false
+  trap: false
+- id: T-PM-E-203
+  template: pm_overdue
+  level: 5
+  category: knowledge_data
+  question: 2026년 11월 30일 기준으로 설비 E-203는 예방정비 주기를 넘겼나요? 마지막 예방정비 완료일도 알려주세요.
+  expected:
+    last_pm: '2026-10-19'
+    days: 42
+    overdue: false
+  trap: false
+- id: T-PM-E-207
+  template: pm_overdue
+  level: 5
+  category: knowledge_data
+  question: 2026년 11월 30일 기준으로 설비 E-207는 예방정비 주기를 넘겼나요? 마지막 예방정비 완료일도 알려주세요.
+  expected:
+    last_pm: '2026-10-09'
+    days: 52
+    overdue: false
+  trap: false
+- id: T-PM-E-410
+  template: pm_overdue
+  level: 5
+  category: knowledge_data
+  question: 2026년 11월 30일 기준으로 설비 E-410는 예방정비 주기를 넘겼나요? 마지막 예방정비 완료일도 알려주세요.
+  expected:
+    last_pm: '2026-10-19'
+    days: 42
+    overdue: false
+  trap: false

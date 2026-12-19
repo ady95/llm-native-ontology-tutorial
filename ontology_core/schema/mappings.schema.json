@@ -106,6 +106,14 @@
           "title": "Columns",
           "type": "array"
         },
+        "rename": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "의미 계층 열 이름 -> 원천 열 이름. 원천 열 이름이 바뀌어도 규칙·지표가 쓰는 의미 계층 열 이름은 그대로 둔다 (39장)",
+          "title": "Rename",
+          "type": "object"
+        },
         "filter": {
           "anyOf": [
             {

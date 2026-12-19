@@ -1,0 +1,12 @@
+diff --git a/ontology_core/mappings/maintenance.yaml b/ontology_core/mappings/maintenance.yaml
+index 7f6b882..9dbe3c7 100644
+--- a/ontology_core/mappings/maintenance.yaml
++++ b/ontology_core/mappings/maintenance.yaml
+@@ -6,6 +6,7 @@ concepts:
+     table: cmms.maintenance_order
+     key: order_id
+     columns: [order_type, line_stopped, requested_at, completed_at, downtime_min, cost_krw, approved_at, status, note]
++    rename: {cost_krw: cost_amount}
+     source: 22-2 데이터 스키마
+ 
+   - concept: PreventiveMaintenance

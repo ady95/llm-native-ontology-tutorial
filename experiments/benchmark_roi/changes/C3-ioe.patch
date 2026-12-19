@@ -1,0 +1,19 @@
+diff --git a/ontology_core/rules/maintenance.yaml b/ontology_core/rules/maintenance.yaml
+index 772c90a..64048f0 100644
+--- a/ontology_core/rules/maintenance.yaml
++++ b/ontology_core/rules/maintenance.yaml
+@@ -10,8 +10,14 @@ rules:
+     kind: approval
+     synonyms: [승인 규정, 정비 승인 기준, 공장장 승인]
+     versions:
++      - version: "3.0"
++        effective_from: 2026-11-01
++        rule: R-04
++        params: {threshold_krw: 2000000}
++        source: POL-MT-002 v3.0 1절
+       - version: "2.0"
+         effective_from: 2026-10-01
++        effective_to: 2026-10-31
+         rule: R-04
+         params: {threshold_krw: 3000000}
+         source: POL-MT-002 v2.0 1절
