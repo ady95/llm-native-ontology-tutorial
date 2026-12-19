@@ -1,0 +1,213 @@
+# 릴리스 검사 실험 (40장). 정의 변경 사례를 하나씩 복사본 작업 트리에 넣고 ontology_core.release로 검사한다.
+#
+# kind      good  내보내도 되는 변경 (검사를 통과해야 한다)
+#           bad   잘못된 변경 (어느 단계가 잡는지 본다)
+# version   ontology.yaml의 새 버전. 비우면 버전을 올리지 않는다
+# edits     파일 안의 글자 하나를 바꾼다. old는 그 파일에 정확히 한 번 있어야 한다
+# db        변경 전에 복사본 DB에서 실행할 SQL (원천이 먼저 바뀐 경우). undo는 끝난 뒤 되돌리는 SQL
+# approved  승인한 부서. all이면 세 부서 모두(검사 단계만 보려는 사례), 그 밖에는 적힌 부서만
+# expect    잡을 것으로 예상한 단계 (실행 전에 적은 예상. 결과와 다르면 결과를 그대로 적는다)
+# 시나리오 C1~C3은 39장 유지보수 훈련과 같다. 시행일(2026-11-01)과 값은 실험용 가정이다.
+
+base: mvo-v0.7.0
+departments: [생산기술부, 설비관리팀, 품질관리부]
+
+snippets:
+  c1_old: &c1_old "      - version: \"2.0\"\n        effective_from: 2026-09-01\n        rule: R-01\n"
+  c1_new: &c1_new "      - version: \"3.0\"\n        effective_from: 2026-11-01\n        rule: R-01\n        over: InitialInspection\n        where: is_valid AND sample_qty >= 8\n        numerator: COUNT(*) FILTER (WHERE result = 'FAIL')\n        denominator: COUNT(*)\n        source: POL-QA-001 v3.0 2절 (재검사·무효 검사·표본 8개 미만 검사 제외)\n      - version: \"2.0\"\n        effective_from: 2026-09-01\n        effective_to: 2026-10-31\n        rule: R-01\n"
+  c3_old: &c3_old "      - version: \"2.0\"\n        effective_from: 2026-10-01\n        rule: R-04\n"
+  c3_new: &c3_new "      - version: \"3.0\"\n        effective_from: 2026-11-01\n        rule: R-04\n        params: {threshold_krw: 2000000}\n        source: POL-MT-002 v3.0 1절\n      - version: \"2.0\"\n        effective_from: 2026-10-01\n        effective_to: 2026-10-31\n        rule: R-04\n"
+  mo_cols: &mo_cols "    columns: [order_type, line_stopped, requested_at, completed_at, downtime_min, cost_krw, approved_at, status, note]\n"
+  c2_new: &c2_new "    columns: [order_type, line_stopped, requested_at, completed_at, downtime_min, cost_krw, approved_at, status, note]\n    rename: {cost_krw: cost_amount}\n"
+  c2_db: &c2_db ALTER TABLE cmms.maintenance_order RENAME COLUMN cost_krw TO cost_amount
+  c2_undo: &c2_undo ALTER TABLE cmms.maintenance_order RENAME COLUMN cost_amount TO cost_krw
+
+cases:
+  # ---------- 내보내도 되는 변경 ----------
+  - id: G1
+    kind: good
+    title: 공식 불량률 v3 추가 (39장 C1, 새 버전 + 이전 버전 종료일)
+    version: 0.8.0
+    edits: [{file: ontology_core/metrics/quality.yaml, old: *c1_old, new: *c1_new}]
+    approved: [품질관리부]
+    expect: 통과 (11월 공식 불량률이 바뀌어 품질관리부 승인 필요)
+
+  - id: G2
+    kind: good
+    title: 정비 승인 기준 v3 추가 (39장 C3)
+    version: 0.8.0
+    edits: [{file: ontology_core/rules/maintenance.yaml, old: *c3_old, new: *c3_new}]
+    approved: [설비관리팀]
+    expect: 통과 (11월 R-04 판정이 늘어 설비관리팀 승인 필요)
+
+  - id: G3
+    kind: good
+    title: 원천 열 이름 변경을 매핑 rename으로 흡수 (39장 C2)
+    version: 0.8.0
+    db: *c2_db
+    undo: *c2_undo
+    edits: [{file: ontology_core/mappings/maintenance.yaml, old: *mo_cols, new: *c2_new}]
+    approved: [설비관리팀]
+    expect: 통과 (결과 같음)
+
+  - id: G4
+    kind: good
+    title: 설비 정의 문장 보완 (PATCH)
+    version: 0.7.1
+    edits:
+      - file: ontology_core/concepts/production.yaml
+        old: "설비를 교체해도 같은 설비로 본다."
+        new: "설비를 교체해도 같은 설비로 본다. 설비 ID는 E-로 시작한다."
+    approved: [생산기술부]
+    expect: 통과
+
+  # ---------- 버전 관리 ----------
+  - id: F1
+    kind: bad
+    title: 승인 기준 v3를 넣고 버전을 올리지 않음
+    edits: [{file: ontology_core/rules/maintenance.yaml, old: *c3_old, new: *c3_new}]
+    approved: all
+    expect: version
+
+  - id: F2
+    kind: bad
+    title: rename을 넣고 버전을 올리지 않음 (39장 C2 패치 그대로)
+    db: *c2_db
+    undo: *c2_undo
+    edits: [{file: ontology_core/mappings/maintenance.yaml, old: *mo_cols, new: *c2_new}]
+    approved: all
+    expect: version (39장 코드의 diff는 rename을 보지 않아 통과했다)
+
+  - id: F3
+    kind: bad
+    title: 공식 불량률 v2를 고쳐 씀(새 버전 대신), MINOR로 올림
+    version: 0.8.0
+    edits: [{file: ontology_core/metrics/quality.yaml, old: "        where: is_valid\n", new: "        where: is_valid AND sample_qty >= 8\n"}]
+    approved: all
+    expect: version (지난 결과가 바뀌므로 MAJOR)
+
+  - id: F4
+    kind: bad
+    title: 막는 규칙 R-07(중복 요청)을 행동에서 뺌, MINOR로 올림
+    version: 0.8.0
+    edits: [{file: ontology_core/actions/maintenance.yaml, old: "    block: [R-10, R-08, R-07]", new: "    block: [R-10, R-08]"}]
+    approved: all
+    expect: version
+
+  - id: F5
+    kind: bad
+    title: 승인된 요청에 내용 추가를 막는 흐름 변경, PATCH로 올림
+    version: 0.7.1
+    edits: [{file: ontology_core/workflows/maintenance.yaml, old: "{action: AddToMaintenanceRequest, from: [OPEN, APPROVED]}", new: "{action: AddToMaintenanceRequest, from: [OPEN]}"}]
+    approved: all
+    expect: validate 또는 version
+
+  # ---------- 정의 형식·참조 ----------
+  - id: F6
+    kind: bad
+    title: 개념 ID 오타 (Reinspection → ReInspection)
+    version: 1.0.0
+    edits: [{file: ontology_core/concepts/quality.yaml, old: "  - id: Reinspection\n", new: "  - id: ReInspection\n"}]
+    approved: all
+    expect: validate
+
+  - id: F7
+    kind: bad
+    title: 지표 단위 오타 (percent → percentage)
+    version: 0.7.1
+    edits: [{file: ontology_core/metrics/quality.yaml, old: "    unit: percent\n", new: "    unit: percentage\n"}]
+    approved: all
+    expect: validate
+
+  - id: F8
+    kind: bad
+    title: 자산의 동의어에 '설비'를 넣음 (설비 개념의 이름과 충돌)
+    version: 0.7.1
+    edits: [{file: ontology_core/concepts/asset.yaml, old: "    synonyms: [asset, 설비 자산, ERP 자산, 자산번호]", new: "    synonyms: [asset, 설비 자산, ERP 자산, 자산번호, 설비]"}]
+    approved: all
+    expect: validate
+
+  # ---------- 데이터 위에서만 드러나는 것 ----------
+  - id: F9
+    kind: bad
+    title: 매핑 열 이름 오타 (cost_krw → cost_krww)
+    version: 1.0.0
+    edits: [{file: ontology_core/mappings/maintenance.yaml, old: *mo_cols, new: "    columns: [order_type, line_stopped, requested_at, completed_at, downtime_min, cost_krww, approved_at, status, note]\n"}]
+    approved: all
+    expect: apply
+
+  - id: F10
+    kind: bad
+    title: 자산-공장 관계를 1:1로 바꿈 (데이터와 다름)
+    version: 1.0.0
+    edits: [{file: ontology_core/relationships/production.yaml, old: "  - id: asset_in_factory\n    name: 자산은 공장에 있다\n    source: Asset\n    target: Factory\n    cardinality: \"N:1\"", new: "  - id: asset_in_factory\n    name: 자산은 공장에 있다\n    source: Asset\n    target: Factory\n    cardinality: \"1:1\""}]
+    approved: all
+    expect: sem-check
+
+  - id: F11
+    kind: bad
+    title: 공식 불량률 v2를 고쳐 씀, MAJOR로 올림 (버전 검사는 통과)
+    version: 1.0.0
+    edits: [{file: ontology_core/metrics/quality.yaml, old: "        where: is_valid\n", new: "        where: is_valid AND sample_qty >= 8\n"}]
+    approved: all
+    expect: reconcile, results
+
+  - id: F12
+    kind: bad
+    title: 승인 기준 v2의 값을 고쳐 씀 (300만 → 200만), MAJOR로 올림
+    version: 1.0.0
+    edits: [{file: ontology_core/rules/maintenance.yaml, old: "        params: {threshold_krw: 3000000}", new: "        params: {threshold_krw: 2000000}"}]
+    approved: all
+    expect: rule-test, results
+
+  - id: F13
+    kind: bad
+    title: 공장 코드 대응표의 두 값을 바꿔 적음 (PT ↔ GM)
+    version: 0.8.0
+    edits: [{file: ontology_core/mappings/production.yaml, old: "    pairs: {PT: F100, GM: F200, CW: F300}", new: "    pairs: {PT: F200, GM: F100, CW: F300}"}]
+    approved: all
+    expect: reconcile, results
+
+  - id: F14
+    kind: bad
+    title: 규칙 조건의 열 이름 오타 (cost_krw → cost_won)
+    version: 1.0.0
+    edits: [{file: ontology_core/rules/maintenance.yaml, old: "        when: cost_krw >= {threshold_krw}\n", new: "        when: cost_won >= {threshold_krw}\n"}]
+    approved: all
+    expect: rule-test
+
+  - id: F15
+    kind: bad
+    title: 긴급 정비의 행 조건을 반대로 적음 (line_stopped → NOT line_stopped), MINOR
+    version: 0.8.0
+    edits: [{file: ontology_core/mappings/maintenance.yaml, old: "    filter: line_stopped\n", new: "    filter: NOT line_stopped\n"}]
+    approved: all
+    expect: results (확인 필요. 사람이 승인하면 통과한다)
+
+  # ---------- 거버넌스 ----------
+  - id: F16
+    kind: bad
+    title: 공식 불량률의 정의 문장을 틀리게 고침 (PATCH)
+    version: 0.7.1
+    edits:
+      - file: ontology_core/metrics/quality.yaml
+        old: "    definition: 품질관리부 산정 기준으로 계산한 설비 불량률. 경영 보고와 설비 평가에 쓰는 유일한 불량률이다.\n"
+        new: "    definition: 품질관리부 산정 기준으로 계산한 설비 불량률. 재검사 결과도 포함해 계산한다.\n"
+    approved: [품질관리부]
+    expect: 없음 (소유 부서 리뷰만 남는다)
+
+  - id: F17
+    kind: bad
+    title: LOT 매핑에서 열 삭제 (MAJOR), 작성 부서만 승인
+    version: 1.0.0
+    edits: [{file: ontology_core/mappings/production.yaml, old: "    columns: [shift, started_at, ended_at, qty_produced, qty_defect_reported]", new: "    columns: [started_at, ended_at, qty_produced, qty_defect_reported]"}]
+    approved: [생산기술부]
+    expect: approval (결과를 쓰는 품질관리부 승인 필요)
+
+  - id: F18
+    kind: bad
+    title: 공식 불량률 v3 추가를 소유 부서가 아닌 부서가 승인
+    version: 0.8.0
+    edits: [{file: ontology_core/metrics/quality.yaml, old: *c1_old, new: *c1_new}]
+    approved: [생산기술부]
+    expect: approval

@@ -89,29 +89,36 @@ def _compare(kind: str, old: dict, new: dict, rules: dict) -> list[tuple[str, st
     return out
 
 
+# 필드별 분류표. 표에 없는 필드는 비교하지 않으므로, 모델에 필드를 더하면 여기에도 넣어야 한다.
+# coverage()와 tests/test_ontology_core.py가 빠진 필드를 찾는다 (40장: 39장에 더한 rename이 빠져 있었다).
+concept_rules = {"parent": "MAJOR", "name": "MINOR", "synonyms": None, "status": None,
+                 "definition": "PATCH", "not_to_confuse": "PATCH", "source": "PATCH"}
+rel_rules = {"source": "MAJOR", "target": "MAJOR", "cardinality": "MAJOR", "status": None,
+             "name": "PATCH", "definition": "PATCH", "inverse": "PATCH"}
+cmap_rules = {"table": "MINOR", "key": "MAJOR", "label": "MINOR", "columns": None, "filter": "MINOR",
+              "rename": "MINOR", "source": "PATCH"}
+rmap_rules = {"column": "MAJOR", "fk": "MINOR", "sql": "MINOR", "rule": "PATCH", "required": "PATCH", "evidence": "PATCH",
+              "source": "PATCH"}
+metric_rules = {"unit": "MAJOR", "period": "MAJOR", "ranking": "MAJOR", "dimensions": None, "name": "MINOR",
+                "synonyms": None, "concept": "PATCH", "definition": "PATCH", "period_basis": "PATCH", "reconcile": "PATCH"}
+mver_rules = {"effective_from": "MAJOR", "effective_to": "MAJOR", "over": "MAJOR", "where": "MAJOR",
+              "numerator": "MAJOR", "denominator": "MAJOR", "rule": "PATCH", "source": "PATCH"}
+rule_rules = {"exception_of": "MAJOR", "name": "MINOR", "synonyms": None, "kind": "PATCH", "statement": "PATCH"}
+rver_rules = {"effective_from": "MAJOR", "effective_to": "MAJOR", "params": "MAJOR", "rule": "PATCH", "source": "PATCH"}
+check_rules = {"basis": "MAJOR", "when": "MAJOR", "require": "MAJOR", "outcome": "MAJOR",
+               "message": "PATCH", "detail": "PATCH", "examples": "PATCH"}
+action_rules = {"creates": "MAJOR", "updates": "MAJOR", "key": "MAJOR", "parameters": "MAJOR", "set": "MAJOR",
+                "requires": "MAJOR", "block": "MAJOR", "notify": "MINOR", "skip": "PATCH",
+                "name": "MINOR", "synonyms": None, "statement": "PATCH", "source": "PATCH"}
+flow_rules = {"concept": "MAJOR", "state": "MAJOR", "states": "MAJOR", "transitions": "MAJOR", "tasks": "MINOR",
+              "name": "MINOR", "statement": "PATCH", "source": "PATCH"}
+code_rules = {"pairs": "MINOR", "name": "PATCH", "from_system": "PATCH", "to_system": "PATCH", "source": "PATCH"}
+
+# 비교에 쓰지 않는 필드: 키(비교할 짝을 고르는 이름)와 따로 비교하는 하위 목록
+NOT_COMPARED = {"id", "concept", "relationship", "version", "applies_to", "versions", "checks"}
+
+
 def diff(old: Ontology, new: Ontology) -> list[tuple[str, str, str]]:
-    concept_rules = {"parent": "MAJOR", "name": "MINOR", "synonyms": None, "status": None,
-                     "definition": "PATCH", "not_to_confuse": "PATCH", "source": "PATCH"}
-    rel_rules = {"source": "MAJOR", "target": "MAJOR", "cardinality": "MAJOR", "status": None,
-                 "name": "PATCH", "definition": "PATCH", "inverse": "PATCH"}
-    cmap_rules = {"table": "MINOR", "key": "MAJOR", "label": "MINOR", "columns": None, "filter": "MINOR",
-                  "source": "PATCH"}
-    rmap_rules = {"column": "MAJOR", "fk": "MINOR", "sql": "MINOR", "rule": "PATCH", "required": "PATCH", "evidence": "PATCH",
-                  "source": "PATCH"}
-    metric_rules = {"unit": "MAJOR", "period": "MAJOR", "ranking": "MAJOR", "dimensions": None, "name": "MINOR",
-                    "synonyms": None, "concept": "PATCH", "definition": "PATCH", "period_basis": "PATCH", "reconcile": "PATCH"}
-    mver_rules = {"effective_from": "MAJOR", "effective_to": "MAJOR", "over": "MAJOR", "where": "MAJOR",
-                  "numerator": "MAJOR", "denominator": "MAJOR", "rule": "PATCH", "source": "PATCH"}
-    rule_rules = {"exception_of": "MAJOR", "name": "MINOR", "synonyms": None, "kind": "PATCH", "statement": "PATCH"}
-    rver_rules = {"effective_from": "MAJOR", "effective_to": "MAJOR", "params": "MAJOR", "rule": "PATCH", "source": "PATCH"}
-    check_rules = {"basis": "MAJOR", "when": "MAJOR", "require": "MAJOR", "outcome": "MAJOR",
-                   "message": "PATCH", "detail": "PATCH", "examples": "PATCH"}
-    action_rules = {"creates": "MAJOR", "updates": "MAJOR", "key": "MAJOR", "parameters": "MAJOR", "set": "MAJOR",
-                    "requires": "MAJOR", "block": "MAJOR", "notify": "MINOR", "skip": "PATCH",
-                    "name": "MINOR", "synonyms": None, "statement": "PATCH", "source": "PATCH"}
-    flow_rules = {"concept": "MAJOR", "state": "MAJOR", "states": "MAJOR", "transitions": "MAJOR", "tasks": "MINOR",
-                  "name": "MINOR", "statement": "PATCH", "source": "PATCH"}
-    code_rules = {"pairs": "MINOR", "name": "PATCH", "from_system": "PATCH", "to_system": "PATCH", "source": "PATCH"}
     return (_compare("개념", old.concepts, new.concepts, concept_rules)
             + _compare("관계", old.relationships, new.relationships, rel_rules)
             + _compare("개념 매핑", _m(old.concept_maps), _m(new.concept_maps), cmap_rules)
@@ -124,6 +131,17 @@ def diff(old: Ontology, new: Ontology) -> list[tuple[str, str, str]]:
             + _compare("판정 대상", _checks(old.rules), _checks(new.rules), check_rules)
             + _compare("행동", _k(old.actions, action_key), _k(new.actions, action_key), action_rules)
             + _compare("흐름", _k(old.workflows, workflow_key), _k(new.workflows, workflow_key), flow_rules))
+
+
+def coverage() -> list[str]:
+    """분류표에 없는 모델 필드. 비어 있어야 한다. 있으면 그 필드의 변경은 diff에 나타나지 않는다."""
+    from ontology_core import model as M
+    tables = {M.Concept: concept_rules, M.Relationship: rel_rules, M.ConceptMapping: cmap_rules,
+              M.RelationshipMapping: rmap_rules, M.CodeMap: code_rules, M.Metric: metric_rules,
+              M.MetricVersion: mver_rules, M.Rule: rule_rules, M.RuleVersion: rver_rules, M.RuleCheck: check_rules,
+              M.Action: action_rules, M.Workflow: flow_rules}
+    return [f"{cls.__name__}.{f}" for cls, table in tables.items()
+            for f in cls.model_fields if f not in table and f not in NOT_COMPARED]
 
 
 def _m(d: dict) -> dict:

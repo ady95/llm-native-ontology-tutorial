@@ -10,7 +10,7 @@
 import pytest
 from pydantic import ValidationError
 
-from ontology_core.diff import bump_level, diff
+from ontology_core.diff import bump_level, coverage, diff
 from ontology_core.loader import CORE, load
 from ontology_core.model import Concept, ConceptMapping, Manifest, Ontology, Relationship, RelationshipMapping
 from ontology_core.metric import MetricError, compute
@@ -276,3 +276,15 @@ def test_workflow_change_is_major():
     levels = {lv for lv, key, _ in diff(old, new)}
     assert levels == {"MAJOR"}
 
+
+def test_every_field_is_classified():
+    # 분류표에 없는 필드는 diff가 보지 않는다. 39장에 더한 rename이 빠져 버전을 올리지 않은 변경이 통과했다 (40장)
+    assert coverage() == []
+
+
+def test_source_rename_is_minor():
+    old = load(level=5)
+    m = old.concept_maps["MaintenanceOrder"]
+    new = Ontology(**{**dict(old), "concept_maps": {**old.concept_maps,
+                                                      m.concept: m.model_copy(update={"rename": {"cost_krw": "cost_amount"}})}})
+    assert [lv for lv, _, _ in diff(old, new)] == ["MINOR"]

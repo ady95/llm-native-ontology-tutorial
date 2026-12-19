@@ -1,0 +1,24 @@
+# 질문이 기대는 정의 (40장). 정의가 바뀌면 ontology_core.impact가 이 표로 다시 잴 질문을 고른다.
+# 세트 이름 → 질문 ID 또는 템플릿 이름(bench_v1) → 정의 키(loader의 이름: 'X (지표)', 'R-04 (규칙)', 'X (매핑)', 'X (행동)').
+# 정의 키는 질문에 답하려면 맞아야 하는 것만 적는다. 지표·규칙이 읽는 뷰는 impact가 따로 넓힌다.
+# 문서만으로 답하는 질문(Q-L1-01)은 정의에 기대지 않는다.
+sets:
+  seed_v0:
+    Q-L1-01: []
+    Q-L1-02: [R-04 (규칙)]
+    Q-L2-01: [Equipment (매핑), Asset (매핑), Component (매핑), equipment_current_asset (매핑), asset_has_component (매핑)]
+    Q-L2-02: [Equipment (매핑), Asset (매핑), Line (매핑), equipment_on_line (매핑), equipment_current_asset (매핑)]
+    Q-L3-01: [OfficialDefectRate (지표), FieldDefectRate (지표)]
+    Q-L3-02: [ProductionQuantity (지표)]
+    Q-L4-01: [OfficialDefectRate (지표)]
+    Q-L4-02: [OfficialDefectRate (지표), FieldDefectRate (지표)]
+    Q-L5-01: [OfficialDefectRate (지표), MaintenanceOrder (매핑), order_on_asset (매핑)]
+    Q-L5-02: [R-04 (규칙), R-06 (규칙)]
+    Q-L6-01: [OfficialDefectRate (지표), CreateMaintenanceRequest (행동)]
+    Q-L6-02: [FieldDefectRate (지표), CreateMaintenanceRequest (행동)]
+  bench_v1:
+    production: [ProductionQuantity (지표)]
+    defect_rate: [OfficialDefectRate (지표)]
+    maint_cost: [MaintenanceOrder (매핑), order_on_asset (매핑), equipment_current_asset (매핑), equipment_past_asset (매핑)]
+    approval: [R-04 (규칙), R-06 (규칙)]
+    pm_overdue: [R-09 (규칙), PreventiveMaintenance (매핑)]
