@@ -7,7 +7,7 @@
 - 도서: https://wikidocs.net/book/22567
 - 본문은 원리·설계 판단·실습 결과를 다루고, 이 저장소에는 전체 소스코드를 둡니다.
 
-> 각 장을 공개할 때 해당 코드를 추가하고, Chapter별 태그(`ch22` 등)로 실습 버전을 고정합니다. 공개된 태그: `ch22`, `ch07`, `ch08`(06장 포함), `ch09`, `ch10`, `ch12`, `ch13`, `ch14`, `ch15`, `ch16`, `ch18`, `ch19`, `ch20`, `ch21`, `ch23`, `ch24`, `ch25`, `ch26`, `ch27`, `ch28`, `ch29`, `ch30`, `ch31`, `ch32`, `ch33`, `ch34`, `ch35`, `ch36`, `ch37`, `ch38`, `ch39`. 정의 버전 태그: `mvo-v0.1.0`, `mvo-v0.2.0`, `mvo-v0.3.0`, `mvo-v0.4.0`, `mvo-v0.5.0`.
+> 각 장을 공개할 때 해당 코드를 추가하고, Chapter별 태그(`ch22` 등)로 실습 버전을 고정합니다. 공개된 태그: `ch22`, `ch07`, `ch08`(06장 포함), `ch09`, `ch10`, `ch12`, `ch13`, `ch14`, `ch15`, `ch16`, `ch18`, `ch19`, `ch20`, `ch21`, `ch23`, `ch24`, `ch25`, `ch26`, `ch27`, `ch28`, `ch29`, `ch30`, `ch31`, `ch32`, `ch33`, `ch34`, `ch35`, `ch36`, `ch37`, `ch38`, `ch39`, `ch40`. 정의 버전 태그: `mvo-v0.1.0`, `mvo-v0.2.0`, `mvo-v0.3.0`, `mvo-v0.4.0`, `mvo-v0.5.0`, `mvo-v0.6.0`, `mvo-v0.7.0`(40장에서 35·36장 커밋에 붙임).
 
 ## 무엇을 하는가
 
@@ -36,7 +36,7 @@ common/                   LLM·DB·Agent·도구 공통 모듈
 implementations/          비교 구현 10종 (B0~B9)
 ontology_core/            경량 Ontology Core (개념·관계·매핑·지표·규칙·함수·행동·거버넌스, 29장~)
 benchmark/                평가 질문, 정답, 평가기, 실행기, 결과
-experiments/              연구 과제 5종 실험, 벤치마크·ROI(benchmark_roi, 39장)
+experiments/              연구 과제 5종 실험, 벤치마크·ROI(benchmark_roi, 39장), 운영(ontology_operations, 40장)
 tests/                    회귀 테스트
 docs/                     아키텍처, 실험 보고서, 의사결정 기록
 ```

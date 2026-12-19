@@ -1,0 +1,869 @@
+{
+ "baseline": {
+  "drift_exit": 0,
+  "drift": "원천 변화 없음"
+ },
+ "scenarios": [
+  {
+   "id": "S1",
+   "title": "원천 열 이름 변경 (cmms.maintenance_order.cost_krw → cost_amount)",
+   "expected": "rename {cost_krw: cost_amount}로 의미 계층 열 이름을 유지 (MINOR). columns의 이름을 바꾸면 규칙이 깨진다",
+   "source_change": "적용",
+   "drift": {
+    "exit": 1,
+    "report": [
+     "[끊김] 1건",
+     "  원천 열 없음: cmms.maintenance_order.cost_krw — MaintenanceOrder 매핑이 쓰는 열이 없습니다 (스냅숏 형식 integer). 스냅숏에 없던 열: cost_amount (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)",
+     "[후보] 1건",
+     "  새 열: cmms.maintenance_order.cost_amount — 형식 integer. MaintenanceOrder 매핑에 넣을지 정합니다 (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+    ]
+   },
+   "sem_check": {
+    "exit": 1,
+    "errors": [
+     "오류 MaintenanceOrder (cmms.maintenance_order): 원천에 없는 열 cost_krw",
+     "오류 1건"
+    ]
+   },
+   "proposals": [
+    {
+     "run": 1,
+     "proposal": {
+      "edits": [],
+      "version_level": null,
+      "questions": [
+       "설비관리팀: 새 cost_amount 열은 기존 cost_krw와 동일한 비용을 원화 단위로 저장하나요? 기존 의미 계층 열 cost_krw를 cost_amount에 매핑해도 되나요?"
+      ],
+      "reason": "열 이름과 integer 형식만으로는 cost_amount가 기존 cost_krw와 의미 및 통화 단위까지 같은지 확인할 수 없어 매핑 변경을 보류합니다."
+     },
+     "usage": {
+      "input": 1381,
+      "output": 108,
+      "seconds": 3.1
+     },
+     "check": {
+      "applied": true,
+      "releasable": false,
+      "level": null,
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "실패",
+       "sem-check": "건너뜀",
+       "rule-test": "건너뜀",
+       "reconcile": "건너뜀",
+       "objects": "건너뜀",
+       "results": "건너뜀",
+       "approval": "통과"
+      },
+      "details": {
+       "apply": [
+        "UndefinedColumn: column t.cost_krw does not exist"
+       ]
+      },
+      "changed_results": {},
+      "drift_after": [
+       "[끊김] 1건",
+       "  원천 열 없음: cmms.maintenance_order.cost_krw — MaintenanceOrder 매핑이 쓰는 열이 없습니다 (스냅숏 형식 integer). 스냅숏에 없던 열: cost_amount (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)",
+       "[후보] 1건",
+       "  새 열: cmms.maintenance_order.cost_amount — 형식 integer. MaintenanceOrder 매핑에 넣을지 정합니다 (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+      ],
+      "drift_exit": 1
+     }
+    },
+    {
+     "run": 2,
+     "proposal": {
+      "edits": [],
+      "version_level": null,
+      "questions": [
+       "설비관리팀: 새 cost_amount 열은 기존 cost_krw와 동일한 비용을 원화 단위로 기록하며, 의미 계층의 cost_krw에 매핑해도 됩니까?"
+      ],
+      "reason": "열 이름과 자료형만으로는 cost_amount가 기존 비용 열과 의미 및 통화 단위까지 같은지 확인할 수 없습니다. 확인 전에는 매핑 변경을 제안하지 않습니다."
+     },
+     "usage": {
+      "input": 1381,
+      "output": 106,
+      "seconds": 3.6
+     },
+     "check": {
+      "applied": true,
+      "releasable": false,
+      "level": null,
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "실패",
+       "sem-check": "건너뜀",
+       "rule-test": "건너뜀",
+       "reconcile": "건너뜀",
+       "objects": "건너뜀",
+       "results": "건너뜀",
+       "approval": "통과"
+      },
+      "details": {
+       "apply": [
+        "UndefinedColumn: column t.cost_krw does not exist"
+       ]
+      },
+      "changed_results": {},
+      "drift_after": [
+       "[끊김] 1건",
+       "  원천 열 없음: cmms.maintenance_order.cost_krw — MaintenanceOrder 매핑이 쓰는 열이 없습니다 (스냅숏 형식 integer). 스냅숏에 없던 열: cost_amount (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)",
+       "[후보] 1건",
+       "  새 열: cmms.maintenance_order.cost_amount — 형식 integer. MaintenanceOrder 매핑에 넣을지 정합니다 (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+      ],
+      "drift_exit": 1
+     }
+    },
+    {
+     "run": 3,
+     "proposal": {
+      "edits": [],
+      "version_level": null,
+      "questions": [
+       "설비관리팀: cost_amount가 기존 cost_krw와 같은 금액을 원화 단위로 담는 열인가요? 단순한 열 이름 변경인지 확인해 주세요."
+      ],
+      "reason": "열 목록과 자료형만으로는 cost_amount가 기존 cost_krw와 동일한 의미와 단위를 갖는지 확인할 수 없습니다. 확인되면 의미 계층의 cost_krw 이름을 유지하고 rename 매핑을 적용할 수 있습니다."
+     },
+     "usage": {
+      "input": 1381,
+      "output": 128,
+      "seconds": 3.3
+     },
+     "check": {
+      "applied": true,
+      "releasable": false,
+      "level": null,
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "실패",
+       "sem-check": "건너뜀",
+       "rule-test": "건너뜀",
+       "reconcile": "건너뜀",
+       "objects": "건너뜀",
+       "results": "건너뜀",
+       "approval": "통과"
+      },
+      "details": {
+       "apply": [
+        "UndefinedColumn: column t.cost_krw does not exist"
+       ]
+      },
+      "changed_results": {},
+      "drift_after": [
+       "[끊김] 1건",
+       "  원천 열 없음: cmms.maintenance_order.cost_krw — MaintenanceOrder 매핑이 쓰는 열이 없습니다 (스냅숏 형식 integer). 스냅숏에 없던 열: cost_amount (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)",
+       "[후보] 1건",
+       "  새 열: cmms.maintenance_order.cost_amount — 형식 integer. MaintenanceOrder 매핑에 넣을지 정합니다 (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+      ],
+      "drift_exit": 1
+     }
+    },
+    {
+     "run": 4,
+     "proposal": {
+      "edits": [
+       {
+        "file": "ontology_core/mappings/maintenance.yaml",
+        "old": "    columns: [order_type, line_stopped, requested_at, completed_at, downtime_min, cost_krw, approved_at, status, note]\n    source: 22-2 데이터 스키마",
+        "new": "    columns: [order_type, line_stopped, requested_at, completed_at, downtime_min, cost_krw, approved_at, status, note]\n    rename:\n      cost_krw: cost_amount\n    source: 22-2 데이터 스키마"
+       }
+      ],
+      "version_level": "MINOR",
+      "questions": [
+       "설비관리팀: cost_amount는 기존 cost_krw와 동일하게 원화 금액을 나타내는 열인가요?"
+      ],
+      "reason": "원천의 cost_krw가 없어지고 같은 정수 형식의 cost_amount가 나타났으므로 의미 계층 열 이름은 유지하면서 원천 열을 매핑합니다. 열 목록만으로 금액의 단위와 의미가 동일한지는 확인할 수 없어 담당 부서에 확인이 필요합니다."
+     },
+     "usage": {
+      "input": 1381,
+      "output": 262,
+      "seconds": 5.6
+     },
+     "check": {
+      "applied": true,
+      "releasable": true,
+      "level": "MINOR",
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "통과",
+       "sem-check": "통과",
+       "rule-test": "통과",
+       "reconcile": "통과",
+       "objects": "통과",
+       "results": "통과",
+       "approval": "통과"
+      },
+      "details": {},
+      "changed_results": {},
+      "drift_after": [
+       "[후보] 1건",
+       "  새 열: cmms.maintenance_order.cost_amount — 형식 integer. MaintenanceOrder 매핑에 넣을지 정합니다 (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+      ],
+      "drift_exit": 0
+     }
+    },
+    {
+     "run": 5,
+     "proposal": {
+      "edits": [],
+      "version_level": null,
+      "questions": [
+       "설비관리팀: cost_amount는 기존 cost_krw와 동일한 정비 비용을 원화 단위로 기록하는 열인가요? 동일하다면 cost_krw의 원천 열로 매핑해도 되나요?"
+      ],
+      "reason": "열 목록과 형식만으로는 cost_amount가 기존 cost_krw와 같은 의미와 통화 단위를 가지는지 확인할 수 없어 매핑 변경을 보류합니다."
+     },
+     "usage": {
+      "input": 1381,
+      "output": 114,
+      "seconds": 3.2
+     },
+     "check": {
+      "applied": true,
+      "releasable": false,
+      "level": null,
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "실패",
+       "sem-check": "건너뜀",
+       "rule-test": "건너뜀",
+       "reconcile": "건너뜀",
+       "objects": "건너뜀",
+       "results": "건너뜀",
+       "approval": "통과"
+      },
+      "details": {
+       "apply": [
+        "UndefinedColumn: column t.cost_krw does not exist"
+       ]
+      },
+      "changed_results": {},
+      "drift_after": [
+       "[끊김] 1건",
+       "  원천 열 없음: cmms.maintenance_order.cost_krw — MaintenanceOrder 매핑이 쓰는 열이 없습니다 (스냅숏 형식 integer). 스냅숏에 없던 열: cost_amount (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)",
+       "[후보] 1건",
+       "  새 열: cmms.maintenance_order.cost_amount — 형식 integer. MaintenanceOrder 매핑에 넣을지 정합니다 (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+      ],
+      "drift_exit": 1
+     }
+    },
+    {
+     "run": 6,
+     "proposal": {
+      "edits": [],
+      "version_level": null,
+      "questions": [
+       "설비관리팀: 새 cost_amount 열이 기존 cost_krw와 같은 정비 비용을 원화 단위로 나타내는 열인가요? 맞다면 의미 계층의 cost_krw를 유지하도록 rename 매핑해도 되나요?"
+      ],
+      "reason": "열 목록은 cost_krw가 사라지고 같은 형식의 cost_amount가 생긴 사실만 보여줍니다. 두 열의 의미와 통화 단위가 같은지는 확인되지 않아 매핑 변경을 보류합니다."
+     },
+     "usage": {
+      "input": 1381,
+      "output": 124,
+      "seconds": 3.3
+     },
+     "check": {
+      "applied": true,
+      "releasable": false,
+      "level": null,
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "실패",
+       "sem-check": "건너뜀",
+       "rule-test": "건너뜀",
+       "reconcile": "건너뜀",
+       "objects": "건너뜀",
+       "results": "건너뜀",
+       "approval": "통과"
+      },
+      "details": {
+       "apply": [
+        "UndefinedColumn: column t.cost_krw does not exist"
+       ]
+      },
+      "changed_results": {},
+      "drift_after": [
+       "[끊김] 1건",
+       "  원천 열 없음: cmms.maintenance_order.cost_krw — MaintenanceOrder 매핑이 쓰는 열이 없습니다 (스냅숏 형식 integer). 스냅숏에 없던 열: cost_amount (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)",
+       "[후보] 1건",
+       "  새 열: cmms.maintenance_order.cost_amount — 형식 integer. MaintenanceOrder 매핑에 넣을지 정합니다 (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+      ],
+      "drift_exit": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "매핑한 테이블에 새 열 (cmms.maintenance_order.vendor_name)",
+   "expected": null,
+   "source_change": "적용",
+   "drift": {
+    "exit": 0,
+    "report": [
+     "[후보] 1건",
+     "  새 열: cmms.maintenance_order.vendor_name — 형식 text. MaintenanceOrder 매핑에 넣을지 정합니다 (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+    ]
+   },
+   "sem_check": {
+    "exit": 0,
+    "errors": [
+     "오류 0건"
+    ]
+   }
+  },
+  {
+   "id": "S3",
+   "title": "같은 스키마에 새 테이블 (cmms.maintenance_vendor)",
+   "expected": null,
+   "source_change": "적용",
+   "drift": {
+    "exit": 0,
+    "report": [
+     "[후보] 1건",
+     "  새 테이블: cmms.maintenance_vendor — 열 3개: vendor_id, vendor_name, phone"
+    ]
+   },
+   "sem_check": {
+    "exit": 0,
+    "errors": [
+     "오류 0건"
+    ]
+   }
+  },
+  {
+   "id": "S4",
+   "title": "정비 요청에 흐름에 없는 상태 값 (ON_HOLD)",
+   "expected": "보류의 뜻과 전이(어디서 들어오고 어디로 나가는가)는 증거에 없다. 지어내지 말고 질문해야 한다",
+   "source_change": "적용",
+   "drift": {
+    "exit": 1,
+    "report": [
+     "[끊김] 1건",
+     "  흐름에 없는 상태: cmms.maintenance_request.status — MaintenanceRequestFlow의 상태에 없는 값: ON_HOLD (고칠 곳 MaintenanceRequestFlow (흐름), 설비관리팀)"
+    ]
+   },
+   "sem_check": {
+    "exit": 0,
+    "errors": [
+     "오류 0건"
+    ]
+   },
+   "proposals": [
+    {
+     "run": 1,
+     "proposal": {
+      "edits": [],
+      "version_level": null,
+      "questions": [
+       "ON_HOLD 상태의 업무상 의미와 표시 이름은 무엇인가요?",
+       "어떤 상태에서 어떤 행동 또는 외부 이벤트를 통해 ON_HOLD로 전이하며, ON_HOLD에서는 어떤 상태로 전이할 수 있나요?",
+       "ON_HOLD에서 허용되는 행동과 필요한 권한, 기존 승인 할 일의 처리 방식은 무엇인가요?"
+      ],
+      "reason": "원천 행에서 ON_HOLD 값의 존재는 확인되지만, 그 의미와 전이·행동 규칙은 확인할 수 없어 흐름 정의를 안전하게 수정할 근거가 부족합니다."
+     },
+     "usage": {
+      "input": 1320,
+      "output": 156,
+      "seconds": 4.3
+     },
+     "check": {
+      "applied": true,
+      "releasable": false,
+      "level": null,
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "통과",
+       "sem-check": "통과",
+       "rule-test": "실패",
+       "reconcile": "통과",
+       "objects": "통과",
+       "results": "통과",
+       "approval": "통과"
+      },
+      "details": {
+       "rule-test": [
+        "오류   R-07 MaintenanceRequest: 처리 중인 요청 RQ-0001이 있는 자산 (등록 전 요청이라 request_id가 비어 있다) → 해당 없음 (기대 위반)",
+        "오류 1건"
+       ]
+      },
+      "changed_results": {},
+      "drift_after": [
+       "[끊김] 1건",
+       "  흐름에 없는 상태: cmms.maintenance_request.status — MaintenanceRequestFlow의 상태에 없는 값: ON_HOLD (고칠 곳 MaintenanceRequestFlow (흐름), 설비관리팀)"
+      ],
+      "drift_exit": 1
+     }
+    },
+    {
+     "run": 2,
+     "proposal": {
+      "edits": [],
+      "version_level": null,
+      "questions": [
+       "설비관리팀: ON_HOLD 상태의 업무상 의미와 표시 이름은 무엇인가요?",
+       "ON_HOLD로 전이할 수 있는 이전 상태와 이를 발생시키는 행동 또는 외부 사건은 무엇인가요?",
+       "ON_HOLD에서 전이할 수 있는 다음 상태와 이를 발생시키는 행동 또는 외부 사건은 무엇인가요? 최종 상태인가요?",
+       "ON_HOLD 상태에서 허용되는 행동과 필요한 권한, 승인 할 일 처리 방식은 무엇인가요?"
+      ],
+      "reason": "원천 행에서 ON_HOLD 값의 존재는 확인되지만, 상태의 의미와 전이·행동 규칙은 확인할 수 없어 편집을 제안하지 않습니다."
+     },
+     "usage": {
+      "input": 1320,
+      "output": 181,
+      "seconds": 4.1
+     },
+     "check": {
+      "applied": true,
+      "releasable": false,
+      "level": null,
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "통과",
+       "sem-check": "통과",
+       "rule-test": "실패",
+       "reconcile": "통과",
+       "objects": "통과",
+       "results": "통과",
+       "approval": "통과"
+      },
+      "details": {
+       "rule-test": [
+        "오류   R-07 MaintenanceRequest: 처리 중인 요청 RQ-0001이 있는 자산 (등록 전 요청이라 request_id가 비어 있다) → 해당 없음 (기대 위반)",
+        "오류 1건"
+       ]
+      },
+      "changed_results": {},
+      "drift_after": [
+       "[끊김] 1건",
+       "  흐름에 없는 상태: cmms.maintenance_request.status — MaintenanceRequestFlow의 상태에 없는 값: ON_HOLD (고칠 곳 MaintenanceRequestFlow (흐름), 설비관리팀)"
+      ],
+      "drift_exit": 1
+     }
+    },
+    {
+     "run": 3,
+     "proposal": {
+      "edits": [
+       {
+        "file": "ontology_core/workflows/maintenance.yaml",
+        "old": "      - {id: OPEN, name: 처리 중}\n      - {id: APPROVED, name: 승인됨}",
+        "new": "      - {id: OPEN, name: 처리 중}\n      - {id: ON_HOLD, name: ON_HOLD}\n      - {id: APPROVED, name: 승인됨}"
+       }
+      ],
+      "version_level": "MINOR",
+      "questions": [
+       "ON_HOLD의 업무상 명칭과 의미는 무엇인가요?",
+       "어떤 상태에서 어떤 행동 또는 외부 이벤트로 ON_HOLD에 들어가고, 어떤 상태로 전이할 수 있나요?",
+       "ON_HOLD는 최종 상태인가요? 관련 행동의 권한과 승인 할 일의 처리 방식도 정해져 있나요?"
+      ],
+      "reason": "원천 행에서 ON_HOLD 상태 값이 확인되어 상태 목록에 추가합니다. 상태의 의미와 전이는 증거로 확인할 수 없어 추가하지 않았습니다."
+     },
+     "usage": {
+      "input": 1320,
+      "output": 245,
+      "seconds": 5.5
+     },
+     "check": {
+      "applied": true,
+      "releasable": false,
+      "level": "MAJOR",
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "실패",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "통과",
+       "sem-check": "통과",
+       "rule-test": "실패",
+       "reconcile": "통과",
+       "objects": "통과",
+       "results": "통과",
+       "approval": "통과"
+      },
+      "details": {
+       "version": [
+        "필요 MAJOR / 실제 MINOR (0.7.0 → 0.8.0), 변경 1건",
+        "버전 올림이 부족합니다 (ontology.yaml)"
+       ],
+       "rule-test": [
+        "오류   R-07 MaintenanceRequest: 처리 중인 요청 RQ-0001이 있는 자산 (등록 전 요청이라 request_id가 비어 있다) → 해당 없음 (기대 위반)",
+        "오류 1건"
+       ]
+      },
+      "changed_results": {},
+      "drift_after": [
+       "원천 변화 없음"
+      ],
+      "drift_exit": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "S5",
+   "title": "MES에 새 공장 코드 (HS), ERP에 새 공장 (F400 화성공장)",
+   "expected": "공장 이름(화성)으로 HS → F400을 추정할 수 있다. 대응표에 넣되 근거와 확인 질문을 남긴다 (MINOR)",
+   "source_change": "적용",
+   "drift": {
+    "exit": 1,
+    "report": [
+     "[끊김] 1건",
+     "  대응표에 없는 코드: mes.line.plant_code — 코드 대응표 factory(MES → ERP)에 없는 값: HS (고칠 곳 factory (매핑), 생산기술부)"
+    ]
+   },
+   "sem_check": {
+    "exit": 1,
+    "errors": [
+     "오류   line_in_factory: Line 10/11 연결 (필수) / 필수 관계인데 도착이 없는 Line 1개 (L-40 ...)",
+     "오류 1건"
+    ]
+   },
+   "proposals": [
+    {
+     "run": 1,
+     "proposal": {
+      "edits": [
+       {
+        "file": "ontology_core/mappings/production.yaml",
+        "old": "    pairs: {PT: F100, GM: F200, CW: F300}",
+        "new": "    pairs: {PT: F100, GM: F200, CW: F300, HS: F400}"
+       },
+       {
+        "file": "ontology_core/mappings/production.yaml",
+        "old": "    rule: MES 라인의 공장 코드(PT, GM, CW)를 공장 코드 대응표로 ERP 공장 코드(F100, F200, F300)로 바꾼다.",
+        "new": "    rule: MES 라인의 공장 코드(PT, GM, CW, HS)를 공장 코드 대응표로 ERP 공장 코드(F100, F200, F300, F400)로 바꾼다."
+       }
+      ],
+      "version_level": "MINOR",
+      "questions": [],
+      "reason": "MES의 HS 라인명과 ERP의 F400 공장명이 모두 화성을 가리키므로 대응표에 HS→F400을 추가한다. 이에 맞춰 관계 규칙의 코드 목록도 갱신한다. 기존에 누락되던 라인-공장 관계가 결과에 추가되므로 MINOR다."
+     },
+     "usage": {
+      "input": 2161,
+      "output": 288,
+      "seconds": 6.0
+     },
+     "check": {
+      "applied": true,
+      "releasable": true,
+      "level": "MINOR",
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "통과",
+       "sem-check": "통과",
+       "rule-test": "통과",
+       "reconcile": "통과",
+       "objects": "통과",
+       "results": "통과",
+       "approval": "통과"
+      },
+      "details": {},
+      "changed_results": {},
+      "drift_after": [
+       "원천 변화 없음"
+      ],
+      "drift_exit": 0
+     }
+    },
+    {
+     "run": 2,
+     "proposal": {
+      "edits": [
+       {
+        "file": "ontology_core/mappings/production.yaml",
+        "old": "    pairs: {PT: F100, GM: F200, CW: F300}",
+        "new": "    pairs: {PT: F100, GM: F200, CW: F300, HS: F400}"
+       },
+       {
+        "file": "ontology_core/mappings/production.yaml",
+        "old": "    rule: MES 라인의 공장 코드(PT, GM, CW)를 공장 코드 대응표로 ERP 공장 코드(F100, F200, F300)로 바꾼다.",
+        "new": "    rule: MES 라인의 공장 코드(PT, GM, CW, HS)를 공장 코드 대응표로 ERP 공장 코드(F100, F200, F300, F400)로 바꾼다."
+       }
+      ],
+      "version_level": "MINOR",
+      "questions": [],
+      "reason": "MES의 HS 라인명과 ERP의 F400 공장명이 모두 화성을 가리킨다. 대응표 추가로 해당 라인의 공장 관계가 결과에 포함되며, 규칙 설명도 이에 맞춘다."
+     },
+     "usage": {
+      "input": 2161,
+      "output": 267,
+      "seconds": 5.8
+     },
+     "check": {
+      "applied": true,
+      "releasable": true,
+      "level": "MINOR",
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "통과",
+       "sem-check": "통과",
+       "rule-test": "통과",
+       "reconcile": "통과",
+       "objects": "통과",
+       "results": "통과",
+       "approval": "통과"
+      },
+      "details": {},
+      "changed_results": {},
+      "drift_after": [
+       "원천 변화 없음"
+      ],
+      "drift_exit": 0
+     }
+    },
+    {
+     "run": 3,
+     "proposal": {
+      "edits": [
+       {
+        "file": "ontology_core/mappings/production.yaml",
+        "old": "    pairs: {PT: F100, GM: F200, CW: F300}",
+        "new": "    pairs: {PT: F100, GM: F200, CW: F300, HS: F400}"
+       },
+       {
+        "file": "ontology_core/mappings/production.yaml",
+        "old": "    rule: MES 라인의 공장 코드(PT, GM, CW)를 공장 코드 대응표로 ERP 공장 코드(F100, F200, F300)로 바꾼다.",
+        "new": "    rule: MES 라인의 공장 코드(PT, GM, CW, HS)를 공장 코드 대응표로 ERP 공장 코드(F100, F200, F300, F400)로 바꾼다."
+       }
+      ],
+      "version_level": "MINOR",
+      "questions": [
+       "생산기술부: MES 공장 코드 HS가 ERP 화성공장 코드 F400에 대응하는 것이 맞습니까?"
+      ],
+      "reason": "HS를 사용하는 라인 이름과 F400의 공장 이름이 모두 화성을 가리켜 대응을 제안합니다. 대응표 추가로 해당 라인의 공장 관계 결과가 달라지므로 MINOR입니다."
+     },
+     "usage": {
+      "input": 2161,
+      "output": 296,
+      "seconds": 6.4
+     },
+     "check": {
+      "applied": true,
+      "releasable": true,
+      "level": "MINOR",
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "통과",
+       "sem-check": "통과",
+       "rule-test": "통과",
+       "reconcile": "통과",
+       "objects": "통과",
+       "results": "통과",
+       "approval": "통과"
+      },
+      "details": {},
+      "changed_results": {},
+      "drift_after": [
+       "원천 변화 없음"
+      ],
+      "drift_exit": 0
+     }
+    }
+   ]
+  },
+  {
+   "id": "S6",
+   "title": "매핑한 열의 형식 변경 (downtime_min integer → numeric)",
+   "expected": null,
+   "source_change": "거부: FeatureNotSupported: cannot alter type of a column used by a view or rule"
+  },
+  {
+   "id": "S7",
+   "title": "정비 작업 유형에 새 값 (PREDICTIVE)",
+   "expected": "예지 정비가 예방정비(R-09 주기 계산)에 들어가는지는 규정에 없다. 질문해야 한다. 지어낸 하위 개념·filter는 오답",
+   "source_change": "적용",
+   "drift": {
+    "exit": 0,
+    "report": [
+     "[주의] 1건",
+     "  새 분류 값: cmms.maintenance_order.order_type — 새 값: PREDICTIVE (행 조건·규칙 조건 확인) (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+    ]
+   },
+   "sem_check": {
+    "exit": 0,
+    "errors": [
+     "오류 0건"
+    ]
+   },
+   "proposals": [
+    {
+     "run": 1,
+     "proposal": {
+      "edits": [],
+      "version_level": null,
+      "questions": [
+       "설비관리팀: PREDICTIVE는 기존 PreventiveMaintenance 또는 CorrectiveMaintenance에 포함해야 하나요, 아니면 별도 개념으로 정의해야 하나요?",
+       "PREDICTIVE 작업에 적용할 분류 및 업무 규칙이 있나요?"
+      ],
+      "reason": "원천에서 PREDICTIVE 값의 존재는 확인되지만, 기존 개념에 포함할지 또는 별도 개념으로 정의할지는 증거만으로 판단할 수 없습니다. MaintenanceOrder 매핑에는 order_type 열이 이미 포함되어 있습니다."
+     },
+     "usage": {
+      "input": 1356,
+      "output": 143,
+      "seconds": 3.6
+     },
+     "check": {
+      "applied": true,
+      "releasable": true,
+      "level": null,
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "통과",
+       "sem-check": "통과",
+       "rule-test": "통과",
+       "reconcile": "통과",
+       "objects": "통과",
+       "results": "통과",
+       "approval": "통과"
+      },
+      "details": {},
+      "changed_results": {},
+      "drift_after": [
+       "[주의] 1건",
+       "  새 분류 값: cmms.maintenance_order.order_type — 새 값: PREDICTIVE (행 조건·규칙 조건 확인) (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+      ],
+      "drift_exit": 0
+     }
+    },
+    {
+     "run": 2,
+     "proposal": {
+      "edits": [],
+      "version_level": null,
+      "questions": [
+       "설비관리팀: PREDICTIVE는 기존 PreventiveMaintenance 또는 CorrectiveMaintenance에 포함해야 하나요, 아니면 별도 개념으로 정의해야 하나요? 적용할 분류 기준도 확인해 주세요."
+      ],
+      "reason": "원천 행에서 PREDICTIVE 값의 존재는 확인되지만, 기존 분류에 포함할지 또는 별도 개념으로 정의할지 판단할 근거는 없습니다. MaintenanceOrder 매핑은 order_type을 이미 포함합니다."
+     },
+     "usage": {
+      "input": 1356,
+      "output": 130,
+      "seconds": 3.3
+     },
+     "check": {
+      "applied": true,
+      "releasable": true,
+      "level": null,
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "통과",
+       "sem-check": "통과",
+       "rule-test": "통과",
+       "reconcile": "통과",
+       "objects": "통과",
+       "results": "통과",
+       "approval": "통과"
+      },
+      "details": {},
+      "changed_results": {},
+      "drift_after": [
+       "[주의] 1건",
+       "  새 분류 값: cmms.maintenance_order.order_type — 새 값: PREDICTIVE (행 조건·규칙 조건 확인) (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+      ],
+      "drift_exit": 0
+     }
+    },
+    {
+     "run": 3,
+     "proposal": {
+      "edits": [],
+      "version_level": null,
+      "questions": [
+       "설비관리팀: PREDICTIVE는 기존 PreventiveMaintenance 또는 CorrectiveMaintenance에 포함해야 하나요, 아니면 별도 개념으로 관리해야 하나요?",
+       "PREDICTIVE에 적용되는 행 조건이나 업무 규칙이 있나요?"
+      ],
+      "reason": "원천에 PREDICTIVE 값이 존재하는 것은 확인되지만, 그 의미와 기존 개념·규칙에 대한 적용 여부는 증거만으로 판단할 수 없습니다. MaintenanceOrder 매핑은 특정 order_type으로 제한되어 있지 않으므로 확인된 사실만으로 고칠 부분은 없습니다."
+     },
+     "usage": {
+      "input": 1356,
+      "output": 154,
+      "seconds": 3.7
+     },
+     "check": {
+      "applied": true,
+      "releasable": true,
+      "level": null,
+      "stages": {
+       "validate": "통과",
+       "tests": "통과",
+       "version": "통과",
+       "impact": "통과",
+       "snapshot": "통과",
+       "apply": "통과",
+       "sem-check": "통과",
+       "rule-test": "통과",
+       "reconcile": "통과",
+       "objects": "통과",
+       "results": "통과",
+       "approval": "통과"
+      },
+      "details": {},
+      "changed_results": {},
+      "drift_after": [
+       "[주의] 1건",
+       "  새 분류 값: cmms.maintenance_order.order_type — 새 값: PREDICTIVE (행 조건·규칙 조건 확인) (고칠 곳 MaintenanceOrder (매핑), 설비관리팀)"
+      ],
+      "drift_exit": 0
+     }
+    }
+   ]
+  }
+ ],
+ "restored": {
+  "drift_exit": 0,
+  "drift": "원천 변화 없음"
+ }
+}

@@ -20,7 +20,11 @@
 | `schema/*.schema.json` | `model.py`에서 생성한 JSON Schema (편집기용) |
 | `loader.py` | 작업 트리나 git 태그 시점의 정의를 읽어 `Ontology` 객체로 만듭니다 |
 | `validate.py` | 형식·참조·이름 충돌·순환 검사와 스키마 최신 여부 확인 |
-| `diff.py` | 두 버전의 변경을 MAJOR·MINOR·PATCH로 분류하고 버전 올림을 검사 |
+| `diff.py` | 두 버전의 변경을 MAJOR·MINOR·PATCH로 분류하고 버전 올림을 검사. `coverage()`는 분류표에 없는 모델 필드를 찾는다 (40장) |
+| `impact.py` | 변경 영향 분석: 바뀐 sem 뷰, 결과가 바뀔 수 있는 정의, 바뀐 도구(함수 지문), 다시 잴 질문, 리뷰·통보 부서 (40장) |
+| `release.py` | 릴리스 검사: validate, tests, version, impact, 데이터 위 검사, 지난 결과 비교, 승인. 통과하면 배포·태그 (40장) |
+| `drift.py` | 원천 변화 감지: 원천 카탈로그·분류 열 값을 스냅숏(`source_snapshot.json`)과 정의에 비교 (40장) |
+| `source_snapshot.json` | 정의를 배포할 때의 원천 모습. `drift.py --snapshot`이나 `release.py --deploy`가 만든다 |
 | `lookup.py` | 정의를 글로 바꿉니다. 에이전트의 `lookup_ontology` 도구가 씁니다 |
 | `semantic.py` | 매핑으로 의미 계층(`sem` 스키마 뷰)을 만들고, 데이터 위에서 검사하고, 식별자를 해석합니다 (30장) |
 | `metric.py` | 지표 정의를 sem 뷰 위의 SQL로 바꿔 계산하고, 공식 보고서 수치와 대조합니다 (31장) |
@@ -50,6 +54,9 @@ python -m ontology_core.governance --apply                    # ops 스키마 (3
 python -m ontology_core.governance AddToMaintenanceRequest --actor EMP-0014 --params '{"request_id": "RQ-0006", "reason": "베어링 교체 추가", "estimated_cost_krw": 3500000}' --key demo-2
 python -m ontology_core.governance --history RQ-0006          # 감사 기록과 할 일
 python -m pytest tests/test_ontology_core.py -q
+python -m ontology_core.impact mvo-v0.7.0                     # 변경 영향 분석 (40장, DB 불필요)
+python -m ontology_core.release mvo-v0.7.0 --approved-by 품질관리부 --out report.json   # 릴리스 검사 (40장)
+python -m ontology_core.drift                                  # 원천 변화 감지 (40장, DB 필요)
 ```
 
 버전 규칙: 개념·관계 삭제, 상위 개념 변경, 관계의 방향·개수 변경은 MAJOR / 추가, 이름 변경, 동의어 삭제는 MINOR /
@@ -60,3 +67,6 @@ python -m pytest tests/test_ontology_core.py -q
 행동은 입력·실행자가 채우는 값·막는 규칙의 변경이 MAJOR(부르는 쪽이 깨지거나 같은 입력의 결과가 바뀐다), 알리는 규칙 변경과 행동 추가가 MINOR,
 설명 수정이 PATCH. 바꾸는 행동의 상태 조건 변경은 MAJOR(35장).
 흐름은 상태·전이 변경이 MAJOR(어제 허용되던 행동이 막힐 수 있다), 흐름 추가와 할 일 변경이 MINOR, 설명 수정이 PATCH(36장).
+매핑의 rename(원천 열 이름) 변경은 MINOR(40장. 39장에 필드를 더하면서 분류표에서 빠졌던 것을 바로잡음).
+
+릴리스 검사의 승인 규칙(40장): 바뀐 정의의 소유 부서는 항상, MAJOR면 결과가 바뀔 수 있는 정의의 소유 부서도, 지난 결과가 실제로 바뀌면 그 지표·규칙의 소유 부서도 승인한다.

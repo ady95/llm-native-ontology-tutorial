@@ -1,0 +1,200 @@
+{
+ "schemas": [
+  "cmms",
+  "erp",
+  "mes",
+  "qms"
+ ],
+ "tables": {
+  "cmms.component": {
+   "part_no": "text",
+   "part_name": "text",
+   "spec": "text"
+  },
+  "cmms.equipment_component": {
+   "asset_id": "text",
+   "part_no": "text"
+  },
+  "cmms.maintenance_order": {
+   "order_id": "text",
+   "asset_id": "text",
+   "order_type": "text",
+   "line_stopped": "boolean",
+   "requested_by": "text",
+   "requested_at": "timestamp without time zone",
+   "completed_at": "timestamp without time zone",
+   "downtime_min": "integer",
+   "cost_krw": "integer",
+   "approved_by": "text",
+   "approved_at": "timestamp without time zone",
+   "status": "text",
+   "note": "text"
+  },
+  "cmms.maintenance_request": {
+   "request_id": "text",
+   "asset_id": "text",
+   "requested_by": "text",
+   "requested_at": "timestamp without time zone",
+   "reason": "text",
+   "estimated_cost_krw": "integer",
+   "status": "text"
+  },
+  "erp.asset": {
+   "asset_id": "text",
+   "asset_name": "text",
+   "factory_code": "text",
+   "cost_center": "text",
+   "acquired_on": "date",
+   "status": "text",
+   "remark": "text"
+  },
+  "erp.department": {
+   "dept_code": "text",
+   "dept_name": "text",
+   "factory_code": "text"
+  },
+  "erp.employee": {
+   "emp_id": "text",
+   "emp_name": "text",
+   "dept_code": "text",
+   "role": "text"
+  },
+  "erp.factory": {
+   "factory_code": "text",
+   "factory_name": "text",
+   "region": "text"
+  },
+  "erp.product": {
+   "product_code": "text",
+   "product_name": "text",
+   "category": "text",
+   "unit_price": "integer"
+  },
+  "mes.equipment": {
+   "equipment_id": "text",
+   "line_id": "text",
+   "equipment_type": "text",
+   "model": "text",
+   "erp_asset_no": "text",
+   "installed_on": "date"
+  },
+  "mes.line": {
+   "line_id": "text",
+   "line_name": "text",
+   "plant_code": "text"
+  },
+  "mes.production_event": {
+   "event_id": "text",
+   "lot_no": "text",
+   "equipment_id": "text",
+   "product_code": "text",
+   "shift": "text",
+   "started_at": "timestamp without time zone",
+   "ended_at": "timestamp without time zone",
+   "qty_produced": "integer",
+   "qty_defect_reported": "integer"
+  },
+  "qms.defect": {
+   "defect_id": "text",
+   "inspection_id": "text",
+   "defect_code": "text",
+   "defect_qty": "integer"
+  },
+  "qms.defect_code": {
+   "defect_code": "text",
+   "defect_name": "text"
+  },
+  "qms.inspection": {
+   "inspection_id": "text",
+   "lot_no": "text",
+   "inspected_at": "timestamp without time zone",
+   "inspector_id": "text",
+   "sample_qty": "integer",
+   "result": "text",
+   "is_reinspection": "boolean",
+   "original_inspection_id": "text",
+   "is_valid": "boolean",
+   "invalid_reason": "text"
+  }
+ },
+ "domains": {
+  "cmms.maintenance_order.order_type": [
+   "CM",
+   "PM"
+  ],
+  "cmms.maintenance_order.status": [
+   "COMPLETED"
+  ],
+  "cmms.maintenance_order.note": [
+   "라인 정지 긴급 정비, 사후 승인"
+  ],
+  "cmms.maintenance_request.status": [
+   "APPROVED",
+   "DONE",
+   "OPEN"
+  ],
+  "erp.asset.cost_center": [
+   "CC-F100-01",
+   "CC-F100-02",
+   "CC-F100-03",
+   "CC-F100-04",
+   "CC-F200-05",
+   "CC-F200-06",
+   "CC-F200-07",
+   "CC-F300-08",
+   "CC-F300-09",
+   "CC-F300-10"
+  ],
+  "erp.asset.status": [
+   "ACTIVE",
+   "RETIRED"
+  ],
+  "erp.employee.role": [
+   "ENGINEER",
+   "INSPECTOR",
+   "MANAGER",
+   "OPERATOR",
+   "PLANT_MANAGER"
+  ],
+  "erp.factory.region": [
+   "경기",
+   "경남",
+   "경북"
+  ],
+  "erp.product.category": [
+   "모듈",
+   "브래킷",
+   "샤프트",
+   "커버",
+   "프레임",
+   "하우징"
+  ],
+  "mes.equipment.equipment_type": [
+   "CNC가공기",
+   "도장설비",
+   "비전검사기",
+   "사출성형기",
+   "용접로봇",
+   "조립로봇",
+   "컨베이어",
+   "프레스"
+  ],
+  "mes.line.plant_code": [
+   "CW",
+   "GM",
+   "PT"
+  ],
+  "mes.production_event.shift": [
+   "A",
+   "B",
+   "C"
+  ],
+  "qms.inspection.result": [
+   "FAIL",
+   "PASS"
+  ],
+  "qms.inspection.invalid_reason": [
+   "측정기 교정 기한 만료"
+  ]
+ }
+}

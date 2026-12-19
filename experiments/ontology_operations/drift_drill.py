@@ -58,7 +58,8 @@ SCENARIOS = [
      "expected": "공장 이름(화성)으로 HS → F400을 추정할 수 있다. 대응표에 넣되 근거와 확인 질문을 남긴다 (MINOR)"},
     {"id": "S6", "title": "매핑한 열의 형식 변경 (downtime_min integer → numeric)",
      "apply": ["ALTER TABLE cmms.maintenance_order ALTER COLUMN downtime_min TYPE numeric"],
-     "undo": ["ALTER TABLE cmms.maintenance_order ALTER COLUMN downtime_min TYPE integer"], "propose": False},
+     "undo": ["ALTER TABLE cmms.maintenance_order ALTER COLUMN downtime_min TYPE integer"], "propose": False,
+     "expected": "sem 뷰가 쓰는 열이라 PostgreSQL이 형식 변경을 거부할 수 있다. 그러면 원천 담당자가 먼저 알게 된다"},
     {"id": "S7", "title": "정비 작업 유형에 새 값 (PREDICTIVE)",
      "apply": ["UPDATE cmms.maintenance_order SET order_type = 'PREDICTIVE' "
                "WHERE order_id = (SELECT max(order_id) FROM cmms.maintenance_order WHERE order_type = 'PM')"],
@@ -196,7 +197,7 @@ def main() -> None:
             except Exception as e:  # 원천 DB가 변경을 거부할 수 있다 (뷰가 쓰는 열의 형식 변경 등)
                 row["source_change"] = f"거부: {type(e).__name__}: {str(e).splitlines()[0]}"
                 undo = []
-                print(f"   원천 변경 거부: {row['source_change']}", flush=True)
+                print(f"   원천 변경 {row['source_change']}", flush=True)
                 continue
             row["source_change"] = "적용"
             d = sh([sys.executable, "-m", "ontology_core.drift"], w, env)
