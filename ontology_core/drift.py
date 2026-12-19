@@ -12,7 +12,8 @@ semantic --check(30장, 39장 원천 열)는 정의가 가리키는 곳만 본�
     주의   매핑한 열의 형식이 바뀜, 매핑한 테이블의 분류 열에 새 값 (행 조건·규칙 조건이 놓칠 수 있다)
     후보   매핑한 테이블의 새 열, 같은 스키마의 새 테이블 (정의에 넣을지 사람이 정한다)
 
-분류 열: 글자 열 중 서로 다른 값이 12개 이하인 열(키·이름 열 제외). 값 목록을 스냅숏에 남긴다.
+분류 열: 글자 열 중 서로 다른 값이 12개 이하이고 값이 짧은(20자 이하) 열. 키·이름·다른 개념을 가리키는 열과
+*_id, *_no, *_name, *_by 열은 뺀다. 값 목록을 스냅숏에 남긴다.
 코드 열: 스냅숏의 값이 모두 어떤 코드 대응표의 원래 코드인 분류 열. 새 값은 그 대응표에 없는 코드다.
 LLM은 쓰지 않는다. 고칠 정의를 제안하는 일은 이 결과를 받아 따로 한다(experiments/ontology_operations/drift_drill.py).
 """
@@ -29,6 +30,7 @@ from ontology_core.model import Ontology
 
 SNAPSHOT = CORE / "source_snapshot.json"
 MAX_DOMAIN = 12
+MAX_CODE = 20
 SEVERITY = {"끊김": 3, "주의": 2, "후보": 1}
 
 
@@ -51,6 +53,10 @@ def catalog(onto: Ontology) -> dict:
     from common.database.db import connect
     schemas = source_schemas(onto)
     keys = {m.table: {m.key, m.label} for m in onto.concept_maps.values() if m.table}
+    for rid, rm in onto.relationship_maps.items():   # 다른 개념을 가리키는 열은 분류 열이 아니다 (끊긴 참조는 semantic --check가 본다)
+        src = onto.concept_maps.get(onto.relationships[rid].source)
+        if rm.fk and src and src.table:
+            keys.setdefault(src.table, set()).add(rm.fk)
     tables: dict[str, dict[str, str]] = {}
     domains: dict[str, list[str]] = {}
     with connect() as conn, conn.cursor() as cur:
@@ -60,11 +66,11 @@ def catalog(onto: Ontology) -> dict:
             tables.setdefault(f"{s}.{t}", {})[c] = typ
         for tname, cols in tables.items():
             for c, typ in cols.items():
-                if typ != "text" or c in keys.get(tname, set()) or c.endswith(("_id", "_no", "_name")):
+                if typ != "text" or c in keys.get(tname, set()) or c.endswith(("_id", "_no", "_name", "_by")):
                     continue
                 cur.execute(f'SELECT DISTINCT "{c}" FROM {tname} WHERE "{c}" IS NOT NULL LIMIT {MAX_DOMAIN + 1}')
                 vals = sorted(str(v) for (v,) in cur.fetchall())
-                if 0 < len(vals) <= MAX_DOMAIN:
+                if 0 < len(vals) <= MAX_DOMAIN and max(map(len, vals)) <= MAX_CODE:  # 긴 글(비고, 사유)은 뺀다
                     domains[f"{tname}.{c}"] = vals
     return {"schemas": schemas, "tables": tables, "domains": domains}
 
@@ -117,8 +123,8 @@ def compare(onto: Ontology, snap: dict, now: dict) -> list[Drift]:
     # 3. 분류 열의 새 값: 흐름 상태(끊김), 코드 대응표(끊김), 그 밖(주의)
     states = {}
     for wid, w in onto.workflows.items():
-        m = onto.concept_maps.get(onto.base_table(w.concept).concept)
-        if m and m.table:
+        m = onto.base_table(w.concept)
+        if m:
             states[f"{m.table}.{m.source_column(w.state)}"] = (wid, {s.id for s in w.states})
     for col, vals in now["domains"].items():
         before = set(snap["domains"].get(col, []))

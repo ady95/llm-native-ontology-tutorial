@@ -1,0 +1,142 @@
+[
+ {
+  "from": "mvo-v0.1.0",
+  "to": "mvo-v0.2.0",
+  "chapter": "29장 관계",
+  "bump": "MINOR",
+  "need": "MINOR",
+  "changes": 24,
+  "levels": {
+   "MINOR": 24
+  },
+  "added": 24,
+  "removed": 0,
+  "views": 0,
+  "definitions": 24,
+  "downstream": 0,
+  "tools": 7,
+  "questions": 0,
+  "reviewers": [
+   "생산기술부",
+   "설비관리팀",
+   "품질관리부"
+  ],
+  "notified": []
+ },
+ {
+  "from": "mvo-v0.2.0",
+  "to": "mvo-v0.3.0",
+  "chapter": "30장 매핑",
+  "bump": "MINOR",
+  "need": "MINOR",
+  "changes": 48,
+  "levels": {
+   "MINOR": 48
+  },
+  "added": 48,
+  "removed": 0,
+  "views": 26,
+  "definitions": 48,
+  "downstream": 0,
+  "tools": 8,
+  "questions": 19,
+  "reviewers": [
+   "생산기술부",
+   "설비관리팀",
+   "품질관리부"
+  ],
+  "notified": []
+ },
+ {
+  "from": "mvo-v0.3.0",
+  "to": "mvo-v0.4.0",
+  "chapter": "31장 지표·규칙",
+  "bump": "MINOR",
+  "need": "MINOR",
+  "changes": 28,
+  "levels": {
+   "MINOR": 28
+  },
+  "added": 28,
+  "removed": 0,
+  "views": 0,
+  "definitions": 9,
+  "downstream": 0,
+  "tools": 3,
+  "questions": 40,
+  "reviewers": [
+   "생산기술부",
+   "설비관리팀",
+   "품질관리부"
+  ],
+  "notified": []
+ },
+ {
+  "from": "mvo-v0.4.0",
+  "to": "mvo-v0.5.0",
+  "chapter": "32장 행동",
+  "bump": "MINOR",
+  "need": "MINOR",
+  "changes": 1,
+  "levels": {
+   "MINOR": 1
+  },
+  "added": 1,
+  "removed": 0,
+  "views": 0,
+  "definitions": 1,
+  "downstream": 0,
+  "tools": 2,
+  "questions": 2,
+  "reviewers": [
+   "설비관리팀"
+  ],
+  "notified": []
+ },
+ {
+  "from": "mvo-v0.5.0",
+  "to": "mvo-v0.6.0",
+  "chapter": "35장 바꾸는 행동·권한 규칙",
+  "bump": "MINOR",
+  "need": "MINOR",
+  "changes": 10,
+  "levels": {
+   "MINOR": 9,
+   "PATCH": 1
+  },
+  "added": 9,
+  "removed": 0,
+  "views": 0,
+  "definitions": 6,
+  "downstream": 0,
+  "tools": 6,
+  "questions": 2,
+  "reviewers": [
+   "설비관리팀"
+  ],
+  "notified": []
+ },
+ {
+  "from": "mvo-v0.6.0",
+  "to": "mvo-v0.7.0",
+  "chapter": "36장 흐름",
+  "bump": "MINOR",
+  "need": "MINOR",
+  "changes": 2,
+  "levels": {
+   "PATCH": 1,
+   "MINOR": 1
+  },
+  "added": 1,
+  "removed": 0,
+  "views": 0,
+  "definitions": 2,
+  "downstream": 0,
+  "tools": 2,
+  "questions": 0,
+  "reviewers": [
+   "설비관리팀"
+  ],
+  "notified": []
+ }
+]
