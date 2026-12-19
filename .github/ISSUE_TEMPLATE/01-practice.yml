@@ -1,0 +1,69 @@
+name: 실습 검수 — 막힘·결과 다름
+description: 책 본문을 따라 실습하다가 막혔거나, 결과가 본문과 다를 때
+title: "[NN-N] "
+labels: ["검수", "실습"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        책 본문만 보고 따라 했을 때 생긴 문제를 적어 주세요. 제목의 NN-N은 페이지 번호입니다(예: [22-4] 적재 후 행 수가 다름).
+        **API 키, 비밀번호, 내부 주소(IP·호스트명)는 지우고 붙여 주세요.**
+
+  - type: input
+    id: page
+    attributes:
+      label: 페이지
+      description: 위키독스 페이지 번호와 제목
+      placeholder: "22-4. 실습: 데이터셋 생성과 적재"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 유형
+      options:
+        - 막힘 — 명령이 실패하거나 다음 단계로 갈 수 없음
+        - 결과 다름 — LLM을 쓰지 않는 단계의 숫자가 본문과 다름
+        - 결과 방향 반대 — LLM 결과의 비교 방향이 본문과 반대
+        - 파일·경로 없음 — 본문이 가리키는 파일이 저장소에 없음
+        - 버전 다름 — 설치되는 버전이 배지 표기와 다름
+        - 기타
+    validations:
+      required: true
+
+  - type: textarea
+    id: env
+    attributes:
+      label: 환경
+      description: 다른 모델을 쓰면 LLM 결과가 달라지는 것이 정상이므로 모델명이 중요합니다.
+      value: |
+        - OS:
+        - Python:
+        - Docker / Compose:
+        - LLM 모델:
+        - 예제코드 태그 또는 commit:
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실행한 명령과 실제 출력
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대한 결과
+      description: 본문에 적힌 결과 (문장이나 표를 인용해 주세요)
+    validations:
+      required: true
+
+  - type: textarea
+    id: fix
+    attributes:
+      label: 해결 방법 또는 제안 (선택)
+      description: 스스로 해결했다면 방법을 적어 주세요. 본문 보강에 씁니다.

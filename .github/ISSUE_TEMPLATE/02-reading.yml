@@ -1,0 +1,43 @@
+name: 읽기 검수 — 내용·표현
+description: 오타, 이해하기 어려운 설명, 근거와 맞지 않는 주장이나 수치
+title: "[NN-N] "
+labels: ["검수", "읽기"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: 페이지
+      description: 위키독스 페이지 번호와 제목
+      placeholder: "27-2. ..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 유형
+      options:
+        - 오타·문장
+        - 설명 순서 — 갑자기 어려워짐, 용어를 설명 없이 처음 씀
+        - 수치·근거 — 근거와 맞지 않음, 다른 장과 숫자가 다름
+        - 공정성 — 다른 기술을 약하게 다루거나 효과를 과장함
+        - 가설과 결과 혼동 — 실험 전 내용을 결과처럼 씀
+        - 기타
+    validations:
+      required: true
+
+  - type: textarea
+    id: quote
+    attributes:
+      label: 해당 문장
+      description: 본문 문장을 그대로 인용해 주세요
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: comment
+    attributes:
+      label: 의견 또는 수정 제안
+    validations:
+      required: true
